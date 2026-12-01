@@ -1,5 +1,6 @@
 # Machine-Certifiable Finite-Length Quantum LDPC Codes (`qLDPC`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24727879.svg)](https://doi.org/10.5281/zenodo.24727879)
 [![CI](https://github.com/ChimdinduDenalexOrakwue/qldpc-codes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/qldpc-codes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -241,6 +242,32 @@ python3 verify_qldpc_certificates.py --workers 8
 ### 4. Re-Run BP-OSD Depolarizing Benchmarks
 ```bash
 python3 src/run_bposd_benchmarks.py 10000 8
+```
+
+---
+
+## Citation
+
+If you use these certified quantum LDPC codes, dual exact distance provers, or benchmark artifacts, please cite the Zenodo preprint:
+
+> Chimdindu Denalex Orakwue (2026). *Machine-Certifiable Finite-Length Quantum LDPC Codes: Dual Exact Distance Proofs and Non-Abelian High-Rate Families*. Zenodo. https://doi.org/10.5281/zenodo.24727879
+
+- **Preprint (18 pp, PDF + LaTeX source & ancillary verification bundle):** [`https://doi.org/10.5281/zenodo.24727879`](https://doi.org/10.5281/zenodo.24727879) ([Zenodo Record 24727879](https://zenodo.org/records/24727879))
+- **GitHub:** https://github.com/ChimdinduDenalexOrakwue/qldpc-codes
+
+```bibtex
+@misc{orakwue_2026_24727879,
+  author       = {Orakwue, Chimdindu Denalex},
+  title        = {Machine-Certifiable Finite-Length Quantum LDPC Codes:
+                  Dual Exact Distance Proofs and Non-Abelian High-Rate
+                  Families},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0},
+  doi          = {10.5281/zenodo.24727879},
+  url          = {https://doi.org/10.5281/zenodo.24727879}
+}
 ```
 
 ---
