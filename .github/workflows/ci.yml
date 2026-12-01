@@ -52,3 +52,25 @@ jobs:
 
       - name: Live HiGHS MILP + BnB dual spot-check (w6_n160_k36_d6)
         run: python3 verify_qldpc_certificates.py --workers 4 --code w6_n160_k36_d6
+
+  web:
+    name: Web Explorer Fidelity & Build (Node 22)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies, verify data fidelity, and build
+        working-directory: web
+        run: |
+          npm ci
+          npm run test:fidelity
+          npm run build

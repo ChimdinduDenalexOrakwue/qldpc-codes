@@ -1,9 +1,12 @@
 # Machine-Certifiable Finite-Length Quantum LDPC Codes (`qLDPC`)
 
+[![Live Explorer](https://img.shields.io/badge/Live_Explorer-qldpc--codes.pages.dev-16735B.svg)](https://qldpc-codes.pages.dev)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24727879.svg)](https://doi.org/10.5281/zenodo.24727879)
 [![CI](https://github.com/ChimdinduDenalexOrakwue/qldpc-codes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/qldpc-codes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--9851--042X-A6CE39.svg)](https://orcid.org/0009-0003-9851-042X)
+
+> **Interactive Explorer:** [qldpc-codes.pages.dev](https://qldpc-codes.pages.dev) — explore all 20 dual-certified Pareto-optimal codes over 379 published 2021–2026 baselines, simulate BP-OSD logical failure rates, and inspect exact GF(2) `H_X`/`H_Z` check matrices & Tanner graphs directly in the browser (source in [`web/`](web/)).
 
 ## The Problem in Plain English
 

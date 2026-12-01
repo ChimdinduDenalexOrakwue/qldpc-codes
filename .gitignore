@@ -30,3 +30,8 @@ Thumbs.db
 hits_*.jsonl
 cand_*.txt
 build_warnings.log
+
+# Interactive web explorer build outputs
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
