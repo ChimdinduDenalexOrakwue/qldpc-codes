@@ -4,6 +4,10 @@
 [![CI](https://github.com/ChimdinduDenalexOrakwue/qldpc-codes/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/qldpc-codes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+> **Fault-tolerant quantum computers need error-correcting codes that pack many logical qubits into compact hardware blocks without guessing at their true minimum distance.** This repository delivers **20 mutually Pareto-optimal finite-length CSS qLDPC codes** (`72 <= n <= 280`, stabilizer weight `w in {6, 7, 8}`) whose exact distances are machine-proved with zero gap by two independent solvers — led by our weight-6 `[[240, 16, 14]]` code (`Q = 13.07`), which achieves **`9.9×` lower per-logical error rate than IBM's Bravyi Gross code** and **`28.8×` lower than Rotated Surface-121** at `p = 5%` under identical depolarizing BP-OSD decoding.
+
+![Machine-Certifiable Finite-Length CSS qLDPC Codes: 2026 Pareto Frontier and BP-OSD Decoding Gains](docs/figures/qldpc_pareto_hero.svg)
+
 ## Executive Summary
 
 This repository discovers, characterizes, and **100% machine-certifies** a curated, **mutually Pareto-optimal portfolio of 20 finite-length CSS quantum LDPC codes** `[[n, k, d]]` at hardware-relevant block lengths (`72 <= n <= 280`) and low stabilizer weights (`w in {6, 7, 8}`).
@@ -188,6 +192,8 @@ qldpc-codes/
 ├── requirements.txt                   # Python dependencies (numpy, scipy, pytest, networkx)
 ├── verify_qldpc_certificates.py       # Standalone zero-trust verifier (algebraic + witnesses + HiGHS MILP + C++20 BnB + Pareto)
 ├── .github/workflows/ci.yml           # Cross-platform CI (Ubuntu & macOS: C++20 build, pytest, BnB 20/20, HiGHS MILP spot-check)
+├── docs/figures/
+│   └── qldpc_pareto_hero.svg          # 2-panel hero figure: 2026 Pareto landscape (379 published vs. 20 certified) & BP-OSD p_L(p) curves
 ├── src/
 │   ├── group_actions.py               # Exact commuting left/right permutation action generator (1,274 regular & coset actions)
 │   ├── qldpc_search.cpp               # High-throughput 16-core C++20 lifted-product & 2BGA search engine
