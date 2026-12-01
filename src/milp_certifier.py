@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import multiprocessing
 import sys
 import time
 import numpy as np
@@ -440,7 +441,11 @@ def certify_css_distance_milp(
             all_infeasible = True
             round_logs = []
             if max_workers > 1 and len(tasks) > 1:
-                with concurrent.futures.ProcessPoolExecutor(max_workers=min(max_workers, len(tasks))) as ex:
+                mp_ctx = multiprocessing.get_context("spawn")
+                with concurrent.futures.ProcessPoolExecutor(
+                    max_workers=min(max_workers, len(tasks)),
+                    mp_context=mp_ctx,
+                ) as ex:
                     futs = [ex.submit(_solve_branch_task, t) for t in tasks]
                     for fut in concurrent.futures.as_completed(futs):
                         r_idx, bi, lw, co, status, wt, vec, dt = fut.result()
