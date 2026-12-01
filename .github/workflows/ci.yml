@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Build, Test & Certify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile all 3 C++20 binaries with zero warnings
+        run: |
+          make clean
+          make all 2> build_warnings.log
+          if [ -s build_warnings.log ]; then
+            echo "Compiler warnings detected:"
+            cat build_warnings.log
+            exit 1
+          fi
+          rm -f build_warnings.log
+          ls -lh src/exact_dist_bnb src/qldpc_search src/bposd_bench
+
+      - name: Run automated pytest suite (10/10)
+        run: pytest -v tests/test_qldpc.py
+
+      - name: Live-verify all 20/20 certificates via C++20 Exact BnB
+        run: python3 verify_qldpc_certificates.py --skip-milp --workers 4
+
+      - name: Live HiGHS MILP + BnB dual spot-check (w6_n160_k36_d6)
+        run: python3 verify_qldpc_certificates.py --workers 4 --code w6_n160_k36_d6

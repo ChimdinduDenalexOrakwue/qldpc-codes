@@ -1,0 +1,32 @@
+# Compiled C++20 binaries and build artifacts
+src/exact_dist_bnb
+src/qldpc_search
+src/bposd_bench
+*.o
+*.out
+*.exe
+*.dSYM/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Search scratch outputs
+hits_*.jsonl
+cand_*.txt
+build_warnings.log
