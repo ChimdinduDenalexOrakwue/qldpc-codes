@@ -121,17 +121,19 @@ def _check_pareto_tier(
         "strictly_undominated_vs_all_2026",
         "strictly_undominated_vs_published_arxiv_2026",
     ):
-        assert len(dom_all) == 0, (
-            f"{cid} [{tier_label}]: Claimed {claimed_status}, but dominated by {dom_all}!"
-        )
+        if len(dom_all) != 0:
+            raise ValueError(
+                f"{cid} [{tier_label}]: Claimed {claimed_status}, but dominated by {dom_all}!"
+            )
         return None
     elif claimed_status in (
         "strictly_undominated_vs_exact_2026",
         "strictly_undominated_vs_published_arxiv_exact_2026",
     ):
-        assert len(dom_exact) == 0 and len(dom_all) > 0, (
-            f"{cid} [{tier_label}]: Claimed {claimed_status}, but dom_exact={dom_exact}, dom_all={dom_all}!"
-        )
+        if not (len(dom_exact) == 0 and len(dom_all) > 0):
+            raise ValueError(
+                f"{cid} [{tier_label}]: Claimed {claimed_status}, but dom_exact={dom_exact}, dom_all={dom_all}!"
+            )
         return None
     elif claimed_status in (
         "frontier_isomorphic_2026",
@@ -139,16 +141,18 @@ def _check_pareto_tier(
         "frontier_nonisomorphic_tie_2026",
         "frontier_nonisomorphic_tie_published_arxiv_2026",
     ):
-        assert len(strict_dom_exact) == 0 and len(exact_ties) > 0, (
-            f"{cid} [{tier_label}]: Claimed {claimed_status}, but strict_dom_exact={strict_dom_exact}, exact_ties={exact_ties}!"
-        )
+        if not (len(strict_dom_exact) == 0 and len(exact_ties) > 0):
+            raise ValueError(
+                f"{cid} [{tier_label}]: Claimed {claimed_status}, but strict_dom_exact={strict_dom_exact}, exact_ties={exact_ties}!"
+            )
         comps = comparator_map.get((w, n, k, d), [])
         if source_tier_filter is not None:
             comps = [c for c in comps if c.get("source_tier") == source_tier_filter]
-        assert len(comps) > 0, (
-            f"{cid} [{tier_label}]: Claimed tied status {claimed_status}, but no external comparator "
-            f"matrix found in results/frontier_tie_comparators.json for {(w, n, k, d)}!"
-        )
+        if len(comps) == 0:
+            raise ValueError(
+                f"{cid} [{tier_label}]: Claimed tied status {claimed_status}, but no external comparator "
+                f"matrix found in results/frontier_tie_comparators.json for {(w, n, k, d)}!"
+            )
         iso_results = [
             {
                 "external_code_id": comp["external_code_id"],
@@ -163,15 +167,17 @@ def _check_pareto_tier(
             "frontier_isomorphic_2026",
             "frontier_isomorphic_published_arxiv_2026",
         ):
-            assert is_any_iso, (
-                f"{cid} [{tier_label}]: Claimed {claimed_status}, but colored Tanner-graph isomorphism "
-                f"check against bundled comparator(s) returned isomorphic=False ({iso_results})!"
-            )
+            if not is_any_iso:
+                raise ValueError(
+                    f"{cid} [{tier_label}]: Claimed {claimed_status}, but colored Tanner-graph isomorphism "
+                    f"check against bundled comparator(s) returned isomorphic=False ({iso_results})!"
+                )
         else:
-            assert not is_any_iso, (
-                f"{cid} [{tier_label}]: Claimed {claimed_status}, but colored Tanner-graph isomorphism "
-                f"check found an isomorphic external comparator ({iso_results})!"
-            )
+            if is_any_iso:
+                raise ValueError(
+                    f"{cid} [{tier_label}]: Claimed {claimed_status}, but colored Tanner-graph isomorphism "
+                    f"check found an isomorphic external comparator ({iso_results})!"
+                )
         return {
             "tier": tier_label,
             "claimed_status": claimed_status,
@@ -183,12 +189,13 @@ def _check_pareto_tier(
         "dominated_by_late_2026_exact",
         "dominated_by_published_arxiv_exact_2026",
     ):
-        assert len(strict_dom_exact) > 0, (
-            f"{cid} [{tier_label}]: Claimed {claimed_status}, but no strictly dominating exact code found!"
-        )
+        if len(strict_dom_exact) == 0:
+            raise ValueError(
+                f"{cid} [{tier_label}]: Claimed {claimed_status}, but no strictly dominating exact code found!"
+            )
         return None
     else:
-        raise AssertionError(f"{cid} [{tier_label}]: Unknown status {claimed_status!r}")
+        raise ValueError(f"{cid} [{tier_label}]: Unknown status {claimed_status!r}")
 
 
 def verify_single_certificate(
@@ -202,7 +209,8 @@ def verify_single_certificate(
     comparator_map: dict[tuple[int, int, int, int], list[dict]] | None = None,
 ) -> dict:
     t0 = time.perf_counter()
-    cert = json.load(open(cert_path))
+    with open(cert_path, encoding="utf-8") as fh:
+        cert = json.load(fh)
     cid = cert["code_id"]
     params = cert["parameters"]
     n = int(params["n"])
@@ -213,24 +221,31 @@ def verify_single_certificate(
     w_claimed = int(params["w"])
 
     mats = cert["parity_check_matrices"]
-    assert int(mats["n"]) == n
+    if int(mats["n"]) != n:
+        raise ValueError(f"{cid}: parity_check_matrices.n={mats['n']} != {n}")
     HX = rows_to_dense(mats["H_X_rows"], n)
     HZ = rows_to_dense(mats["H_Z_rows"], n)
-    assert HX.shape == (int(mats["m_X"]), n)
-    assert HZ.shape == (int(mats["m_Z"]), n)
+    if HX.shape != (int(mats["m_X"]), n):
+        raise ValueError(f"{cid}: HX.shape={HX.shape} != ({int(mats['m_X'])}, {n})")
+    if HZ.shape != (int(mats["m_Z"]), n):
+        raise ValueError(f"{cid}: HZ.shape={HZ.shape} != ({int(mats['m_Z'])}, {n})")
 
     # 1. Exact CSS commutativity
     comm = (HX.astype(np.int64) @ HZ.T.astype(np.int64)) & 1
-    assert not np.any(comm), f"{cid}: H_X H_Z^T != 0 (mod 2)!"
+    if np.any(comm):
+        raise ValueError(f"{cid}: H_X H_Z^T != 0 (mod 2)!")
 
     # 2. Exact row weights & connectedness
     hw = analyze_tanner_graph(HX, HZ, check_biplanar=False)
-    assert hw["max_check_weight"] == w_claimed, f"{cid}: max_w={hw['max_check_weight']} != {w_claimed}"
-    assert hw["connected"], f"{cid}: Tanner graph is NOT connected (components={hw['num_components']})!"
+    if hw["max_check_weight"] != w_claimed:
+        raise ValueError(f"{cid}: max_w={hw['max_check_weight']} != {w_claimed}")
+    if not hw["connected"]:
+        raise ValueError(f"{cid}: Tanner graph is NOT connected (components={hw['num_components']})!")
 
     # 3. Exact GF(2) ranks & k
     k_exact, LX, LZ = css_logical_bases(HX, HZ)
-    assert k_exact == k_claimed, f"{cid}: k={k_exact} != {k_claimed}"
+    if k_exact != k_claimed:
+        raise ValueError(f"{cid}: k={k_exact} != {k_claimed}")
 
     # 4. Exact witness verification
     wit_x_supp = cert["exact_witnesses"]["witness_X"]
@@ -238,17 +253,30 @@ def verify_single_certificate(
     vx = np.zeros(n, dtype=np.uint8)
     vz = np.zeros(n, dtype=np.uint8)
     for c in wit_x_supp:
-        vx[c] = 1
+        ci = int(c)
+        if not (0 <= ci < n):
+            raise ValueError(f"{cid}: witness_X index {ci} out of range [0, {n})")
+        vx[ci] = 1
     for c in wit_z_supp:
-        vz[c] = 1
+        ci = int(c)
+        if not (0 <= ci < n):
+            raise ValueError(f"{cid}: witness_Z index {ci} out of range [0, {n})")
+        vz[ci] = 1
 
-    assert int(vx.sum()) == dX_claimed, f"{cid}: |witness_X|={int(vx.sum())} != {dX_claimed}"
-    assert int(vz.sum()) == dZ_claimed, f"{cid}: |witness_Z|={int(vz.sum())} != {dZ_claimed}"
-    assert min(dX_claimed, dZ_claimed) == d_claimed, f"{cid}: d != min(d_X, d_Z)"
-    assert not np.any((HZ.astype(np.int64) @ vx.astype(np.int64)) & 1), f"{cid}: H_Z @ witness_X != 0!"
-    assert not np.any((HX.astype(np.int64) @ vz.astype(np.int64)) & 1), f"{cid}: H_X @ witness_Z != 0!"
-    assert not in_rowspace_gf2(vx, HX), f"{cid}: witness_X is a trivial stabilizer in rs(H_X)!"
-    assert not in_rowspace_gf2(vz, HZ), f"{cid}: witness_Z is a trivial stabilizer in rs(H_Z)!"
+    if int(vx.sum()) != dX_claimed:
+        raise ValueError(f"{cid}: |witness_X|={int(vx.sum())} != {dX_claimed}")
+    if int(vz.sum()) != dZ_claimed:
+        raise ValueError(f"{cid}: |witness_Z|={int(vz.sum())} != {dZ_claimed}")
+    if min(dX_claimed, dZ_claimed) != d_claimed:
+        raise ValueError(f"{cid}: d={d_claimed} != min(d_X={dX_claimed}, d_Z={dZ_claimed})")
+    if np.any((HZ.astype(np.int64) @ vx.astype(np.int64)) & 1):
+        raise ValueError(f"{cid}: H_Z @ witness_X != 0!")
+    if np.any((HX.astype(np.int64) @ vz.astype(np.int64)) & 1):
+        raise ValueError(f"{cid}: H_X @ witness_Z != 0!")
+    if in_rowspace_gf2(vx, HX):
+        raise ValueError(f"{cid}: witness_X is a trivial stabilizer in rs(H_X)!")
+    if in_rowspace_gf2(vz, HZ):
+        raise ValueError(f"{cid}: witness_Z is a trivial stabilizer in rs(H_Z)!")
 
     # 5. Independent two-tier Pareto + colored Tanner-graph isomorphism audit
     if comparator_map is None:
@@ -299,10 +327,14 @@ def verify_single_certificate(
             automorphisms=auts,
             time_limit_per_task=time_limit, max_workers=workers, sparsify=True, verbose=False,
         )
-        assert mres["exact_proven"], f"{cid}: HiGHS MILP did NOT prove exact optimality!"
-        assert mres["d_X"] == dX_claimed, f"{cid}: HiGHS d_X={mres['d_X']} != {dX_claimed}"
-        assert mres["d_Z"] == dZ_claimed, f"{cid}: HiGHS d_Z={mres['d_Z']} != {dZ_claimed}"
-        assert mres["d"] == d_claimed, f"{cid}: HiGHS d={mres['d']} != {d_claimed}"
+        if not mres["exact_proven"]:
+            raise ValueError(f"{cid}: HiGHS MILP did NOT prove exact optimality!")
+        if mres["d_X"] != dX_claimed:
+            raise ValueError(f"{cid}: HiGHS d_X={mres['d_X']} != {dX_claimed}")
+        if mres["d_Z"] != dZ_claimed:
+            raise ValueError(f"{cid}: HiGHS d_Z={mres['d_Z']} != {dZ_claimed}")
+        if mres["d"] != d_claimed:
+            raise ValueError(f"{cid}: HiGHS d={mres['d']} != {d_claimed}")
         milp_sec = float(mres["total_elapsed_sec"])
         milp_proven = True
 
@@ -318,12 +350,18 @@ def verify_single_certificate(
             )
         out = subprocess.check_output([resolved_bnb, "--json", cert_path, str(workers)], text=True)
         bres = json.loads(out)
-        assert bres["exact_proven"] is True, f"{cid}: C++ BnB did not prove exact optimality!"
-        assert bres["n"] == n, f"{cid}: BnB n={bres['n']} != {n}"
-        assert bres["k"] == k_claimed, f"{cid}: BnB k={bres['k']} != {k_claimed}"
-        assert bres["d_X"] == dX_claimed, f"{cid}: BnB d_X={bres['d_X']} != {dX_claimed}"
-        assert bres["d_Z"] == dZ_claimed, f"{cid}: BnB d_Z={bres['d_Z']} != {dZ_claimed}"
-        assert bres["d"] == d_claimed, f"{cid}: BnB d={bres['d']} != {d_claimed}"
+        if bres["exact_proven"] is not True:
+            raise ValueError(f"{cid}: C++ BnB did not prove exact optimality!")
+        if bres["n"] != n:
+            raise ValueError(f"{cid}: BnB n={bres['n']} != {n}")
+        if bres["k"] != k_claimed:
+            raise ValueError(f"{cid}: BnB k={bres['k']} != {k_claimed}")
+        if bres["d_X"] != dX_claimed:
+            raise ValueError(f"{cid}: BnB d_X={bres['d_X']} != {dX_claimed}")
+        if bres["d_Z"] != dZ_claimed:
+            raise ValueError(f"{cid}: BnB d_Z={bres['d_Z']} != {dZ_claimed}")
+        if bres["d"] != d_claimed:
+            raise ValueError(f"{cid}: BnB d={bres['d']} != {d_claimed}")
         bnb_sec = float(bres["elapsed_sec"])
         bnb_proven = True
 
@@ -375,7 +413,8 @@ def main() -> int:
         return 1
 
     base_path = os.path.join(REPO_DIR, "results", "literature_baseline.json")
-    baseline_codes = json.load(open(base_path))["codes"]
+    with open(base_path, encoding="utf-8") as fh:
+        baseline_codes = json.load(fh)["codes"]
     comparator_map = load_frontier_tie_comparators(REPO_DIR)
     cert_paths = sorted(glob.glob(os.path.join(REPO_DIR, "certificates", "*.json")))
     if args.code:

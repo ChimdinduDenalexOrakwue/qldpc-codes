@@ -188,7 +188,7 @@ def test_adversarial_overclaimed_distance_rejected():
     with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
         json.dump(cert, tf)
         tf.flush()
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=True)
 
 
@@ -255,7 +255,7 @@ def test_adversarial_overclaimed_pareto_status_rejected():
     with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
         json.dump(cert, tf)
         tf.flush()
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
 
     # Flipping non-isomorphic frontier tie w7 [[150,33,6]] -> frontier_isomorphic_2026 MUST fail
@@ -264,7 +264,7 @@ def test_adversarial_overclaimed_pareto_status_rejected():
     with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
         json.dump(noniso_cert, tf)
         tf.flush()
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
 
     # Flipping isomorphic frontier tie w6 [[160,36,6]] -> frontier_nonisomorphic_tie_2026 MUST fail
@@ -273,8 +273,93 @@ def test_adversarial_overclaimed_pareto_status_rejected():
     with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
         json.dump(iso_cert, tf)
         tf.flush()
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+
+
+def test_verifier_python_OB_rejects_tie_swaps_and_tampering():
+    """
+    Running the standalone verifier under `python -OB` (which strips `assert`)
+    MUST still validate valid codes (RC=0) AND reject swapped frontier-tie
+    isomorphism labels on BOTH w7_n150 and w6_n160 as well as tampered distances (RC=1).
+    """
+    import shutil
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        shutil.copy2(
+            os.path.join(REPO_DIR, "verify_qldpc_certificates.py"),
+            os.path.join(tmpdir, "verify_qldpc_certificates.py"),
+        )
+        shutil.copytree(os.path.join(REPO_DIR, "src"), os.path.join(tmpdir, "src"))
+        shutil.copytree(os.path.join(REPO_DIR, "results"), os.path.join(tmpdir, "results"))
+        cert_dir = os.path.join(tmpdir, "certificates")
+        os.makedirs(cert_dir)
+
+        tie_files = [
+            ("w7_n150_k33_d6_LP12_S3xC5.json", "w7_n150", "frontier_isomorphic_2026"),
+            ("w6_n160_k36_d6_LP12_Z8rtimesZ4.json", "w6_n160", "frontier_nonisomorphic_tie_2026"),
+        ]
+        for fname, _, _ in tie_files:
+            shutil.copy2(os.path.join(REPO_DIR, "certificates", fname), os.path.join(cert_dir, fname))
+
+        verifier = os.path.join(tmpdir, "verify_qldpc_certificates.py")
+
+        # 1. Valid tie certificates MUST pass under python -OB
+        for _, code_sub, _ in tie_files:
+            proc = subprocess.run(
+                [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", code_sub],
+                capture_output=True,
+                text=True,
+            )
+            assert proc.returncode == 0, f"Valid {code_sub} failed under -OB: {proc.stderr}"
+
+        # 2. Swapping tie isomorphism labels on BOTH w7_n150 and w6_n160 MUST exit 1 under -OB
+        for fname, code_sub, swapped_status in tie_files:
+            cpath = os.path.join(cert_dir, fname)
+            with open(cpath, encoding="utf-8") as fh:
+                orig = json.load(fh)
+            tampered = json.loads(json.dumps(orig))
+            tampered["literature_comparison"]["pareto_status_vs_all_2026"] = swapped_status
+            with open(cpath, "w", encoding="utf-8") as fh:
+                json.dump(tampered, fh)
+
+            proc = subprocess.run(
+                [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", code_sub],
+                capture_output=True,
+                text=True,
+            )
+            assert proc.returncode == 1, (
+                f"Swapped tie label on {code_sub} unexpectedly returned {proc.returncode} under -OB!\n"
+                f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
+            )
+            assert "ERROR verifying" in proc.stderr
+
+            # Restore original before next case
+            with open(cpath, "w", encoding="utf-8") as fh:
+                json.dump(orig, fh)
+
+        # 3. Overclaiming distance MUST also exit 1 under -OB
+        cpath = os.path.join(cert_dir, tie_files[0][0])
+        with open(cpath, encoding="utf-8") as fh:
+            tampered = json.load(fh)
+        tampered["parameters"]["d"] += 1
+        tampered["parameters"]["d_X"] += 1
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(tampered, fh)
+        proc = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", "w7_n150"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 1, f"Overclaimed d unexpectedly passed under -OB: {proc.stdout}"
+
+
+def test_milp_certifier_uses_spawn_context():
+    """Ensure parallel HiGHS MILP explicitly uses 'spawn' to avoid Linux fork deadlock."""
+    import inspect
+
+    src = inspect.getsource(certify_css_distance_milp)
+    assert 'multiprocessing.get_context("spawn")' in src or "multiprocessing.get_context('spawn')" in src
 
 
 def test_colored_tanner_isomorphism_frontier_ties():

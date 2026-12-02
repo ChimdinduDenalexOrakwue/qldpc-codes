@@ -11,6 +11,7 @@ jobs:
   verify:
     name: Build, Test & Certify (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -44,18 +45,19 @@ jobs:
           rm -f build_warnings.log
           ls -lh src/exact_dist_bnb src/qldpc_search src/bposd_bench
 
-      - name: Run automated pytest suite (14/14)
+      - name: Run automated pytest suite (16/16)
         run: pytest -v tests/test_qldpc.py
 
-      - name: Live-verify all 20/20 certificates via C++20 Exact BnB
-        run: python3 verify_qldpc_certificates.py --skip-milp --workers 4
+      - name: Live-verify all 20/20 certificates via C++20 Exact BnB (under python3 -OB)
+        run: python3 -OB verify_qldpc_certificates.py --skip-milp --workers 4
 
-      - name: Live HiGHS MILP + BnB dual spot-check (w6_n160_k36_d6)
-        run: python3 verify_qldpc_certificates.py --workers 4 --code w6_n160_k36_d6
+      - name: Live HiGHS MILP + BnB dual spot-check (w6_n160_k36_d6, under python3 -OB)
+        run: python3 -OB verify_qldpc_certificates.py --workers 4 --code w6_n160_k36_d6
 
   web:
     name: Web Explorer Fidelity & Build (Node 22)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository

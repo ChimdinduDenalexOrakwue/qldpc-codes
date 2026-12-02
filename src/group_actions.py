@@ -112,7 +112,8 @@ def metacyclic_table(a: int, b: int, q: int) -> list[list[int]]:
     Z_a rtimes_q Z_b: elements (x, y) -> x*b + y, with y*x = (q*x)*y.
     Requires pow(q, b, a) == 1 and gcd(q, a) == 1.
     """
-    assert pow(q, b, a) == 1 and math.gcd(q, a) == 1
+    if pow(q, b, a) != 1 or math.gcd(q, a) != 1:
+        raise ValueError(f"Invalid metacyclic parameters: a={a}, b={b}, q={q}")
     qpow = [pow(q, y, a) for y in range(b)]
     N = a * b
     T = [[0] * N for _ in range(N)]
@@ -395,7 +396,8 @@ def build_coset_action(
         coset_reps.append(x)
         for h in H:
             elem_to_coset[T[x][h]] = cid
-    assert len(coset_reps) == m
+    if len(coset_reps) != m:
+        raise RuntimeError(f"Coset count mismatch: {len(coset_reps)} != {m}")
 
     # Compute normalizer N_G(H) = {g in G : g H g^{-1} = H}
     norm_elems = []
@@ -432,12 +434,14 @@ def build_coset_action(
             R_seen.add(p)
             R_perms.append(list(p))
 
-    assert len(R_perms) == q_ord
+    if len(R_perms) != q_ord:
+        raise RuntimeError(f"Right-action permutation count mismatch: {len(R_perms)} != {q_ord}")
     # Verify exact commutation on sample!
     for lp in L_perms[:min(16, len(L_perms))]:
         for rp in R_perms:
             for x in range(m):
-                assert lp[rp[x]] == rp[lp[x]], "Coset commutation failed!"
+                if lp[rp[x]] != rp[lp[x]]:
+                    raise RuntimeError("Coset commutation failed!")
 
     return ActionSpace(
         name=f"{group_name}_mod_{sub_label}_m{m}_q{q_ord}",

@@ -192,7 +192,7 @@ All 20 codes have **connected** Tanner graphs (`num_components == 1`) and pass t
 
 ## Verify & Run Locally
 
-Build all three C++20 binaries with zero compiler warnings, run the 14-test automated suite, and verify all 20 certificates from scratch via exact C++20 Branch-and-Bound + structural GF(2) + 3-colored Tanner-graph isomorphism (`~5–7s` on 4–8 threads):
+Build all three C++20 binaries with zero compiler warnings, run the 16-test automated suite, and verify all 20 certificates from scratch via exact C++20 Branch-and-Bound + structural GF(2) + 3-colored Tanner-graph isomorphism (`~5–7s` on 4–8 threads):
 
 ```bash
 pip install -r requirements.txt
@@ -250,7 +250,7 @@ qldpc-codes/
 │   ├── certified_records_summary.json # Machine-readable summary of all 20 certified codes & two-tier 2026 classification
 │   └── bposd_benchmarks.json          # Full 14-point code-capacity depolarizing BP-OSD curves with Wilson 95% CIs (26 codes)
 ├── tests/
-│   └── test_qldpc.py                  # 14-test automated pytest suite (dual solver parity, Tanner isomorphism, parser & verifier guards)
+│   └── test_qldpc.py                  # 16-test automated pytest suite (dual solver parity, Tanner isomorphism, -OB & spawn guards)
 └── web/                               # Static React/Vite Explorer deployed to https://qldpc-codes.pages.dev
 ```
 

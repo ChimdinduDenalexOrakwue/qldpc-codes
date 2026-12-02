@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import multiprocessing
 import sys
 import time
 import numpy as np
@@ -118,9 +119,12 @@ def css_logical_bases(H_X: np.ndarray, H_Z: np.ndarray) -> tuple[int, np.ndarray
     M_inv = aug_rref[:, k:]
     LZ = ((M_inv.T.astype(np.int64) @ LZ.astype(np.int64)) & 1).astype(np.uint8)
 
-    assert not np.any((HZ.astype(np.int64) @ LX.T.astype(np.int64)) & 1)
-    assert not np.any((HX.astype(np.int64) @ LZ.T.astype(np.int64)) & 1)
-    assert np.array_equal((LX.astype(np.int64) @ LZ.T.astype(np.int64)) & 1, np.eye(k, dtype=np.int64))
+    if np.any((HZ.astype(np.int64) @ LX.T.astype(np.int64)) & 1):
+        raise RuntimeError("Canonical logical basis LX failed H_Z orthogonality!")
+    if np.any((HX.astype(np.int64) @ LZ.T.astype(np.int64)) & 1):
+        raise RuntimeError("Canonical logical basis LZ failed H_X orthogonality!")
+    if not np.array_equal((LX.astype(np.int64) @ LZ.T.astype(np.int64)) & 1, np.eye(k, dtype=np.int64)):
+        raise RuntimeError("Canonical logical pairing LX LZ^T != I_k!")
     return k, LX, LZ
 
 
@@ -199,10 +203,12 @@ def select_verified_orbit_reps(
                 added += 1
                 if added == k:
                     break
-    assert added == k, f"Automorphism orbits failed to span k={k} logicals (got {added})!"
+    if added != k:
+        raise ValueError(f"Automorphism orbits failed to span k={k} logicals (got {added})!")
     # Independent GF(2) rank verification of [H_stab; orbit_vectors]
     _, piv_full = gf2_rref(np.vstack([H_stab, np.array(orbit_vectors, dtype=np.uint8)]))
-    assert len(piv_full) == rank_stab + k, "Orbit spanning verification FAILED!"
+    if len(piv_full) != rank_stab + k:
+        raise ValueError("Orbit spanning verification FAILED!")
     return np.array(reps, dtype=np.uint8)
 
 
@@ -259,8 +265,10 @@ def sparsify_logicals_and_witness(
             if len(sparse_L) == k:
                 break
     L_out = np.array(sparse_L, dtype=np.uint8)
-    assert L_out.shape == (k, n)
-    assert not np.any((H_dual.astype(np.int64) @ L_out.T.astype(np.int64)) & 1)
+    if L_out.shape != (k, n):
+        raise ValueError(f"Sparsified logical basis has invalid shape {L_out.shape} != ({k}, {n})")
+    if np.any((H_dual.astype(np.int64) @ L_out.T.astype(np.int64)) & 1):
+        raise ValueError("Sparsified logical basis violates H_dual orthogonality!")
     return L_out, best_wit
 
 
@@ -328,9 +336,12 @@ def _solve_branch_task(args):
     dt = time.perf_counter() - t0
     if res.status == 0:
         v = np.rint(res.x[:n]).astype(np.uint8)
-        assert np.all((v == 0) | (v == 1))
-        assert not np.any((H.astype(np.int64) @ v.astype(np.int64)) & 1)
-        assert int((l.astype(np.int64) @ v.astype(np.int64)) & 1) == 1
+        if not np.all((v == 0) | (v == 1)):
+            raise ValueError("HiGHS MILP returned non-binary solution vector!")
+        if np.any((H.astype(np.int64) @ v.astype(np.int64)) & 1):
+            raise ValueError("HiGHS MILP solution violates stabilizer parity H @ v == 0 (mod 2)!")
+        if int((l.astype(np.int64) @ v.astype(np.int64)) & 1) != 1:
+            raise ValueError("HiGHS MILP solution fails logical anticommutation l @ v == 1 (mod 2)!")
         return r_idx, branch_idx, int(len(lsupp)), upper_bound, "optimal", int(v.sum()), v, dt
     elif res.status == 2:
         return r_idx, branch_idx, int(len(lsupp)), upper_bound, "infeasible", None, None, dt
@@ -369,7 +380,8 @@ def certify_css_distance_milp(
         LZ_sp, wit_z_auto = sparsify_logicals_and_witness(HZ, HX, LZ, LX, n_rounds=120, seed=29)
         M = (LX_sp.astype(np.int64) @ LZ_sp.T.astype(np.int64)) & 1
         _, pivM = gf2_rref(M.astype(np.uint8))
-        assert len(pivM) == k, "Sparsified logical bases lost rank!"
+        if len(pivM) != k:
+            raise ValueError(f"Sparsified logical bases lost rank ({len(pivM)} != {k})!")
         LX, LZ = LX_sp, LZ_sp
     else:
         wit_x_auto = min(LX, key=lambda v: int(v.sum())).copy()
@@ -379,9 +391,12 @@ def certify_css_distance_milp(
         best = auto.copy()
         if supplied is not None:
             v = np.asarray(supplied, dtype=np.uint8) & 1
-            assert v.shape == (n,)
-            assert not np.any((H_dual.astype(np.int64) @ v.astype(np.int64)) & 1), "Supplied witness violates H_dual!"
-            assert np.any((L_dual.astype(np.int64) @ v.astype(np.int64)) & 1), "Supplied witness is trivial!"
+            if v.shape != (n,):
+                raise ValueError(f"Supplied witness shape {v.shape} != ({n},)")
+            if np.any((H_dual.astype(np.int64) @ v.astype(np.int64)) & 1):
+                raise ValueError("Supplied witness violates H_dual!")
+            if not np.any((L_dual.astype(np.int64) @ v.astype(np.int64)) & 1):
+                raise ValueError("Supplied witness is trivial!")
             if int(v.sum()) < int(best.sum()):
                 best = v.copy()
         return best
@@ -440,7 +455,15 @@ def certify_css_distance_milp(
             all_infeasible = True
             round_logs = []
             if max_workers > 1 and len(tasks) > 1:
-                with concurrent.futures.ProcessPoolExecutor(max_workers=min(max_workers, len(tasks))) as ex:
+                # Always use "spawn" rather than Linux's default "fork":
+                # HiGHS (C++ inside scipy.optimize.milp) initializes internal
+                # thread-pool locks on its first call, so forking after any
+                # in-process solve deadlocks child workers on Linux.
+                mp_ctx = multiprocessing.get_context("spawn")
+                with concurrent.futures.ProcessPoolExecutor(
+                    max_workers=min(max_workers, len(tasks)),
+                    mp_context=mp_ctx,
+                ) as ex:
                     futs = [ex.submit(_solve_branch_task, t) for t in tasks]
                     for fut in concurrent.futures.as_completed(futs):
                         r_idx, bi, lw, co, status, wt, vec, dt = fut.result()

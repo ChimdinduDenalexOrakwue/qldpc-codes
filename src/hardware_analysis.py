@@ -61,7 +61,8 @@ def analyze_tanner_graph(H_X: np.ndarray, H_Z: np.ndarray, check_biplanar: bool 
     HZ = np.asarray(H_Z, dtype=np.uint8) & 1
     mx, n = HX.shape
     mz, n2 = HZ.shape
-    assert n == n2
+    if n != n2:
+        raise ValueError(f"H_X and H_Z column count mismatch: {n} != {n2}")
 
     wx = HX.sum(axis=1)
     wz = HZ.sum(axis=1)
@@ -203,8 +204,10 @@ def analyze_tanner_graph(H_X: np.ndarray, H_Z: np.ndarray, check_biplanar: bool 
                     layer2_edges = G2.number_of_edges()
                     overflow_edges = best_overflow
                 if best_overflow == 0:
-                    assert nx.check_planarity(G1)[0] and nx.check_planarity(G2)[0]
-                    assert G1.number_of_edges() + G2.number_of_edges() == E
+                    if not (nx.check_planarity(G1)[0] and nx.check_planarity(G2)[0]):
+                        raise RuntimeError("Biplanar decomposition layer failed planarity re-check!")
+                    if G1.number_of_edges() + G2.number_of_edges() != E:
+                        raise RuntimeError("Biplanar decomposition edge count mismatch!")
                     biplanar_verified = True
                     biplanar_status = f"proven_biplanar_thickness_2 (layer1={layer1_edges}, layer2={layer2_edges})"
                     break
