@@ -176,6 +176,29 @@ export function formatFamilyLabel(code: CertifiedCode): string {
   return `${prefix} · ${grp}`;
 }
 
+export function formatFamilyTooltip(code: CertifiedCode): string {
+  const isCoset = code.subgroup !== '1';
+  const grp = GROUP_DISPLAY_MAP[code.group] ?? toSubscript(code.group);
+  let familyName = 'Lifted Product (LP)';
+  if (code.template.startsWith('2BGA')) {
+    familyName = isCoset
+      ? 'Coset Two-Block Group Algebra (Coset-2BGA, non-normal subgroup action)'
+      : 'Two-Block Group Algebra (2BGA)';
+  } else if (code.template.startsWith('LP12')) {
+    familyName = 'High-rate Lifted Product LP(1×2, 2×1)';
+  } else if (code.template.startsWith('LP22')) {
+    familyName = isCoset
+      ? 'Coset Lifted Product LP(2×2, 1×1) over a non-normal subgroup'
+      : 'Lifted Product LP(2×2, 1×1)';
+  } else if (code.template.startsWith('LP23')) {
+    familyName = 'Lifted Product LP(2×3, 2×1)';
+  } else if (code.template.startsWith('LP33')) {
+    familyName = 'Lifted Product LP(3×3, 1×1)';
+  }
+  const iso = code.isomorphic_note ? ` ${code.isomorphic_note}.` : '';
+  return `${familyName} constructed over symmetry group ${grp}.${iso}`;
+}
+
 export function getWeightColor(w: number): string {
   if (w === 6) return '#C84B31';
   if (w === 7) return '#2457C5';
@@ -522,7 +545,7 @@ export const SIMULATOR_SERIES: ReadonlyArray<SimulatorSeries> = [
   },
   {
     id: 'Bravyi2024_BB_144_12_12',
-    label: 'IBM Gross [[144, 12, 12]]',
+    label: 'IBM Gross [[144, 12, 12]] (2024)',
     shortLabel: 'IBM Gross',
     params: 'w = 6',
     w: 6,
@@ -581,9 +604,19 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
       'Combines encoding rate (k/n) and error suppression power (d²) into a single dimensionless figure of merit. Surface codes sit near Q = 1; certified qLDPC codes reach Q = 13–17.4.',
   },
   {
-    term: 'CSS orthogonality (H_X · H_Zᵀ = 0 mod 2)',
+    term: 'CSS orthogonality (Calderbank–Shor–Steane)',
     definition:
-      'Every X parity check and every Z parity check must overlap on an even number of physical qubits so quantum bit-flip and phase-flip checks can be measured without disturbing each other.',
+      'Every X parity check and every Z parity check must overlap on an even number of physical qubits (orthogonal mod 2) so quantum bit-flip and phase-flip checks can be measured without disturbing each other.',
+  },
+  {
+    term: 'Algebraic families (LP & 2BGA)',
+    definition:
+      'Lifted Product (LP12, LP22, LP23, LP33) and Two-Block Group Algebra (2BGA) codes build sparse parity-check matrices from finite symmetry groups (and non-normal coset actions) to avoid short error cycles.',
+  },
+  {
+    term: 'IBM Gross code (Bravyi et al., Nature 2024)',
+    definition:
+      'IBM’s landmark [[144, 12, 12]] weight-6 bivariate bicycle code ("gross" = 144 physical qubits), used throughout this explorer as the primary finite-length benchmark.',
   },
   {
     term: 'Pareto frontier (2026 corpus)',
@@ -593,12 +626,12 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: 'BP-OSD decoding',
     definition:
-      'Belief Propagation with Ordered Statistics Decoding (order-2 combination sweep) — the standard open-source decoder for benchmarking finite-length quantum LDPC codes under depolarizing noise.',
+      'Belief Propagation with Order-2 Ordered Statistics Decoding (50 Normalized Min-Sum BP iterations + order-2 combination sweep) — the standard open-source decoder for benchmarking finite-length quantum LDPC codes under depolarizing noise.',
   },
   {
-    term: 'Dual-exact certification (0% gap)',
+    term: 'Exact-distance certification (MILP + branch-and-bound)',
     definition:
-      'Every distance d in this portfolio is proven exact—not estimated by randomized sampling—by two independent solvers: SciPy HiGHS MILP (mip_rel_gap = 0.0) and a zero-symmetry C++20 branch-and-bound prover.',
+      'Every distance d in this portfolio is proven exact—not estimated by randomized sampling—by two independent solvers: SciPy HiGHS mixed-integer linear programming (0% MILP optimality gap) and a zero-symmetry C++20 branch-and-bound prover.',
   },
 ];
 

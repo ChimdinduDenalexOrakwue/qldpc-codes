@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--9851--042X-A6CE39.svg)](https://orcid.org/0009-0003-9851-042X)
 
-> **Interactive Explorer:** [qldpc-codes.pages.dev](https://qldpc-codes.pages.dev) — explore all 20 dual-certified finite-length CSS qLDPC codes reconciled against `572` curated 2021–2026 baselines (`19` primary papers; `22,546+` underlying published codes), simulate BP-OSD logical failure rates, and inspect exact GF(2) `H_X`/`H_Z` check matrices & Tanner graphs directly in the browser (source in [`web/`](web/)).
+> **Interactive Explorer:** [qldpc-codes.pages.dev](https://qldpc-codes.pages.dev) — explore all 20 exact-distance-certified finite-length Calderbank–Shor–Steane (**CSS**) quantum LDPC codes reconciled against `572` curated 2021–2026 baselines (`19` primary papers; `22,546+` surveyed published codes), simulate Belief Propagation + Ordered Statistics Decoding (**BP-OSD**) logical failure rates, and inspect exact GF(2) `H_X`/`H_Z` check matrices & Tanner graphs directly in the browser (source in [`web/`](web/)).
 
 ## The Problem in Plain English
 
@@ -14,13 +14,13 @@ Physical quantum bits (**qubits**) are extraordinarily fragile: stray microwave 
 
 Today's workhorse, the 2D **surface code**, protects only **one** logical qubit per block (`k = 1`). Scaling a real machine to hundreds of dependable logical qubits with surface codes can consume tens to hundreds of thousands of physical qubits. **Quantum Low-Density Parity-Check (`qLDPC`) codes** break that overhead wall by weaving dozens of logical qubits into compact blocks of `72–280` physical qubits while keeping every check sparse (`w ∈ {6, 7, 8}`).
 
-This repository discovers, benchmarks, and **100% machine-certifies** a curated, **mutually Pareto-optimal portfolio of 20 finite-length CSS qLDPC codes** (`72 <= n <= 280`, `w in {6, 7, 8}`) whose exact minimum distances are proved with **zero gap** by two completely independent exact solvers. Reconciled against the full 2021–2026 CSS literature (**572** deduplicated baselines across **19** primary papers, incorporating the complete 262-tuple exact Pareto frontier of the 19,935-code `Lee2026BR` 2BGA database, `Khesin2026` CSS mirror codes, `Okada2026PP` / `Lee2026PP` pair-partition codes, and `Hirasaki2026` lifted codes — `22,546+` underlying published codes):
+This repository discovers, benchmarks, and **100% machine-certifies** a curated, **mutually Pareto-optimal portfolio of 20 finite-length Calderbank–Shor–Steane (CSS) qLDPC codes** (`72 <= n <= 280`, `w in {6, 7, 8}`) whose exact minimum distances are **proven exact** (0% MILP optimality gap) by two completely independent exact solvers (SciPy HiGHS MILP + C++20 branch-and-bound). Reconciled against the full 2021–2026 CSS literature (**572** deduplicated baselines across **19** primary papers, incorporating the complete 262-tuple exact Pareto frontier of the 19,935-code `Lee2026BR` Two-Block Group Algebra (**2BGA**) database, `Khesin2026` CSS mirror codes, `Okada2026PP` / `Lee2026PP` circulant permutation matrix (**CPM**) pair-partition codes, and `Hirasaki2026` lifted codes — `22,546+` surveyed published codes):
 
-- **9 / 20 codes are novel exact-frontier survivors** (**8 / 20** strictly undominated & untied against *all* exact and heuristic CSS codes, plus exact-certified `w = 6` `[[196, 12, 14]]`), led by a non-Abelian `w = 6` **girth-8** high-rate `LP(1x2, 2x1)` family (`[[160, 36, 6]]`, `[[200, 44, 6]]`, `[[240, 52, 6]]`, `[[280, 60, 6]]`, `R = 21.4%–22.5%`) that brings the non-Abelian `LP(1x2, 2x1)` high-rate mechanism of weight-9 Mitten codes (`arXiv:2607.28795`) down to stabilizer weight `w = 6`.
-- **2 / 20 codes are alternative algebraic realizations on the exact 2026 CSS frontier** (`11 / 20` on the exact frontier in total), verified Tanner-graph permutation-isomorphic via `pynauty`: `w = 6` `[[240, 16, 14]]` (`Q = 13.07`, our Abelian `LP(2x2, 1x1)` presentation over index-2 subgroup `C_6 x C_10` is isomorphic to `Lee2026BR`'s `SG(120,20)` non-Abelian 2BGA, achieving **`9.9×` lower per-logical LER than IBM's Bravyi Gross code** and **`28.8×` lower than Rotated Surface-121** at `p = 5%` under identical BP-OSD) and `w = 6` `[[72, 6, 9]]` (Coset-2BGA isomorphic to `Khesin2026`'s `Z_8 x Z_9` CSS mirror code).
-- **9 / 20 codes** (4 `w = 7` and 5 `w = 8` codes) were strictly dominated by late-2026 exact CSS constructions (`Lee2026BR` `arXiv:2610.13880`, `Okada2026PP` `arXiv:2607.14091`, `Lee2026PP` `arXiv:2609.30069`) and are retained cleanly as 100% dual-certified exact algebraic & BP-OSD benchmarks.
+- **9 / 20 codes are novel exact-frontier codes** (**8 / 20** strictly undominated & untied against *all* exact and heuristic CSS codes, plus exact-certified `w = 6` `[[196, 12, 14]]`), led by a non-Abelian `w = 6` **girth-8** (free of short 4- and 6-cycles) high-rate Lifted Product `LP(1x2, 2x1)` family (`[[160, 36, 6]]`, `[[200, 44, 6]]`, `[[240, 52, 6]]`, `[[280, 60, 6]]`, `R = 21.4%–22.5%`) that brings the non-Abelian `LP(1x2, 2x1)` high-rate mechanism of weight-9 Mitten codes (`arXiv:2607.28795`) down to stabilizer weight `w = 6`.
+- **2 / 20 codes are alternative algebraic realizations on the exact 2026 CSS frontier** (`11 / 20` on the exact frontier in total), verified Tanner-graph permutation-isomorphic via `pynauty`: `w = 6` `[[240, 16, 14]]` (quantum efficiency `Q = k d^2 / n = 13.07`; our Abelian `LP(2x2, 1x1)` presentation over index-2 subgroup `C_6 x C_10` is isomorphic to `Lee2026BR`'s non-Abelian 2BGA over GAP small group `SG(120,20)`, achieving **`9.9×` lower per-logical error rate (`LER`) than IBM's Bravyi et al. Nature 2024 Gross code `[[144, 12, 12]]`** and **`28.8×` lower than Rotated Surface-121** at `p = 5%` under identical BP-OSD) and `w = 6` `[[72, 6, 9]]` (Coset-2BGA isomorphic to `Khesin2026`'s `Z_8 x Z_9` CSS mirror code).
+- **9 / 20 codes** (4 `w = 7` and 5 `w = 8` codes) were strictly superseded by late-2026 exact CSS constructions (`Lee2026BR` `arXiv:2610.13880`, `Okada2026PP` `arXiv:2607.14091`, `Lee2026PP` `arXiv:2609.30069`) and are retained cleanly as exact-distance-certified algebraic & BP-OSD benchmarks.
 
-![Machine-Certifiable Finite-Length CSS qLDPC Codes: 2026 Pareto Frontier and BP-OSD Decoding Gains](docs/figures/qldpc_pareto_hero.svg)
+![Machine-Certified Finite-Length Quantum LDPC (CSS) Codes: 2026 Frontier and BP-OSD Decoding Gains](docs/figures/qldpc_pareto_hero.svg)
 
 ---
 
@@ -37,13 +37,13 @@ Two bottlenecks have slowed the leap from surface codes to practical finite-leng
 
 ## How It Works (The Core Idea)
 
-### The Intuition: Non-Commuting Symmetries + Zero-Trust Dual Proof
+### The Intuition: Non-Commuting Symmetries + Independent Dual Exact Proof
 
 Think of a qLDPC code as a woven check-mesh built from a group of symmetries. Standard grid-based codes use *Abelian* symmetries where the order of moves does not matter (going East then North lands on the same spot as going North then East). That exact commutativity is what spawns tiny undetectable error loops (`d <= 4`) whenever you try to pack many logical qubits (`R >= 20%`) into a small `LP(1x2, 2x1)` block.
 
 We replace those commuting grids with **non-Abelian finite groups** and **non-normal coset actions** — symmetry structures where moving `A` then `B` lands somewhere different from `B` then `A`. Breaking commutativity destroys those short commuting syzygies, unlocking girth-8 `w = 6` codes (`[[160, 36, 6]]`, `[[200, 44, 6]]`) at `>22%` encoding rate and high-rate `w = 7, 8` lifted products.
 
-To make every claimed distance unimpeachable, every code in `certificates/*.json` is proved independently by **two unrelated exact solvers** with zero gap: one algebraic optimizer using verified symmetry reduction, and a second C++20 exhaustive solver that trusts **no symmetry assumptions whatsoever** and re-verifies all 20 codes from scratch in **`5.02 seconds` cumulative** (`1.050s–1.116s` on the `d = 14` codes in the certificate logs; `~5.1s` total wall clock on 8 threads).
+To make every claimed distance unimpeachable, every code in `certificates/*.json` is **proven exact** independently by **two unrelated exact solvers** (0% MILP optimality gap): one algebraic optimizer using verified symmetry reduction, and a second C++20 exhaustive branch-and-bound solver that trusts **no symmetry assumptions whatsoever** and re-verifies all 20 codes from scratch in **`5.02 seconds` cumulative** (`1.050s–1.116s` on the `d = 14` codes in the certificate logs; `~5.1s` total wall clock on 8 threads).
 
 ### Technical Architecture
 
@@ -51,59 +51,61 @@ To make every claimed distance unimpeachable, every code in `certificates/*.json
    - Generates `1,274` exact pairs of commuting left/right permutation actions `(L, R)` (`L_a R_b = R_b L_a` for all `a, b`) from `194` non-Abelian & Abelian regular group actions (`D_m`, `Dic_m`, `Z_a ⋊ Z_b`, `Q_8 x C_m`, `D_4 x C_m`, `S_3 x C_m`, `C_4 wr C_2`, `GL(2, 3)`, `SL(2, 5)`, `PSL(2, 7)`, `AGL(1, 8)`, Heisenberg `H_3(p)`, etc.) and `1,080` non-normal coset actions `G / H` with nontrivial right-action group `N_G(H) / H`.
    - Our 16-core C++20 engine (`src/qldpc_search.cpp`) instantiates lifted-product CSS codes
      `H_X = [I_{r_A} ⊗ B | A ⊗ I_{r_B}]`, `H_Z = [A^T ⊗ I_{c_B} | I_{c_A} ⊗ B^T]`
-     across 7 block-matrix shapes (`2BGA`, `LP(1x2, 2x1)`, `LP(2x2, 1x1)`, `LP(2x3, 1x1)`, `LP(3x3, 1x1)`, `LP(2x2, 2x2)`, `LP(2x3, 2x1)`), screening up to ~276k algebraic codes/sec via exact GF(2) rank, exact Tanner connectedness, and multi-stage randomized information-set distance killers before promoting candidates to dual exact certification.
+     across 7 block-matrix shapes (`2BGA`, `LP(1x2, 2x1)`, `LP(2x2, 1x1)`, `LP(2x3, 1x1)`, `LP(3x3, 1x1)`, `LP(2x2, 2x2)`, `LP(2x3, 2x1)`), screening up to ~276k algebraic codes/sec via exact GF(2) rank, exact Tanner connectedness, and multi-stage randomized information-set distance killers before promoting candidates to exact-distance certification.
    - **Key Structural Mechanism (`LP(1x2, 2x1)`):** With `n = 5m` and `m_X = m_Z = 2m`, rank counting guarantees `k / n >= 20%`. Non-Abelian base rings eliminate the weight-4 Abelian syzygies that previously crippled this family, extending the non-Abelian `LP(1x2, 2x1)` high-rate design of weight-9 Mitten codes (`arXiv:2607.28795`) down to `w = 6`.
 
-2. **Zero-Trust Dual Exact Distance Certification (`src/milp_certifier.py`, `src/exact_dist_bnb.cpp`)**
+2. **Independent Dual Exact Distance Certification (`src/milp_certifier.py`, `src/exact_dist_bnb.cpp`)**
    For a CSS code `(H_X, H_Z)` with `H_X H_Z^T = 0 (mod 2)` and canonical logical bases `(L_X, L_Z)` (`L_X L_Z^T = I_k (mod 2)`), every nontrivial X-logical `v in ker(H_Z) \ rs(H_X)` must satisfy `<l_i, v> = 1 (mod 2)` for at least one basis row `l_i` of `L_Z`:
-   - **Exact HiGHS MILP (`src/milp_certifier.py`):** Minimizes `sum_j v_j` over `v in {0, 1}^n` subject to `H_Z v = 2 y` (`y in Z^{m_Z}`), `<l, v> = 2 z + 1` (`z in Z`), exact order-1 parity polytope cuts `v_{j_0} - sum_{j in C \ {j_0}} v_j <= 0`, and upper bound `sum_j v_j <= d_ub - 1` (`mip_rel_gap = 0.0`). Candidate qubit permutations `pi in S_n` are independently verified as exact bijections preserving the exact row sets of BOTH `H_X` and `H_Z`, with exact GF(2) RREF proving `rank([H_Z; Orbit(S_Z)]) == rank(H_Z) + k`. Exact Level-1 (`cutoff >= 8`) and Level-2 (`cutoff >= 13`) parity root-branching makes exact `d = 14` HiGHS proofs tractable in 3–4 minutes (`1,278.4s` cumulative across all 20 codes).
+   - **Exact HiGHS MILP (`src/milp_certifier.py`):** Minimizes `sum_j v_j` over `v in {0, 1}^n` subject to `H_Z v = 2 y` (`y in Z^{m_Z}`), `<l, v> = 2 z + 1` (`z in Z`), exact order-1 parity polytope cuts `v_{j_0} - sum_{j in C \ {j_0}} v_j <= 0`, and upper bound `sum_j v_j <= d_ub - 1` (`mip_rel_gap = 0.0`, i.e., 0% MILP optimality gap). Candidate qubit permutations `pi in S_n` are independently verified as exact bijections preserving the exact row sets of BOTH `H_X` and `H_Z`, with exact GF(2) RREF proving `rank([H_Z; Orbit(S_Z)]) == rank(H_Z) + k`. Exact Level-1 (`cutoff >= 8`) and Level-2 (`cutoff >= 13`) parity root-branching makes exact `d = 14` HiGHS proofs tractable in 3–4 minutes (`1,278.4s` cumulative across all 20 codes).
    - **Independent C++20 Exact Branch-and-Bound (`src/exact_dist_bnb.cpp`):** Exhaustively proves **every single one of the `k` X-cosets and `k` Z-cosets** with **zero automorphism assumptions**, using sparse bitset parity propagation, disjoint/max-degree unsatisfied-check lower bounds, and bounds-safe dynamic fallback for arbitrary check weights — verifying all 20 certificates (`1,304` cosets) from scratch in **`5.02 seconds` cumulative** (`1.050s` on `[[240, 16, 14]]` and `1.116s` on `[[196, 12, 14]]` in the certificate logs).
 
 ---
 
 ## Reconciled 2026 Frontier & Key Verified Results
 
-Reconciled against all `572` curated 2021–2026 CSS baselines (`19` primary papers; `22,546+` underlying published codes in `results/literature_baseline.json`):
+Reconciled against all `572` curated 2021–2026 CSS baselines (`19` primary papers; `22,546+` surveyed published codes in `results/literature_baseline.json`):
 
-- **9 / 20 Novel Exact-Frontier Survivors (`8` `FRONTIER-ALL` + `1` `FRONTIER-EXACT`):**
-  - **`w = 6` High-Rate Girth-8 Family (`R = 21.4%–22.5%`) — `[[160, 36, 6]]`, `[[200, 44, 6]]`, `[[240, 52, 6]]`, `[[280, 60, 6]]`** (`LP(1x2, 2x1)` over non-Abelian `Z_8⋊Z_4`, `D_4 x C_5`, `Z_12⋊Z_4`, `Q_8 x C_7`): **`FRONTIER-ALL`** (strictly undominated & untied across all 22,546+ 2021–2026 codes). `[[160, 36, 6]]` (`Q = 8.10`) and `[[200, 44, 6]]` (`Q = 7.92`) achieve **exact girth 8** (zero 4-cycles and zero 6-cycles in both `H_X` and `H_Z`), mean qubit degree `4.80`, `96.9%–97.1%` greedy 2-layer planar coverage, and **lower per-logical LER at `p = 5%` than Bravyi `[[72, 12, 6]]`** (`7.00e-03` and `6.00e-03` vs. `7.80e-03`) while encoding **`3.0×–3.7×` more logical qubits**.
-  - **`w = 6` Compact High-Distance — `[[196, 12, 14]]`** (`LP22` over `C_7 x C_7`, `Q = 12.00`, girth `(6, 6)`): **`FRONTIER-EXACT`** (strictly undominated against all exact-certified published codes, saving 20 physical qubits over `Hirasaki2026` `[[216, 12, 14]]`; only uncertified `QDistRnd` upper bound `Lin2024 [[192, 12, <=14]]` has smaller `n`). Achieves `0/10,000` errors up to `p = 3%` and **`p_L(5%) = 1.17e-04`** (**`5.3×` lower** than Bravyi Gross at identical `k = 12`).
-  - **`w = 6` Intermediate-Rate Non-Abelian & Coset Codes — `[[126, 14, 8]]` and `[[252, 20, 10]]`** (`LP33` over `Z_7⋊Z_3` and `Coset-LP22` over `(Z_21⋊Z_6)/H_2`, both girth `(6, 6)`): **`FRONTIER-ALL`**. `[[126, 14, 8]]` strictly beats `Khesin2026` `[[126, 14, 7]]` by `+1` exact distance; `[[252, 20, 10]]` achieves `p_L(5%) = 1.80e-04` (`3.4×` lower than Gross with 20 logical qubits).
-  - **`w = 7` High-Rate Non-Abelian Code — `[[150, 33, 6]]`** (`LP(1x2, 2x1)` over `S_3 x C_5`, `R = 22.0%`, `Q = 7.92`): **`FRONTIER-ALL`**.
-  - **`w = 8` High-Rate CSS Code — `[[160, 32, 8]]`** (`LP(1x2, 2x1)` over `Z_16⋊Z_2`, `R = 20.0%`, `Q = 12.80`): **`FRONTIER-ALL`** among binary CSS codes (note: non-CSS symplectically halved codes in `Lee2026PP` `arXiv:2609.30069` achieve smaller `n` outside the CSS class).
-- **2 / 20 Alternative Algebraic Realizations on the Exact 2026 Frontier (`FRONTIER-ISO`, Verified via `pynauty`):**
-  - **`w = 6` `[[240, 16, 14]]`** (`LP22` over Abelian `C_6 x C_10`, `Q = 13.07`, girth `(6, 6)`, `|Aut| = 120`): Canonical Tanner-graph isomorphism (`pynauty`) confirms this code is permutation-isomorphic to `Lee2026BR` (`arXiv:2610.13880`, `w6nah_240_16_14_g120_20_b192d5`, non-Abelian 2BGA over `SG(120,20)`). Our construction provides a new **Abelian `LP(2x2, 1x1)` presentation** over the index-2 Abelian subgroup `C_6 x C_10` of the same undominated frontier code. Under identical code-capacity depolarizing BP-OSD (`10,000` shots/point), it achieves **`0/10,000` block errors up to `p = 3%`** and **`p_L(5%) = 6.25e-05`** (`P_block(5%) = 0.0010`) — **`9.9×` lower per-logical LER** (`7.4×` lower raw block LER) than Bravyi et al. Nature 2024 Gross code `[[144, 12, 12]]` and **`28.8×` lower** than Rotated Surface-121.
+- **9 / 20 Novel Exact-Frontier Codes (`8` `FRONTIER` + `1` `EXACT FRONTIER`):**
+  - **`w = 6` High-Rate Girth-8 Family (`R = 21.4%–22.5%`) — `[[160, 36, 6]]`, `[[200, 44, 6]]`, `[[240, 52, 6]]`, `[[280, 60, 6]]`** (`LP(1x2, 2x1)` over non-Abelian `Z_8⋊Z_4`, `D_4 x C_5`, `Z_12⋊Z_4`, `Q_8 x C_7`): **`FRONTIER`** (strictly undominated & untied across all 22,546+ 2021–2026 codes). `[[160, 36, 6]]` (`Q = 8.10`) and `[[200, 44, 6]]` (`Q = 7.92`) achieve **exact girth 8** (zero 4-cycles and zero 6-cycles in both `H_X` and `H_Z`), mean qubit degree `4.80`, `96.9%–97.1%` greedy 2-layer planar coverage, and **lower per-logical LER at `p = 5%` than IBM's Bravyi Half-Gross `[[72, 12, 6]]`** (`7.00e-03` and `6.00e-03` vs. `7.80e-03`) while encoding **`3.0×–3.7×` more logical qubits**.
+  - **`w = 6` Compact High-Distance — `[[196, 12, 14]]`** (`LP(2x2)` over `C_7 x C_7`, `Q = 12.00`, girth `(6, 6)`): **`EXACT FRONTIER`** (strictly undominated against all exact-certified published codes, saving 20 physical qubits over `Hirasaki2026` `[[216, 12, 14]]`; only uncertified `QDistRnd` upper bound `Lin2024 [[192, 12, <=14]]` has smaller `n`). Achieves `0/10,000` errors up to `p = 3%` and **`p_L(5%) = 1.17e-04`** (**`5.3×` lower** than IBM Gross at identical `k = 12`).
+  - **`w = 6` Intermediate-Rate Non-Abelian & Coset Codes — `[[126, 14, 8]]` and `[[252, 20, 10]]`** (`LP(3x3)` over `Z_7⋊Z_3` and `Coset-LP(2x2)` over `(Z_21⋊Z_6)/H_2`, both girth `(6, 6)`): **`FRONTIER`**. `[[126, 14, 8]]` strictly beats `Khesin2026` `[[126, 14, 7]]` by `+1` exact distance; `[[252, 20, 10]]` achieves `p_L(5%) = 1.80e-04` (`3.4×` lower than IBM Gross with 20 logical qubits).
+  - **`w = 7` High-Rate Non-Abelian Code — `[[150, 33, 6]]`** (`LP(1x2, 2x1)` over `S_3 x C_5`, `R = 22.0%`, `Q = 7.92`): **`FRONTIER`**.
+  - **`w = 8` High-Rate CSS Code — `[[160, 32, 8]]`** (`LP(1x2, 2x1)` over `Z_16⋊Z_2`, `R = 20.0%`, `Q = 12.80`): **`FRONTIER`** among binary CSS codes (note: non-CSS symplectically halved codes in `Lee2026PP` `arXiv:2609.30069` achieve smaller `n` outside the CSS class).
+- **2 / 20 Alternative Algebraic Realizations on the Exact 2026 Frontier (`KNOWN EQUIV.`, Verified via `pynauty`):**
+  - **`w = 6` `[[240, 16, 14]]`** (`LP(2x2)` over Abelian `C_6 x C_10`, `Q = 13.07`, girth `(6, 6)`, `|Aut| = 120`): Canonical Tanner-graph isomorphism (`pynauty`) confirms this code is permutation-isomorphic to `Lee2026BR` (`arXiv:2610.13880`, `w6nah_240_16_14_g120_20_b192d5`, non-Abelian 2BGA over `SG(120,20)`). Our construction provides a new **Abelian `LP(2x2, 1x1)` presentation** over the index-2 Abelian subgroup `C_6 x C_10` of the same undominated frontier code. Under identical code-capacity depolarizing BP-OSD (`10,000` shots/point), it achieves **`0/10,000` block errors up to `p = 3%`** and **`p_L(5%) = 6.25e-05`** (`P_block(5%) = 0.0010`) — **`9.9×` lower per-logical LER** (`7.4×` lower raw block LER) than IBM's Bravyi et al. Nature 2024 Gross code `[[144, 12, 12]]` and **`28.8×` lower** than Rotated Surface-121.
   - **`w = 6` `[[72, 6, 9]]`** (`Coset-2BGA` over `(D_4 x C_18) / H_4_11`, `Q = 6.75`, girth `(6, 6)`, `|Aut| = 36`): Canonical Tanner-graph isomorphism (`pynauty`) confirms permutation-isomorphism to the exact Abelian CSS mirror code `[[72, 6, 9]]` over `Z_8 x Z_9` of `Khesin2026` (`arXiv:2603.05496`), giving an alternative non-normal coset realization.
-- **9 / 20 Dual-Certified Benchmarks Dominated by Late-2026 Exact CSS Constructions (`DUAL-CERTIFIED`):**
-  - Four `w = 7` codes (`[[192, 16, 13]]`, `[[192, 22, 8]]`, `[[240, 20, 12]]`, `[[240, 31, 8]]`) are strictly dominated by `Lee2026BR` (`arXiv:2610.13880`, e.g. `[[180, 16, 14]]`, `[[168, 24, 8]]`, `[[186, 20, 12]]`, `[[240, 32, 8]]`).
-  - Five `w = 8` codes (`[[200, 40, 8]]`, `[[210, 42, 9]]`, `[[240, 48, 9]]`, `[[240, 50, 8]]`, `[[270, 58, 9]]`) are strictly dominated by exact CPM pair-partition codes in `Lee2026PP` (`arXiv:2609.30069`, `[[176, 48, 10]]`) and `Okada2026PP` (`arXiv:2607.14091`, `[[232, 62, 12]]`, `[[248, 66, 12]]`). All 9 remain 100% mutually Pareto-optimal within this 20-code portfolio and dual-certified exact algebraic & BP-OSD benchmarks (for example, `[[210, 42, 9]]` attains `p_L(2%) = 2.38e-06`, `31.5×` lower than Gross at `2.4×` higher rate).
+- **9 / 20 Exact-Distance-Certified Benchmarks Superseded by Late-2026 Exact CSS Constructions (`BENCHMARK`):**
+  - Four `w = 7` codes (`[[192, 16, 13]]`, `[[192, 22, 8]]`, `[[240, 20, 12]]`, `[[240, 31, 8]]`) are strictly superseded by `Lee2026BR` (`arXiv:2610.13880`, e.g. `[[180, 16, 14]]`, `[[168, 24, 8]]`, `[[186, 20, 12]]`, `[[240, 32, 8]]`).
+  - Five `w = 8` codes (`[[200, 40, 8]]`, `[[210, 42, 9]]`, `[[240, 48, 9]]`, `[[240, 50, 8]]`, `[[270, 58, 9]]`) are strictly superseded by exact circulant permutation matrix (CPM) pair-partition codes in `Lee2026PP` (`arXiv:2609.30069`, `[[176, 48, 10]]`) and `Okada2026PP` (`arXiv:2607.14091`, `[[232, 62, 12]]`, `[[248, 66, 12]]`). All 9 remain 100% mutually Pareto-optimal within this 20-code portfolio and exact-distance-certified algebraic & BP-OSD benchmarks (for example, `[[210, 42, 9]]` attains `p_L(2%) = 2.38e-06`, `31.5×` lower than IBM Gross at `2.4×` higher rate).
 
-### Complete Dual-Certified Portfolio (20 Codes, Reconciled Against 2021–2026 CSS Literature)
+### Complete Exact-Distance-Certified Portfolio (20 Codes, Reconciled Against 2021–2026 CSS Literature)
 
-Every number below matches `certificates/*.json` and `results/certified_records_summary.json` verbatim. All 20 codes are mutually Pareto-optimal with each other, have `d_X == d_Z == d`, exact connected Tanner graphs, and 100% agreement between HiGHS MILP and C++20 BnB.
+Every number below matches `certificates/*.json` and `results/certified_records_summary.json` verbatim. All 20 codes are mutually Pareto-optimal with each other, have `d_X == d_Z == d`, exact connected Tanner graphs, and 100% exact-distance agreement between HiGHS MILP (0% MILP optimality gap) and C++20 branch-and-bound.
 
-| Code ID | `w` | `[[n, k, d]]` | `(d_X, d_Z)` | `k/n` | `kd^2/n` | Algebraic Family & Group | HiGHS MILP (orbits) | C++20 BnB | 2026 CSS Frontier Status |
+| Code ID | `w` | `[[n, k, d]]` | `(d_X, d_Z)` | `k/n` | `kd^2/n` | Algebraic Family & Group | HiGHS MILP (orbits) | C++20 BnB | 2026 CSS Status |
 |---|---:|---|---|---:|---:|---|---:|---:|---|
-| `w6_n72_k6_d9_Coset2BGA_D4xC18` | 6 | `[[72, 6, 9]]` | `(9, 9)` | 0.0833 | 6.75 | `2BGA_w6_42` over `D4xC18 / H4_11` | 7.22s (3+3/12) | 0.020s | **FRONTIER-ISO** (`≡ Khesin2026`) |
-| `w6_n126_k14_d8_LP33_Z7rtimesZ3` | 6 | `[[126, 14, 8]]` | `(8, 8)` | 0.1111 | 7.11 | `LP33x11_w6_111_3` over `Z7x2Z3 / 1` | 11.03s (14+14/28) | 0.033s | **FRONTIER-ALL** (Novel) |
-| `w6_n160_k36_d6_LP12_Z8rtimesZ4` | 6 | `[[160, 36, 6]]` | `(6, 6)` | 0.2250 | 8.10 | `LP12x21_w6_22_22` over `Z8x5Z4 / 1` | 5.96s (12+10/72) | 0.050s | **FRONTIER-ALL** (Novel, girth 8) |
-| `w6_n196_k12_d14_LP22_C7xC7` | 6 | `[[196, 12, 14]]` | `(14, 14)` | 0.0612 | 12.00 | `LP22x11_w6_21_3` over `C7xC7 / 1` | 171.34s (2+2/24) | 1.116s | **FRONTIER-EXACT** (Novel exact) |
-| `w6_n200_k44_d6_LP12_D4xC5` | 6 | `[[200, 44, 6]]` | `(6, 6)` | 0.2200 | 7.92 | `LP12x21_w6_22_22` over `D4xC5 / 1` | 7.30s (10+12/88) | 0.078s | **FRONTIER-ALL** (Novel, girth 8) |
-| `w6_n240_k16_d14_LP22_C6xC10` | 6 | `[[240, 16, 14]]` | `(14, 14)` | 0.0667 | 13.07 | `LP22x11_w6_12_3` over `C6xC10 / 1` | 238.46s (2+3/32) | 1.050s | **FRONTIER-ISO** (`≡ Lee2026BR`) |
-| `w6_n240_k52_d6_LP12_Z12rtimesZ4` | 6 | `[[240, 52, 6]]` | `(6, 6)` | 0.2167 | 7.80 | `LP12x21_w6_22_22` over `Z12x7Z4 / 1` | 8.47s (10+10/104) | 0.084s | **FRONTIER-ALL** (Novel) |
-| `w6_n252_k20_d10_CosetLP22_Z21x2Z6` | 6 | `[[252, 20, 10]]` | `(10, 10)` | 0.0794 | 7.94 | `LP22x11_w6_12_3` over `Z21x2Z6 / H2_2` | 168.10s (20+20/40) | 0.078s | **FRONTIER-ALL** (Novel) |
-| `w6_n280_k60_d6_LP12_Q8xC7` | 6 | `[[280, 60, 6]]` | `(6, 6)` | 0.2143 | 7.71 | `LP12x21_w6_22_22` over `Q8xC7 / 1` | 8.75s (10+8/120) | 0.145s | **FRONTIER-ALL** (Novel) |
-| `w7_n150_k33_d6_LP12_S3xC5` | 7 | `[[150, 33, 6]]` | `(6, 6)` | 0.2200 | 7.92 | `LP12x21_w7_32_22` over `S3xC5 / 1` | 4.34s (9+9/66) | 0.041s | **FRONTIER-ALL** (Novel) |
-| `w7_n192_k16_d13_2BGA_D4xC12` | 7 | `[[192, 16, 13]]` | `(13, 13)` | 0.0833 | 14.08 | `2BGA_w7_43` over `D4xC12 / 1` | 78.30s (2+2/32) | 0.858s | **DUAL-CERTIFIED** (`Lee2026BR`) |
-| `w7_n192_k22_d8_LP33_C4wrC2` | 7 | `[[192, 22, 8]]` | `(8, 8)` | 0.1146 | 7.33 | `LP33x11_w7_111_4` over `C4wrC2 / 1` | 16.76s (16+20/44) | 0.070s | **DUAL-CERTIFIED** (`Lee2026BR`) |
-| `w7_n240_k20_d12_LP22_Z15rtimesZ4` | 7 | `[[240, 20, 12]]` | `(12, 12)` | 0.0833 | 12.00 | `LP22x11_w7_21_4` over `Z15x2Z4 / 1` | 178.32s (9+11/40) | 0.262s | **DUAL-CERTIFIED** (`Lee2026BR`) |
-| `w7_n240_k31_d8_LP23_S3xC5` | 7 | `[[240, 31, 8]]` | `(8, 8)` | 0.1292 | 8.27 | `LP23x21_w7_111_32` over `S3xC5 / 1` | 18.70s (8+10/62) | 0.097s | **DUAL-CERTIFIED** (`Lee2026BR`) |
-| `w8_n160_k32_d8_LP12_Z16rtimesZ2` | 8 | `[[160, 32, 8]]` | `(8, 8)` | 0.2000 | 12.80 | `LP12x21_w8_32_32` over `Z16x9Z2 / 1` | 12.65s (6+6/64) | 0.100s | **FRONTIER-ALL** (Novel CSS) |
-| `w8_n200_k40_d8_LP12_Q8xC5` | 8 | `[[200, 40, 8]]` | `(8, 8)` | 0.2000 | 12.80 | `LP12x21_w8_32_32` over `Q8xC5 / 1` | 27.91s (6+6/80) | 0.112s | **DUAL-CERTIFIED** (`Lee2026PP`) |
-| `w8_n210_k42_d9_LP12_Z21rtimesZ2` | 8 | `[[210, 42, 9]]` | `(9, 9)` | 0.2000 | 16.20 | `LP12x21_w8_32_32` over `Z21x8Z2 / 1` | 50.16s (7+8/84) | 0.222s | **DUAL-CERTIFIED** (`Lee2026PP`) |
-| `w8_n240_k48_d9_LP12_Z24rtimesZ2` | 8 | `[[240, 48, 9]]` | `(9, 9)` | 0.2000 | 16.20 | `LP12x21_w8_32_32` over `Z24x7Z2 / 1` | 72.21s (9+8/96) | 0.238s | **DUAL-CERTIFIED** (`Okada2026PP`) |
-| `w8_n240_k50_d8_LP12_GL23` | 8 | `[[240, 50, 8]]` | `(8, 8)` | 0.2083 | 13.33 | `LP12x21_w8_32_32` over `GL2_3 / 1` | 86.20s (27+26/100) | 0.147s | **DUAL-CERTIFIED** (`Okada2026PP`) |
-| `w8_n270_k58_d9_LP12_Z9rtimesZ6` | 8 | `[[270, 58, 9]]` | `(9, 9)` | 0.2148 | 17.40 | `LP12x21_w8_32_32` over `Z9x4Z6 / 1` | 106.26s (15+13/116) | 0.217s | **DUAL-CERTIFIED** (`Okada2026PP`) |
+| `w6_n72_k6_d9_Coset2BGA_D4xC18` | 6 | `[[72, 6, 9]]` | `(9, 9)` | 0.0833 | 6.75 | `2BGA_w6_42` over `D4xC18 / H4_11` | 7.22s (3+3/12) | 0.020s | **KNOWN EQUIV.** (`≡ Khesin2026`) |
+| `w6_n126_k14_d8_LP33_Z7rtimesZ3` | 6 | `[[126, 14, 8]]` | `(8, 8)` | 0.1111 | 7.11 | `LP33x11_w6_111_3` over `Z7x2Z3 / 1` | 11.03s (14+14/28) | 0.033s | **FRONTIER** (Novel) |
+| `w6_n160_k36_d6_LP12_Z8rtimesZ4` | 6 | `[[160, 36, 6]]` | `(6, 6)` | 0.2250 | 8.10 | `LP12x21_w6_22_22` over `Z8x5Z4 / 1` | 5.96s (12+10/72) | 0.050s | **FRONTIER** (Novel, girth 8) |
+| `w6_n196_k12_d14_LP22_C7xC7` | 6 | `[[196, 12, 14]]` | `(14, 14)` | 0.0612 | 12.00 | `LP22x11_w6_21_3` over `C7xC7 / 1` | 171.34s (2+2/24) | 1.116s | **EXACT FRONTIER** (Novel exact) |
+| `w6_n200_k44_d6_LP12_D4xC5` | 6 | `[[200, 44, 6]]` | `(6, 6)` | 0.2200 | 7.92 | `LP12x21_w6_22_22` over `D4xC5 / 1` | 7.30s (10+12/88) | 0.078s | **FRONTIER** (Novel, girth 8) |
+| `w6_n240_k16_d14_LP22_C6xC10` | 6 | `[[240, 16, 14]]` | `(14, 14)` | 0.0667 | 13.07 | `LP22x11_w6_12_3` over `C6xC10 / 1` | 238.46s (2+3/32) | 1.050s | **KNOWN EQUIV.** (`≡ Lee2026BR`) |
+| `w6_n240_k52_d6_LP12_Z12rtimesZ4` | 6 | `[[240, 52, 6]]` | `(6, 6)` | 0.2167 | 7.80 | `LP12x21_w6_22_22` over `Z12x7Z4 / 1` | 8.47s (10+10/104) | 0.084s | **FRONTIER** (Novel) |
+| `w6_n252_k20_d10_CosetLP22_Z21x2Z6` | 6 | `[[252, 20, 10]]` | `(10, 10)` | 0.0794 | 7.94 | `LP22x11_w6_12_3` over `Z21x2Z6 / H2_2` | 168.10s (20+20/40) | 0.078s | **FRONTIER** (Novel) |
+| `w6_n280_k60_d6_LP12_Q8xC7` | 6 | `[[280, 60, 6]]` | `(6, 6)` | 0.2143 | 7.71 | `LP12x21_w6_22_22` over `Q8xC7 / 1` | 8.75s (10+8/120) | 0.145s | **FRONTIER** (Novel) |
+| `w7_n150_k33_d6_LP12_S3xC5` | 7 | `[[150, 33, 6]]` | `(6, 6)` | 0.2200 | 7.92 | `LP12x21_w7_32_22` over `S3xC5 / 1` | 4.34s (9+9/66) | 0.041s | **FRONTIER** (Novel) |
+| `w7_n192_k16_d13_2BGA_D4xC12` | 7 | `[[192, 16, 13]]` | `(13, 13)` | 0.0833 | 14.08 | `2BGA_w7_43` over `D4xC12 / 1` | 78.30s (2+2/32) | 0.858s | **BENCHMARK** (superseded by `Lee2026BR`) |
+| `w7_n192_k22_d8_LP33_C4wrC2` | 7 | `[[192, 22, 8]]` | `(8, 8)` | 0.1146 | 7.33 | `LP33x11_w7_111_4` over `C4wrC2 / 1` | 16.76s (16+20/44) | 0.070s | **BENCHMARK** (superseded by `Lee2026BR`) |
+| `w7_n240_k20_d12_LP22_Z15rtimesZ4` | 7 | `[[240, 20, 12]]` | `(12, 12)` | 0.0833 | 12.00 | `LP22x11_w7_21_4` over `Z15x2Z4 / 1` | 178.32s (9+11/40) | 0.262s | **BENCHMARK** (superseded by `Lee2026BR`) |
+| `w7_n240_k31_d8_LP23_S3xC5` | 7 | `[[240, 31, 8]]` | `(8, 8)` | 0.1292 | 8.27 | `LP23x21_w7_111_32` over `S3xC5 / 1` | 18.70s (8+10/62) | 0.097s | **BENCHMARK** (superseded by `Lee2026BR`) |
+| `w8_n160_k32_d8_LP12_Z16rtimesZ2` | 8 | `[[160, 32, 8]]` | `(8, 8)` | 0.2000 | 12.80 | `LP12x21_w8_32_32` over `Z16x9Z2 / 1` | 12.65s (6+6/64) | 0.100s | **FRONTIER** (Novel CSS) |
+| `w8_n200_k40_d8_LP12_Q8xC5` | 8 | `[[200, 40, 8]]` | `(8, 8)` | 0.2000 | 12.80 | `LP12x21_w8_32_32` over `Q8xC5 / 1` | 27.91s (6+6/80) | 0.112s | **BENCHMARK** (superseded by `Lee2026PP`) |
+| `w8_n210_k42_d9_LP12_Z21rtimesZ2` | 8 | `[[210, 42, 9]]` | `(9, 9)` | 0.2000 | 16.20 | `LP12x21_w8_32_32` over `Z21x8Z2 / 1` | 50.16s (7+8/84) | 0.222s | **BENCHMARK** (superseded by `Lee2026PP`) |
+| `w8_n240_k48_d9_LP12_Z24rtimesZ2` | 8 | `[[240, 48, 9]]` | `(9, 9)` | 0.2000 | 16.20 | `LP12x21_w8_32_32` over `Z24x7Z2 / 1` | 72.21s (9+8/96) | 0.238s | **BENCHMARK** (superseded by `Okada2026PP`) |
+| `w8_n240_k50_d8_LP12_GL23` | 8 | `[[240, 50, 8]]` | `(8, 8)` | 0.2083 | 13.33 | `LP12x21_w8_32_32` over `GL2_3 / 1` | 86.20s (27+26/100) | 0.147s | **BENCHMARK** (superseded by `Okada2026PP`) |
+| `w8_n270_k58_d9_LP12_Z9rtimesZ6` | 8 | `[[270, 58, 9]]` | `(9, 9)` | 0.2148 | 17.40 | `LP12x21_w8_32_32` over `Z9x4Z6 / 1` | 106.26s (15+13/116) | 0.217s | **BENCHMARK** (superseded by `Okada2026PP`) |
+
+*Table notation: `Z_a x_k Z_b` denotes the semidirect product $\mathbb{Z}_a \rtimes_k \mathbb{Z}_b$ (`/` `1` = regular group action; `/` `H...` = non-normal subgroup coset action); orbit notation `(X-orbits + Z-orbits / 2k total cosets)` shows symmetry-reduced MILP subproblems vs. full `2k` logical cosets verified exhaustively by C++20 branch-and-bound.*
 
 Cumulative certification totals across all `20` codes (`1,304` X/Z cosets): **`1,278.43s`** HiGHS MILP (`398` verified orbit reps) and **`5.02s`** C++20 Exact BnB (`1,304/1,304` zero-symmetry cosets, `20/20` exact match).
 
@@ -209,8 +211,8 @@ All 20 codes have **connected** Tanner graphs (`num_components == 1`) and pass t
 
 ## Honest Limitations & Scope
 
-- **Full 2026 Literature Reconciliation (`v2.0`):** Our initial v1 release compared against `379` entries from `14` papers. Subsequent reconciliation against the Error Correction Zoo and late-2026 preprints (`22,546+` codes, `572` curated CSS baselines across `19` papers) confirmed that **`9 / 20`** codes are novel exact-frontier survivors (`8` strictly undominated & untied vs. all + `1` vs. all exact), **`2 / 20`** (`[[240, 16, 14]]` and `[[72, 6, 9]]`) are exact Tanner-graph permutation-isomorphic realizations (`pynauty`) of published 2026 frontier codes (`Lee2026BR` and `Khesin2026`), and **`9 / 20`** (`4` at `w = 7`, `5` at `w = 8`) are strictly dominated by late-2026 exact `2BGA` and `CPM` pair-partition codes. Additionally, `w = 8` `[[160, 32, 8]]` is strictly undominated among binary CSS codes, whereas non-CSS symplectically halved codes (`Lee2026PP`) exist at smaller `n`.
-- **Bi-Planarity & Physical Routing:** Generic greedy Hopcroft-Tarjan 2-layer packing does not establish exact thickness-2 (`biplanar_verified = false` across all 20 codes; for reference, the same greedy heuristic packs `88.4%` of Bravyi `[[72, 12, 6]]` and `90.9%` of Bravyi `[[144, 12, 12]]`, whereas our sparser `LP12` `w = 6` codes reach `95.5%–97.4%`). Exact thickness-2 on planar superconducting chips requires an explicit algebraic/Cayley layer assignment (left open for hardware-specific layout compilation), or non-local neutral-atom, photonic, or trapped-ion connectivity.
+- **Full 2026 Literature Reconciliation (`v2.0`):** Our initial v1 release compared against `379` entries from `14` papers. Subsequent reconciliation against the Error Correction Zoo and late-2026 preprints (`22,546+` codes, `572` curated CSS baselines across `19` papers) confirmed that **`9 / 20`** codes are novel exact-frontier codes (`8` strictly undominated & untied vs. all + `1` vs. all exact), **`2 / 20`** (`[[240, 16, 14]]` and `[[72, 6, 9]]`) are exact Tanner-graph permutation-isomorphic realizations (`pynauty`) of published 2026 frontier codes (`Lee2026BR` and `Khesin2026`), and **`9 / 20`** (`4` at `w = 7`, `5` at `w = 8`) are strictly superseded by late-2026 exact `2BGA` and `CPM` pair-partition codes. Additionally, `w = 8` `[[160, 32, 8]]` is strictly undominated among binary CSS codes, whereas non-CSS symplectically halved codes (`Lee2026PP`) exist at smaller `n`.
+- **Bi-Planarity & Physical Routing:** Generic greedy Hopcroft-Tarjan 2-layer packing does not establish exact thickness-2 (`biplanar_verified = false` across all 20 codes; for reference, the same greedy heuristic packs `88.4%` of Bravyi `[[72, 12, 6]]` and `90.9%` of Bravyi `[[144, 12, 12]]`, whereas our sparser `LP(1x2, 2x1)` `w = 6` codes reach `95.5%–97.4%`). Exact thickness-2 on planar superconducting chips requires an explicit algebraic/Cayley layer assignment (left open for hardware-specific layout compilation), or non-local neutral-atom, photonic, or trapped-ion connectivity.
 - **Code-Capacity vs. Circuit-Level Noise:** Our BP-OSD benchmarks evaluate code-capacity depolarizing noise (`10,000` shots/point) for apples-to-apples code comparison; full circuit-level syndrome-extraction depth, hook-error scheduling, and logical gate compilations depend on the target hardware platform.
 - **Statistical Note on `p_0`:** `p_0` measures the finite-block per-logical break-even point `P_block(p_0) = 1 - (1 - p_0)^k` (not an asymptotic family threshold). For high-`k` codes (`k >= 32`), `1 - (1 - p)^k` approaches `0.999` near `p ~ 0.19`, placing `p_0` in the finite-shot tail; sub-threshold performance should be compared at `p = 2%` and `p = 5%` (full 14-point Wilson 95% CIs live in `results/bposd_benchmarks.json`).
 
@@ -225,10 +227,10 @@ pip install -r requirements.txt
 make clean && make all && make test && python3 verify_qldpc_certificates.py --skip-milp --workers 4
 ```
 
-Additional zero-trust verification and benchmark targets:
+Additional independent verification and benchmark targets:
 
 ```bash
-# Exact HiGHS MILP + C++20 BnB dual spot-check on any single code:
+# Exact HiGHS MILP + C++20 BnB independent dual spot-check on any single code:
 python3 verify_qldpc_certificates.py --workers 4 --code w6_n160_k36_d6
 
 # Full HiGHS MILP + C++20 BnB re-certification across all 20 certificates (~21 min on 8 cores):
@@ -247,7 +249,7 @@ qldpc-codes/
 ├── Makefile                           # Zero-warning C++20 build, test, and verify targets
 ├── README.md                          # This article & benchmark reference
 ├── requirements.txt                   # Python dependencies (numpy, scipy, pytest, networkx)
-├── verify_qldpc_certificates.py       # Standalone zero-trust verifier (algebraic + witnesses + HiGHS MILP + C++20 BnB + Pareto)
+├── verify_qldpc_certificates.py       # Standalone independent verifier (algebraic + witnesses + HiGHS MILP + C++20 BnB + Pareto)
 ├── .github/workflows/ci.yml           # Cross-platform CI (Ubuntu & macOS: C++20 build, pytest, BnB 20/20, HiGHS MILP spot-check, web)
 ├── docs/figures/
 │   └── qldpc_pareto_hero.svg          # 2-panel hero figure: 2026 Pareto landscape (572 baselines vs. 20 certified) & BP-OSD p_L(p) curves
@@ -262,8 +264,8 @@ qldpc-codes/
 │   └── run_bposd_benchmarks.py        # Benchmark driver comparing certified codes vs. Bravyi2024 & Surface codes
 ├── certificates/                      # 20 self-contained machine-certifiable JSON certificates (schema v2.0)
 ├── results/
-│   ├── literature_baseline.json       # Verified 572-entry 2021–2026 CSS baseline with 19 primary DOIs/arXiv IDs (22,546+ DB)
-│   ├── certified_records_summary.json # Machine-readable summary of all 20 dual-certified codes & honest v2 Pareto taxonomy
+│   ├── literature_baseline.json       # Verified 572-entry 2021–2026 CSS baseline with 19 primary DOIs/arXiv IDs (22,546+ surveyed)
+│   ├── certified_records_summary.json # Machine-readable summary of all 20 exact-distance-certified codes & 2026 frontier status
 │   └── bposd_benchmarks.json          # Full 14-point depolarizing BP-OSD curves with Wilson 95% CIs (26 codes)
 ├── tests/
 │   └── test_qldpc.py                  # Automated pytest suite (dual solver agreement, adversarial tamper & Pareto tests)

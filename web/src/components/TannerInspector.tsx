@@ -3,6 +3,7 @@ import {
   type CertifiedCode,
   computeLocalTannerNeighborhood,
   formatFamilyLabel,
+  formatFamilyTooltip,
   formatParams,
   verifyCssOrthogonality,
 } from '../engine/qldpc.ts';
@@ -325,7 +326,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
             </h2>
             <InfoTooltip
               ariaLabel="About the Check Matrix and Tanner Graph Inspector"
-              content="Displays the authentic sparse binary parity-check matrices H_X and H_Z extracted from the machine-verified certificate, checking H_X · H_Zᵀ = 0 (mod 2) live in the browser."
+              content="Displays the authentic sparse binary X and Z parity-check matrices extracted from the machine-verified certificate, checking CSS orthogonality (mod 2) live in the browser."
             />
           </div>
 
@@ -344,31 +345,26 @@ export function TannerInspector({ code }: TannerInspectorProps) {
           {/* Top Metadata Strip */}
           <div className="inspector-meta-strip mono">
             <div className="inspector-meta-item">
-              <span>{formatFamilyLabel(code)}</span>
-              {code.isomorphic_note && (
-                <>
-                  {' '}
-                  <InfoTooltip
-                    ariaLabel="Permutation-isomorphism attribution"
-                    content={code.isomorphic_note}
-                  />
-                </>
-              )}
+              <span>{formatFamilyLabel(code)}</span>{' '}
+              <InfoTooltip
+                ariaLabel={`Algebraic construction details for ${formatParams(code)}`}
+                content={formatFamilyTooltip(code)}
+              />
             </div>
             <div className="inspector-meta-item">
-              mX = {code.m_X} · mZ = {code.m_Z}
+              {code.m_X} X-checks · {code.m_Z} Z-checks
             </div>
             <div className="inspector-meta-item">
               Weight {code.max_X_check_weight} / {code.max_Z_check_weight}
             </div>
             <div className="inspector-meta-item">
-              Girth ({code.girth_X}, {code.girth_Z})
+              Shortest cycle (girth): ({code.girth_X}, {code.girth_Z})
             </div>
             <div className="inspector-meta-item">
-              {code.verified_automorphisms_count} verified automorphisms
+              {code.verified_automorphisms_count} symmetries
             </div>
             <div className="inspector-meta-item status-cell">
-              <span className="dual-exact-tag">DUAL EXACT · 0% GAP</span>
+              <span className="dual-exact-tag">PROVEN EXACT · 2 SOLVERS</span>
             </div>
           </div>
 
@@ -378,14 +374,16 @@ export function TannerInspector({ code }: TannerInspectorProps) {
             <div className="inspector-panel">
               <div className="inspector-panel-head">
                 <span className="plate-title-with-tip">
-                  <span className="plate-title">Parity-check sparsity (H_X / H_Z)</span>
+                  <span className="plate-title">
+                    Parity-check sparsity (H<sub>X</sub> / H<sub>Z</sub>)
+                  </span>
                   <InfoTooltip
-                    ariaLabel="About H_X and H_Z sparsity spy-plot"
-                    content={`Every row of H_X (${code.m_X}×${code.n}, terracotta) and H_Z (${code.m_Z}×${code.n}, cobalt) has check weight at most ${code.w}. Vertical hairlines mark shared qubits between H_X[0] and H_Z[0].`}
+                    ariaLabel="About X and Z parity-check sparsity spy-plot"
+                    content={`Every row of the X-check matrix (${code.m_X}×${code.n}, terracotta) and Z-check matrix (${code.m_Z}×${code.n}, cobalt) has check weight at most ${code.w}. Vertical hairlines mark shared qubits between check 0 of each matrix.`}
                   />
                 </span>
                 <span className="gf2-live-badge mono">
-                  H_X · H_Zᵀ = 0 (mod 2) {cssCheck.valid ? '✓' : '✗'}
+                  H<sub>X</sub> · H<sub>Z</sub>ᵀ = 0 (mod 2) {cssCheck.valid ? '✓' : '✗'}
                 </span>
               </div>
 
@@ -435,7 +433,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    H_X ({code.m_X} × {code.n})
+                    H<tspan baselineShift="sub" fontSize="7.2">X</tspan> ({code.m_X} × {code.n})
                   </text>
                   <rect
                     x={spyGeometry.padL}
@@ -456,7 +454,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    H_Z ({code.m_Z} × {code.n})
+                    H<tspan baselineShift="sub" fontSize="7.2">Z</tspan> ({code.m_Z} × {code.n})
                   </text>
                   <rect
                     x={spyGeometry.padL}
@@ -520,16 +518,22 @@ export function TannerInspector({ code }: TannerInspectorProps) {
           {/* Structured Footer Strip */}
           <div className="inspector-footer-strip mono">
             <div className="inspector-foot-cell">
-              <span className="foot-key">H_X[0]:</span> {hx0Text}
+              <span className="foot-key">
+                H<sub>X</sub>[0]:
+              </span>{' '}
+              {hx0Text}
             </div>
             <div className="inspector-foot-cell">
-              <span className="foot-key">H_Z[0]:</span> {hz0Text}
+              <span className="foot-key">
+                H<sub>Z</sub>[0]:
+              </span>{' '}
+              {hz0Text}
             </div>
             <div className="inspector-foot-cell">
-              <span className="foot-key">Witness weight:</span> {code.witness_X.length}
+              <span className="foot-key">Min logical weight:</span> {code.witness_X.length}
             </div>
             <div className="inspector-foot-cell">
-              <span className="foot-key">2-layer planar:</span>{' '}
+              <span className="foot-key">2-layer planar routing:</span>{' '}
               {(code.planar_2layer_coverage * 100).toFixed(1)}%
             </div>
           </div>

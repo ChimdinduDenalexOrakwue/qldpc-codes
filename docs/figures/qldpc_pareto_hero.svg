@@ -4,8 +4,8 @@
   <clipPath id="clipB"><rect x="708" y="110" width="522" height="404"/></clipPath>
 </defs>
 <rect x="1" y="1" width="1258" height="593" rx="12" fill="#F7F6F2" stroke="#DDD8CE" stroke-width="1.5"/>
-<text x="30" y="38" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#1B1F23">Machine-Certifiable Finite-Length CSS qLDPC Codes: 2026 Pareto Frontier &amp; Decoding Gains</text>
-<text x="30" y="60" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.0" fill="#4B5563">20 mutually Pareto-optimal codes dual-certified with zero gap (HiGHS MILP + C++20 Exact BnB) · 9/20 novel exact-frontier + 2/20 isomorphic realizations vs. 572 baselines (19 papers; 22,546+ DB)</text>
+<text x="30" y="38" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#1B1F23">Machine-Certified Finite-Length Quantum LDPC (CSS) Codes: 2026 Frontier &amp; Decoding Gains</text>
+<text x="30" y="60" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4B5563">20 mutually Pareto-optimal codes proven exact by two independent solvers (HiGHS MILP + C++20 branch-and-bound) · 9/20 novel frontier + 2/20 known equiv. vs. 572 baselines (19 papers; 22,546+ surveyed)</text>
 <line x1="30" y1="73" x2="1230" y2="73" stroke="#DDD8CE" stroke-width="1"/>
 <text x="74" y="97" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1B1F23">A. Finite-Length Efficiency Landscape (n vs. Q = k·d²/n, 572 Baselines vs. 20 Certified)</text>
 <rect x="74" y="110" width="548" height="404" fill="#FFFFFF" stroke="#D6D1C6" stroke-width="1.2"/>
@@ -663,27 +663,27 @@
 <text x="317.5" y="364.9" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="600" fill="#4B5563" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">Q=12.80, R=20% (CSS Frontier)</text>
 <line x1="408.2" y1="398.6" x2="402.2" y2="328.6" stroke="#047857" stroke-width="1.15"/>
 <text x="402.2" y="324.6" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.3" font-weight="700" fill="#047857" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">[[196,12,14]] w=6</text>
-<text x="402.2" y="336.6" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="600" fill="#4B5563" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">Q=12.00 (Frontier Exact)</text>
-<line x1="487.2" y1="388.3" x2="499.2" y2="332.3" stroke="#047857" stroke-width="1.15"/>
-<text x="499.2" y="328.3" text-anchor="start" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.3" font-weight="700" fill="#047857" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">[[240,16,14]] w=6</text>
-<text x="499.2" y="340.3" text-anchor="start" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="600" fill="#4B5563" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">LP22 · Q=13.07 (iso Lee26)</text>
+<text x="402.2" y="336.6" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="600" fill="#4B5563" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">Q=12.00 (Exact Frontier)</text>
+<line x1="487.2" y1="388.3" x2="495.0" y2="332.3" stroke="#047857" stroke-width="1.15"/>
+<text x="495.0" y="328.3" text-anchor="start" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.3" font-weight="700" fill="#047857" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">[[240,16,14]] w=6</text>
+<text x="495.0" y="340.3" text-anchor="start" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="600" fill="#4B5563" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">Q=13.07 (equiv. Lee '26)</text>
 <line x1="559.1" y1="439.8" x2="553.1" y2="475.8" stroke="#047857" stroke-width="1.15"/>
 <text x="553.1" y="471.8" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.3" font-weight="700" fill="#047857" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">[[280,60,6]] w=6</text>
 <text x="553.1" y="483.8" text-anchor="end" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="600" fill="#4B5563" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">k=60, R=21.4% (Frontier)</text>
 </g>
-<rect x="84" y="120" width="248" height="120" rx="6" fill="#FAF9F5" fill-opacity="0.96" stroke="#DDD8CE" stroke-width="1"/>
-<text x="94" y="136" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.6" font-weight="700" fill="#1B1F23">Dual-Certified Portfolio (This Work, 20)</text>
+<rect x="84" y="120" width="268" height="120" rx="6" fill="#FAF9F5" fill-opacity="0.96" stroke="#DDD8CE" stroke-width="1"/>
+<text x="94" y="136" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.6" font-weight="700" fill="#1B1F23">Exact-Distance-Certified Portfolio (20)</text>
 <circle cx="99" cy="151" r="4.5" fill="#047857" stroke="#FFFFFF" stroke-width="1"/>
-<text x="110" y="154.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" fill="#1B1F23">w = 6 (9 codes: 7 frontier + 2 iso)</text>
+<text x="110" y="154.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" fill="#1B1F23">w = 6 (9 codes: 7 frontier + 2 known equiv.)</text>
 <rect x="94.5" y="162.5" width="8.4" height="8.4" rx="1.2" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1"/>
-<text x="110" y="170" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" fill="#1B1F23">w = 7 (5 codes: 1 frontier + 4 dual-cert.)</text>
+<text x="110" y="170" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" fill="#1B1F23">w = 7 (5 codes: 1 frontier + 4 benchmark)</text>
 <polygon points="99,177 104.5,182.5 99,188 93.5,182.5" fill="#C2410C" stroke="#FFFFFF" stroke-width="1"/>
-<text x="110" y="185.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" fill="#1B1F23">w = 8 (6 codes: 1 CSS frontier + 5 dual-cert.)</text>
-<line x1="94" y1="196" x2="322" y2="196" stroke="#DDD8CE" stroke-width="0.8"/>
+<text x="110" y="185.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" fill="#1B1F23">w = 8 (6 codes: 1 CSS frontier + 5 benchmark)</text>
+<line x1="94" y1="196" x2="342" y2="196" stroke="#DDD8CE" stroke-width="0.8"/>
 <circle cx="99" cy="209" r="3.2" fill="#94A3B8" stroke="#64748B" stroke-width="0.6"/>
 <text x="110" y="212.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" fill="#4B5563">Published 2021–2026 Exact (432)</text>
 <circle cx="99" cy="225" r="3.0" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
-<text x="110" y="228.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" fill="#6B7280">Published Heuristic QDistRnd/UB (140)</text>
+<text x="110" y="228.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" fill="#6B7280">Published Heuristic Upper Bounds (140)</text>
 <text x="348.0" y="554" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B1F23">Physical Qubits (n)</text>
 <text x="24" y="312.0" text-anchor="middle" transform="rotate(-90 24 312.0)" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B1F23">Quantum Efficiency Q = k · d² / n</text>
 <text x="708" y="97" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="700" fill="#1B1F23">B. Code-Capacity Depolarizing BP-OSD Logical Error Rate p<tspan baseline-shift="sub" font-size="10">L</tspan>(p)</text>
@@ -789,7 +789,7 @@
 <line x1="856.5" y1="381.2" x2="924.3" y2="378.1" stroke="#047857" stroke-width="1.15" stroke-dasharray="3,2"/>
 <rect x="924.3" y="346.1" width="256" height="118" rx="6" fill="#ECFDF5" fill-opacity="0.96" stroke="#047857" stroke-width="1.2"/>
 <text x="934.3" y="364.1" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#047857">At p = 5% (10,000 BP-OSD shots):</text>
-<text x="934.3" y="382.1" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#1B1F23">9.9× lower <tspan font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="9.5" fill="#4B5563">vs. Bravyi Gross [[144,12,12]]</tspan></text>
+<text x="934.3" y="382.1" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#1B1F23">9.9× lower <tspan font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="9.5" fill="#4B5563">vs. IBM Gross [[144,12,12]]</tspan></text>
 <text x="934.3" y="396.1" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="9.0" fill="#6B7280">6.25×10⁻⁵ vs. 6.19×10⁻⁴ per logical qubit</text>
 <line x1="934.3" y1="405.1" x2="1170.3" y2="405.1" stroke="#A7F3D0" stroke-width="0.9"/>
 <text x="934.3" y="421.1" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="10.2" font-weight="700" fill="#B45309">28.8× lower <tspan font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="9.5" fill="#4B5563">vs. Surface-121 [[121,1,11]]</tspan></text>
@@ -800,26 +800,26 @@
 <text x="745.3" y="444.5" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.4" font-weight="700" fill="#047857" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round">d=14 codes:</text>
 <text x="745.3" y="455.5" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.2" font-weight="600" fill="#047857" paint-order="stroke" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round">0 fails (p ≤ 3%)</text>
 </g>
-<rect x="718" y="120" width="268" height="118" rx="6" fill="#FAF9F5" fill-opacity="0.96" stroke="#DDD8CE" stroke-width="1"/>
+<rect x="718" y="120" width="276" height="118" rx="6" fill="#FAF9F5" fill-opacity="0.96" stroke="#DDD8CE" stroke-width="1"/>
 <line x1="728" y1="133.0" x2="748" y2="133.0" stroke="#047857" stroke-width="2.6"/>
 <circle cx="738" cy="133.0" r="3.6" fill="#047857" stroke="#FFFFFF" stroke-width="0.9"/>
-<text x="755" y="136.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="700" fill="#047857">[[240,16,14]] w=6 LP22 (iso Lee26)</text>
+<text x="755" y="136.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" font-weight="700" fill="#047857">[[240,16,14]] w=6 LP(2×2) (equiv. Lee '26)</text>
 <line x1="728" y1="150.5" x2="748" y2="150.5" stroke="#0D9488" stroke-width="2.0" stroke-dasharray="4,2"/>
 <circle cx="738" cy="150.5" r="2.7" fill="#0D9488" stroke="#FFFFFF" stroke-width="0.7"/>
-<text x="755" y="154.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="500" fill="#1B1F23">[[196,12,14]] w=6 (Novel Exact)</text>
+<text x="755" y="154.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" font-weight="500" fill="#1B1F23">[[196,12,14]] w=6 (Exact Frontier)</text>
 <line x1="728" y1="168.0" x2="748" y2="168.0" stroke="#1D4ED8" stroke-width="2.0"/>
 <rect x="735" y="165.0" width="6" height="6" rx="0.8" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="0.8"/>
-<text x="755" y="171.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="500" fill="#1B1F23">[[192,16,13]] w=7 (Dual-Cert.)</text>
+<text x="755" y="171.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" font-weight="500" fill="#1B1F23">[[192,16,13]] w=7 (Benchmark)</text>
 <line x1="728" y1="185.5" x2="748" y2="185.5" stroke="#334155" stroke-width="2.1" stroke-dasharray="5,2.5"/>
 <circle cx="738" cy="185.5" r="3.3" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
-<text x="755" y="189.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="500" fill="#1B1F23">Bravyi Gross [[144,12,12]] (Nature 24)</text>
+<text x="755" y="189.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" font-weight="500" fill="#1B1F23">IBM Gross [[144,12,12]] (Bravyi '24)</text>
 <line x1="728" y1="203.0" x2="748" y2="203.0" stroke="#B45309" stroke-width="2.0" stroke-dasharray="2,2"/>
 <polygon points="738,199.2 734.6,205.8 741.4,205.8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
-<text x="755" y="206.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="500" fill="#1B1F23">Rotated Surface-121 [[121,1,11]]</text>
+<text x="755" y="206.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" font-weight="500" fill="#1B1F23">Rotated Surface-121 [[121,1,11]]</text>
 <line x1="728" y1="220.5" x2="748" y2="220.5" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="2,2"/>
 <circle cx="738" cy="220.5" r="2.2" fill="#94A3B8"/>
-<text x="755" y="224.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.0" font-weight="500" fill="#1B1F23">Bravyi Half-Gross [[72,12,6]]</text>
+<text x="755" y="224.0" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.9" font-weight="500" fill="#1B1F23">IBM Half-Gross [[72,12,6]]</text>
 <text x="969.0" y="554" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B1F23">Physical Depolarizing Error Rate (p)</text>
 <text x="652" y="312.0" text-anchor="middle" transform="rotate(-90 652 312.0)" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B1F23">Per-Logical-Qubit Error Rate p<tspan baseline-shift="sub" font-size="8.5">L</tspan>(p) = 1 − (1 − P<tspan baseline-shift="sub" font-size="8.5">block</tspan>)<tspan baseline-shift="super" font-size="8.5">1/k</tspan></text>
-<text x="30" y="581" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.8" fill="#6B7280">Verified source data: results/certified_records_summary.json, results/literature_baseline.json (19 primary papers, 572 codes / 22,546+ DB), results/bposd_benchmarks.json (NMS-BP α=0.625 + OSD-CS2 λ=40, 10k shots/p)</text>
+<text x="30" y="581" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.8" fill="#6B7280">Verified source data: results/certified_records_summary.json, results/literature_baseline.json (19 primary papers, 572 codes / 22,546+ surveyed), results/bposd_benchmarks.json (BP-OSD, 10,000 shots/p)</text>
 </svg>

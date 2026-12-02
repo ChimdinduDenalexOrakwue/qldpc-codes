@@ -12,10 +12,10 @@ interface VerifySectionProps {
 
 const VERIFICATION_LOG_LINES = [
   '[PASS] 20/20 GF(2) CSS orthogonality (H_X · H_Z^T = 0 mod 2) & exact rank k',
-  '[PASS] 20/20 connected Tanner graphs, exact girth & Euler thickness LB = 2',
-  '[PASS] 20/20 SciPy HiGHS MILP exact distance (mip_rel_gap = 0.0)',
-  '[PASS] 20/20 independent C++20 BnB exact distance (all 2k cosets)',
-  '[PASS] 20/20 dual-solver agreement — 0 DISCREPANCIES',
+  '[PASS] 20/20 connected Tanner graphs, exact girth & >=2 planar routing layers',
+  '[PASS] 20/20 SciPy HiGHS MILP proven exact distance (0% MILP optimality gap)',
+  '[PASS] 20/20 independent C++20 branch-and-bound exact distance (all 2k logical cosets)',
+  '[PASS] 20/20 independent 2-solver agreement — 0 DISCREPANCIES',
 ];
 
 export function VerifySection({ selectedCode }: VerifySectionProps) {
@@ -100,7 +100,7 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                 <InfoTooltip
                   darkSurface
                   ariaLabel="About local verification runners"
-                  content="make runs both C++20 compilation and dual-solver verification. uv runs the Python certificate verifier directly. cpp invokes the standalone C++20 branch-and-bound prover on the selected certificate."
+                  content="make runs both C++20 compilation and independent 2-solver verification. uv runs the Python certificate verifier directly. cpp invokes the standalone C++20 branch-and-bound prover on the selected certificate."
                 />
               </div>
 

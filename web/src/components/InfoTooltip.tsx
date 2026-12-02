@@ -31,27 +31,46 @@ export function InfoTooltip({
     if (!open) return;
     const clampToViewport = () => {
       const el = popoverRef.current;
-      if (!el) return;
-      const baseTransform = align === 'center' ? 'translateX(-50%)' : 'translateX(0px)';
-      el.style.transform = baseTransform;
-      const rect = el.getBoundingClientRect();
+      const wrap = wrapRef.current;
+      if (!el || !wrap) return;
+      const triggerRect = wrap.getBoundingClientRect();
       const vw = window.innerWidth;
+      const vh = window.innerHeight;
       const pad = 12;
-      let dx = 0;
-      if (rect.right > vw - pad) {
-        dx = vw - pad - rect.right;
+
+      el.style.position = 'fixed';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.transform = 'none';
+
+      const popRect = el.getBoundingClientRect();
+      const popW = popRect.width;
+      const popH = popRect.height;
+
+      let left = triggerRect.left;
+      if (align === 'right') {
+        left = triggerRect.right - popW;
+      } else if (align === 'center') {
+        left = triggerRect.left + triggerRect.width / 2 - popW / 2;
       }
-      if (rect.left + dx < pad) {
-        dx = pad - rect.left;
+      left = Math.max(pad, Math.min(vw - pad - popW, left));
+
+      let top = triggerRect.bottom + 8;
+      if (top + popH > vh - pad && triggerRect.top - popH - 8 >= pad) {
+        top = triggerRect.top - popH - 8;
       }
-      if (dx !== 0) {
-        el.style.transform =
-          align === 'center' ? `translateX(calc(-50% + ${dx}px))` : `translateX(${dx}px)`;
-      }
+      top = Math.max(pad, Math.min(vh - pad - popH, top));
+
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
     };
     clampToViewport();
     window.addEventListener('resize', clampToViewport);
-    return () => window.removeEventListener('resize', clampToViewport);
+    window.addEventListener('scroll', clampToViewport, true);
+    return () => {
+      window.removeEventListener('resize', clampToViewport);
+      window.removeEventListener('scroll', clampToViewport, true);
+    };
   }, [open, align]);
 
   useEffect(() => {

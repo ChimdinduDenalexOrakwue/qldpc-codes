@@ -56,41 +56,45 @@ interface LandmarkLabelPos {
 }
 
 const LANDMARK_OFFSETS: Record<string, LandmarkLabelPos> = {
-  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 0, dy: 16, anchor: 'middle', text: '[[160,36,6]] · g=8' },
+  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 0, dy: 16, anchor: 'middle', text: '[[160,36,6]] · girth 8' },
   w6_n196_k12_d14_LP22_C7xC7: { dx: 0, dy: -14, anchor: 'middle', text: '[[196,12,14]]' },
   w6_n280_k60_d6_LP12_Q8xC7: { dx: -8, dy: 16, anchor: 'end', text: '[[280,60,6]]' },
   w8_n160_k32_d8_LP12_Z16rtimesZ2: { dx: 0, dy: -16, anchor: 'middle', text: '[[160,32,8]]' },
   w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: 0, dy: -13, anchor: 'middle', text: '[[270,58,9]] · Q=17.4' },
 };
 
-function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; title: string } {
+function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; tooltip: string } {
   if (code.pareto_status === 'strictly_undominated_vs_all_2026') {
     return {
-      label: 'FRONTIER-ALL',
+      label: 'FRONTIER',
       cls: 'all-2026',
-      title: 'Strictly undominated & untied vs. all 572 curated 2021–2026 CSS baselines (exact + heuristic UB)',
+      tooltip:
+        'Strictly undominated and untied across all 572 curated 2021–2026 CSS baselines (both exact proofs and heuristic upper bounds; 22,546+ surveyed codes).',
     };
   }
   if (code.pareto_status === 'strictly_undominated_vs_exact_2026') {
     return {
-      label: 'FRONTIER-EXACT',
+      label: 'EXACT FRONTIER',
       cls: 'exact-2026',
-      title: 'Strictly undominated vs. all exact-certified 2021–2026 CSS codes (only heuristic UB Lin2024 [[192,12,<=14]] is smaller)',
+      tooltip:
+        'Strictly undominated across all exact-certified 2021–2026 CSS codes (only an uncertified heuristic upper bound, Lin 2024 [[192,12,≤14]], uses fewer physical qubits).',
     };
   }
   if (code.pareto_status === 'frontier_isomorphic_2026') {
     return {
-      label: 'FRONTIER-ISO',
+      label: 'KNOWN EQUIV.',
       cls: 'iso-2026',
-      title: code.isomorphic_note ?? 'On exact 2026 CSS Pareto frontier; permutation-isomorphic to a 2026 published code',
+      tooltip:
+        code.isomorphic_note ??
+        'On the exact 2026 CSS Pareto frontier; verified permutation-isomorphic alternative construction of a published 2026 code.',
     };
   }
   return {
-    label: 'DUAL-CERTIFIED',
+    label: 'BENCHMARK',
     cls: 'certified-2026',
-    title: code.dominated_by_note
-      ? `Dual-certified exact benchmark; dominated by late-2026 exact CSS code (${code.dominated_by_note})`
-      : 'Dual-certified exact benchmark dominated by late-2026 exact CSS baselines',
+    tooltip: code.dominated_by_note
+      ? `Exact-distance-certified benchmark; superseded on the late-2026 frontier by ${code.dominated_by_note}.`
+      : 'Exact-distance-certified benchmark superseded by late-2026 exact CSS constructions.',
   };
 }
 
@@ -178,12 +182,12 @@ export function ParetoWorkbench({
 
   const simSummaryText = useMemo(() => {
     if (crownEval.zeroObserved) {
-      return `0/10,000 errors at p = ${physicalPPercent}% · below observed floor`;
+      return `0 errors in 10,000 trials at p = ${physicalPPercent}% (rate < 10⁻⁴)`;
     }
     const vsGross = grossEval.perLogicalLer > 0 ? grossEval.perLogicalLer / crownEval.perLogicalLer : 0;
     const vsSurf =
       surfaceEval.perLogicalLer > 0 ? surfaceEval.perLogicalLer / crownEval.perLogicalLer : 0;
-    return `${formatRatio(vsGross)} vs. IBM Gross · ${formatRatio(vsSurf)} vs. Surface-121`;
+    return `${formatRatio(vsGross)} vs. IBM [[144,12,12]] · ${formatRatio(vsSurf)} vs. Surface-121`;
   }, [crownEval, grossEval, surfaceEval, physicalPPercent]);
 
   // Pareto SVG renderer (shared geometry parameterized for Desktop vs Mobile)
@@ -246,7 +250,7 @@ export function ParetoWorkbench({
         width="100%"
         style={{ display: 'block' }}
         role="img"
-        aria-label="Pareto frontier plot comparing 20 dual-certified qLDPC codes against 572 curated 2021 to 2026 baselines (19 primary papers) and IBM Gross and Surface-121 reference codes"
+        aria-label="Pareto frontier plot comparing 20 exact-distance-certified qLDPC codes against 572 curated 2021 to 2026 baselines (19 primary papers) and IBM Gross and Surface-121 reference codes"
       >
         <defs>
           <clipPath id={clipId}>
@@ -369,7 +373,7 @@ export function ParetoWorkbench({
             strokeWidth="3.2"
             strokeLinejoin="round"
           >
-            {isMobile ? 'IBM Gross' : 'IBM Gross [[144,12,12]]'}
+            {isMobile ? 'IBM Gross' : 'IBM Gross [[144,12,12]] (2024)'}
           </text>
 
           <rect
@@ -636,7 +640,7 @@ export function ParetoWorkbench({
           fontFamily="IBM Plex Mono, monospace"
           transform={`rotate(-90 16 ${padT + plotH / 2})`}
         >
-          Per-logical failure rate pL
+          Per-logical failure rate p<tspan baselineShift="sub" fontSize="8">L</tspan>
         </text>
 
         {/* Break-even guide pL = p */}
@@ -654,7 +658,7 @@ export function ParetoWorkbench({
           fontSize="9.5"
           fontFamily="IBM Plex Mono, monospace"
         >
-          break-even (pL = p)
+          break-even (p<tspan baselineShift="sub" fontSize="7.2">L</tspan> = p)
         </text>
 
         {/* Subtle floor zone tint for p <= 3% */}
@@ -791,13 +795,13 @@ export function ParetoWorkbench({
             </h2>
             {mode === 'pareto' ? (
               <InfoTooltip
-                ariaLabel="About the 20 dual-certified qLDPC codes"
-                content="All 20 CSS codes (w ∈ {6, 7, 8}, 72 ≤ n ≤ 280) are mutually Pareto-optimal and dual-certified with zero gap by SciPy HiGHS MILP and an independent C++20 exact branch-and-bound solver."
+                ariaLabel="About the 20 exact-distance-certified qLDPC codes"
+                content="All 20 Calderbank–Shor–Steane (CSS) codes (w ∈ {6, 7, 8}, 72 ≤ n ≤ 280) are mutually Pareto-optimal and exact-distance-certified (0% MILP optimality gap) independently by SciPy HiGHS MILP and a C++20 exact branch-and-bound solver."
               />
             ) : (
               <InfoTooltip
                 ariaLabel="About the BP-OSD error-rate simulator"
-                content="Identical code-capacity depolarizing channel (X, Y, Z each p/3) decoded with Normalized Min-Sum BP (α = 0.625, 50 iterations) + OSD-CS2 (λ = 40) over 10,000 independent shots per point."
+                content="Identical code-capacity depolarizing channel (X, Y, Z each p/3) decoded with Belief Propagation + Order-2 Ordered Statistics Decoding (BP-OSD: 50 Normalized Min-Sum BP iterations + order-2 combination sweep) over 10,000 independent shots per point."
               />
             )}
           </div>
@@ -857,7 +861,7 @@ export function ParetoWorkbench({
                 <div className="pareto-legend-row">
                   <span className="pareto-legend-item">
                     <span className="legend-diamond" aria-hidden="true" />
-                    <span>Certified frontier (20)</span>
+                    <span>Certified codes (20)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-dot" aria-hidden="true" />
@@ -924,13 +928,13 @@ export function ParetoWorkbench({
                     <span>Certified distance</span>
                     <InfoTooltip
                       ariaLabel="About certified code distance"
-                      content="Minimum number of single-qubit flips required to cause an undetected logical error. Independently proven exact (0% gap) by SciPy HiGHS MILP and C++20 branch-and-bound across all 2k cosets."
+                      content="Minimum number of single-qubit flips required to cause an undetected logical error (equal for bit-flip X and phase-flip Z checks). Proven exact (0% MILP optimality gap) independently by SciPy HiGHS MILP and C++20 branch-and-bound across all 2k logical cosets."
                     />
                   </div>
                   <div className="scorecard-value-row">
                     <span className="scorecard-verdict mono-verdict">d = {selectedCode.d}</span>
                     <span className="scorecard-pct muted mono">
-                      dX = dZ = {selectedCode.d}
+                      d<sub>X</sub> = d<sub>Z</sub> = {selectedCode.d}
                     </span>
                   </div>
                   <div className="score-bar-track">
@@ -944,13 +948,13 @@ export function ParetoWorkbench({
                   </div>
                 </div>
 
-                {/* Cell 3: vs. IBM Gross */}
+                {/* Cell 3: vs. IBM Gross (2024) */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>vs. IBM Gross</span>
+                    <span>vs. IBM Gross (2024)</span>
                     <InfoTooltip
-                      ariaLabel="About comparison against IBM Gross"
-                      content={`Per-logical error rate under identical depolarizing BP-OSD decoding at p = 5% (${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)} for Bravyi et al. Nature 2024 Gross [[144,12,12]]).`}
+                      ariaLabel="About comparison against IBM Gross code (2024)"
+                      content={`Per-logical error rate under identical depolarizing BP-OSD decoding at p = 5% (${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)} for IBM's Bravyi et al. Nature 2024 Gross code [[144,12,12]]).`}
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -980,13 +984,13 @@ export function ParetoWorkbench({
                     <span>Verification</span>
                     <InfoTooltip
                       align="right"
-                      ariaLabel="About dual-exact certification"
-                      content="Verified with zero optimality gap by two independent exact solvers: SciPy HiGHS MILP with verified automorphism orbits, and zero-symmetry C++20 exact branch-and-bound across every logical coset."
+                      ariaLabel="About exact-distance certification"
+                      content="Proven exact (0% MILP optimality gap) independently by two solvers: SciPy HiGHS mixed-integer linear programming (MILP) with verified symmetry orbits, and zero-symmetry C++20 exact branch-and-bound across every logical coset."
                     />
                   </div>
                   <div className="scorecard-value-row">
-                    <span className="scorecard-verdict">Dual exact</span>
-                    <span className="scorecard-pct pine-val mono">0% gap</span>
+                    <span className="scorecard-verdict">Proven exact</span>
+                    <span className="scorecard-pct pine-val mono">2 solvers agree</span>
                   </div>
                   <div className="score-bar-track">
                     <div className="score-bar-fill" style={{ width: '100%', background: '#16735B' }} />
@@ -1041,10 +1045,10 @@ export function ParetoWorkbench({
                       </th>
                       <th className="num">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('ler5')}>
-                          ERROR pL(5%){sortKey === 'ler5' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          ERROR p<sub>L</sub>(5%){sortKey === 'ler5' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
-                      <th className="hide-mobile-col">2026 FRONTIER</th>
+                      <th className="hide-mobile-col">2026 STATUS</th>
                       <th className="num">INSPECT</th>
                     </tr>
                   </thead>
@@ -1072,8 +1076,14 @@ export function ParetoWorkbench({
                           <td className="num mono bold-ink">{code.kd2_over_n.toFixed(2)}</td>
                           <td className="num mono">{formatSci(ler5)}</td>
                           <td className="hide-mobile-col">
-                            <span className={`frontier-tag mono ${badge.cls}`} title={badge.title}>
-                              {badge.label}
+                            <span className="frontier-badge-wrap">
+                              <span className={`frontier-tag mono ${badge.cls}`}>{badge.label}</span>
+                              <InfoTooltip
+                                align="right"
+                                ariaLabel={`2026 frontier status for ${formatParams(code)}: ${badge.label}`}
+                                title={`${badge.label} · ${formatParams(code)}`}
+                                content={badge.tooltip}
+                              />
                             </span>
                           </td>
                           <td className="num">
@@ -1176,13 +1186,15 @@ export function ParetoWorkbench({
             {/* Right Log-Scale Plot (824px Desktop) */}
             <div className="plate sim-plot-card">
               <div className="sim-plot-head">
-                <h3 className="plate-title">Per-logical failure rate pL vs. physical noise p</h3>
+                <h3 className="plate-title">
+                  Per-logical failure rate p<sub>L</sub> vs. physical noise p
+                </h3>
                 <span className="plate-title-with-tip">
                   <span className="plate-meta mono">BP-OSD · 10,000 shots</span>
                   <InfoTooltip
                     align="right"
                     ariaLabel="About BP-OSD decoder settings"
-                    content="Identical code-capacity depolarizing channel (X, Y, Z each p/3) decoded with Normalized Min-Sum BP (α = 0.625, 50 iterations) + OSD-CS2 (λ = 40) over 10,000 independent shots per point."
+                    content="Identical code-capacity depolarizing channel (X, Y, Z each p/3) decoded with Belief Propagation + Order-2 Ordered Statistics Decoding (BP-OSD: 50 Normalized Min-Sum BP iterations + order-2 combination sweep) over 10,000 independent shots per point."
                   />
                 </span>
               </div>

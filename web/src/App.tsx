@@ -120,8 +120,9 @@ export function App() {
                 <p className="hero-eyebrow mono">MACHINE-CERTIFIED QUANTUM MEMORY</p>
                 <h1 className="hero-title">Protect quantum memory with 10× fewer errors</h1>
                 <p className="hero-subtitle">
-                  Twenty dual-certified low-weight CSS codes—including 9 novel 2026 frontier survivors and girth-8
-                  high-rate lattices—verified exact with zero gap.
+                  Twenty exact-distance-certified quantum LDPC (CSS) codes—including 9 novel 2026 frontier codes and
+                  short-cycle-free (girth-8) high-rate lattices—proven exact by two independent solvers (MILP +
+                  branch-and-bound).
                 </p>
 
                 <div className="hero-actions desktop-only-flex">

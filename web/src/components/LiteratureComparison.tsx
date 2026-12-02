@@ -28,12 +28,12 @@ interface BenchmarkBarItem {
 
 const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
   {
-    label: '[[240, 16, 14]] (LP22)',
+    label: '[[240, 16, 14]] (Lifted Product)',
     weightTag: 'w = 6',
     ler: LER_240,
     widthPct: (LER_240 / LER_SURFACE) * 100,
     color: '#16735B',
-    callout: `${(LER_GROSS / LER_240).toFixed(1)}× lower vs. Gross`,
+    callout: `${(LER_GROSS / LER_240).toFixed(1)}× lower vs. IBM [[144,12,12]]`,
     bold: true,
   },
   {
@@ -42,11 +42,11 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_192,
     widthPct: (LER_192 / LER_SURFACE) * 100,
     color: '#2457C5',
-    callout: `${(LER_GROSS / LER_192).toFixed(1)}× lower vs. Gross`,
+    callout: `${(LER_GROSS / LER_192).toFixed(1)}× lower vs. IBM [[144,12,12]]`,
     bold: true,
   },
   {
-    label: 'IBM Gross [[144, 12, 12]]',
+    label: 'IBM Gross code [[144, 12, 12]] (2024)',
     weightTag: 'w = 6',
     ler: LER_GROSS,
     widthPct: (LER_GROSS / LER_SURFACE) * 100,
@@ -71,7 +71,7 @@ export function LiteratureComparison() {
             <h2 className="section-title">Verified against 2026 literature</h2>
             <InfoTooltip
               ariaLabel="About the 2021 to 2026 literature comparison"
-              content="Every certified code is audited for strict Pareto dominance across n, k, d, and check weight w against 572 curated finite-length CSS qLDPC baselines from 19 primary 2021–2026 papers (incorporating the complete exact Pareto frontier of 22,546+ published codes)."
+              content="Every certified code is audited for strict Pareto dominance across n, k, d, and check weight w against 572 curated finite-length Calderbank–Shor–Steane (CSS) qLDPC baselines from 19 primary 2021–2026 papers (incorporating the complete exact Pareto frontier of 22,546+ published codes)."
             />
           </div>
 
@@ -80,7 +80,7 @@ export function LiteratureComparison() {
               align="right"
               ariaLabel="List of all 19 primary 2021 to 2026 baseline papers"
               triggerText="572 baselines · 19 papers"
-              title="2021–2026 Literature Corpus (19 primary papers; 22,546+ DB)"
+              title="2021–2026 Literature Corpus (19 primary papers; 22,546+ codes surveyed)"
               content={LITERATURE_CITATIONS_TOOLTIP}
             />
           </div>
@@ -146,7 +146,7 @@ export function LiteratureComparison() {
                 <InfoTooltip
                   align="right"
                   ariaLabel="About the 2026 Frontier Summary metrics"
-                  content="Summary across all 20 mutually Pareto-optimal dual-certified codes compared against both exact-proven and heuristic upper-bound published tables."
+                  content="Summary across all 20 mutually Pareto-optimal exact-distance-certified codes compared against both exact-proven and heuristic upper-bound published tables."
                 />
               </h3>
               <span className="plate-meta mono">2021–2026 corpus</span>
@@ -159,10 +159,10 @@ export function LiteratureComparison() {
                   <span>Novel exact frontier</span>
                   <InfoTooltip
                     ariaLabel="About Novel exact frontier status"
-                    content="8 of 20 codes are strictly undominated and untied across all 572 curated 2021–2026 CSS baselines (exact + heuristic UB; 22,546+ published codes), plus exact-certified [[196,12,14]] — led by our w=6 girth-8 high-rate LP(1×2,2×1) family."
+                    content="8 of 20 codes are strictly undominated and untied across all 572 curated 2021–2026 CSS baselines (exact proofs + heuristic upper bounds; 22,546+ published codes), plus exact-certified [[196,12,14]] — led by our weight-6 girth-8 high-rate Lifted Product LP(1×2, 2×1) family."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">8 vs all · 1 vs exact</div>
+                <div className="frontier-stat-meta mono">8 vs. all bounds · 1 vs. exact proofs</div>
               </div>
 
               <div className="frontier-stat-cell">
@@ -172,10 +172,10 @@ export function LiteratureComparison() {
                   <InfoTooltip
                     align="right"
                     ariaLabel="About On exact 2026 frontier status"
-                    content="Includes 9 novel frontier survivors plus 2 alternative algebraic realizations verified permutation-isomorphic via pynauty: [[240,16,14]] (Abelian LP(2×2) over C₆×C₁₀ ≡ Lee 2026 SG(120,20) 2BGA) and [[72,6,9]] (Coset-2BGA ≡ Khesin–Lu 2026 Z₈×Z₉ mirror code). All 20/20 are mutually Pareto-optimal."
+                    content="Includes 9 novel frontier codes plus 2 alternative algebraic constructions verified permutation-isomorphic to published 2026 codes: [[240,16,14]] (Abelian Lifted Product equivalent to Lee 2026 Two-Block Group Algebra) and [[72,6,9]] (Coset-2BGA equivalent to Khesin–Lu 2026 mirror code). All 20/20 are mutually Pareto-optimal."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">9 novel + 2 alt. realizations</div>
+                <div className="frontier-stat-meta mono">9 novel + 2 known equiv.</div>
               </div>
 
               <div className="frontier-stat-cell">
@@ -183,15 +183,20 @@ export function LiteratureComparison() {
                 <div className="frontier-stat-label">
                   <span>Curated CSS baselines</span>
                 </div>
-                <div className="frontier-stat-meta mono">19 papers · 22,546+ DB</div>
+                <div className="frontier-stat-meta mono">19 papers (22,546+ surveyed)</div>
               </div>
 
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono pine-val">0%</div>
+                <div className="frontier-stat-num mono pine-val">20 / 20</div>
                 <div className="frontier-stat-label">
-                  <span>Exact MILP gap</span>
+                  <span>Proven exact distance</span>
+                  <InfoTooltip
+                    align="right"
+                    ariaLabel="About exact distance proofs"
+                    content="Every code's minimum distance is proven exact (0% MILP optimality gap) independently by SciPy HiGHS MILP and a zero-symmetry C++20 branch-and-bound solver."
+                  />
                 </div>
-                <div className="frontier-stat-meta mono">20/20 HiGHS + C++20 BnB</div>
+                <div className="frontier-stat-meta mono">HiGHS MILP + C++20 branch-and-bound</div>
               </div>
             </div>
           </div>

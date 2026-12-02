@@ -898,6 +898,13 @@ input {
   color: var(--color-ink-primary);
 }
 
+.frontier-badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
 .frontier-tag {
   display: inline-block;
   padding: 2px 7px;

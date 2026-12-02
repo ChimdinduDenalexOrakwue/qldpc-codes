@@ -404,7 +404,7 @@ export function HeroQldpcSvgDesktop() {
         fontSize="8.8"
         fontFamily="IBM Plex Mono, monospace"
       >
-        w = 6 checks · girth 6
+        6-qubit checks · no 4-cycles
       </text>
 
       {/* Connector to 4x4 logical qubits */}
