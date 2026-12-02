@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w6_n196_k12_d14_LP22_C7xC7",
   "parameters": {
     "n": 196,
@@ -11385,16 +11385,29 @@
   "literature_comparison": {
     "pareto_status_vs_all_2026": "strictly_undominated_vs_exact_2026",
     "dominating_published_exact_count": 0,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 1,
+    "dominating_exact_entries": [],
     "dominating_heuristic_entries": [
       {
         "code": "[[192,12,14]]",
         "w": 6,
+        "kd2_over_n": 12.25,
         "citation": "Lin2024",
-        "note": "QDistRnd upper bound; SG(96,17)"
+        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)"
       }
     ],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [
+      {
+        "code": "[[216,12,14]]",
+        "w": 6,
+        "kd2_over_n": 10.8889,
+        "exact_distance": true,
+        "citation": "Hirasaki2026",
+        "family": "Z3-Lifted BB"
+      },
       {
         "code": "[[216,12,12]]",
         "w": 6,
@@ -11413,6 +11426,13 @@
         "family": "Twisted BB / Coset"
       },
       {
+        "code": "[[216,12,14]]",
+        "w": 6,
+        "kd2_over_n": 10.8889,
+        "citation": "Hirasaki2026",
+        "family": "Z3-Lifted BB"
+      },
+      {
         "code": "[[198,8,16]]",
         "w": 6,
         "kd2_over_n": 10.3434,
@@ -11427,18 +11447,11 @@
         "family": "Twisted BB / Coset"
       },
       {
-        "code": "[[210,10,16]]",
+        "code": "[[200,16,12]]",
         "w": 6,
-        "kd2_over_n": 12.1905,
-        "citation": "Liang2025",
-        "family": "Twisted BB"
-      },
-      {
-        "code": "[[210,14,12]]",
-        "w": 6,
-        "kd2_over_n": 9.6,
-        "citation": "Liang2025",
-        "family": "GB"
+        "kd2_over_n": 11.52,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
       }
     ]
   },

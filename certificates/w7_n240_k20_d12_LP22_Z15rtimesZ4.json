@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w7_n240_k20_d12_LP22_Z15rtimesZ4",
   "parameters": {
     "n": 240,
@@ -2995,12 +2995,32 @@
     "planar_2layer_coverage": 0.775
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
-    "dominating_published_all_count": 0,
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "dominating_published_exact_count": 1,
+    "strictly_dominating_published_exact_count": 1,
+    "exact_parameter_tie_count": 0,
+    "dominating_published_all_count": 1,
+    "dominating_exact_entries": [
+      {
+        "code": "[[186,20,12]]",
+        "w": 7,
+        "kd2_over_n": 15.4839,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)",
+        "note": "w7f_186_20_12_g93_2_180915; SG(93,2) C93"
+      }
+    ],
     "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[248,20,13]]",
+        "w": 7,
+        "kd2_over_n": 13.629,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)"
+      },
       {
         "code": "[[240,16,13]]",
         "w": 7,
@@ -3016,25 +3036,18 @@
         "family": "Coset Lifted Product"
       },
       {
-        "code": "[[224,24,9]]",
+        "code": "[[252,20,16]]",
         "w": 7,
-        "kd2_over_n": 8.6786,
-        "citation": "Rajpurohit2026",
-        "family": "Coset Lifted Product"
+        "kd2_over_n": 20.3175,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
       },
       {
-        "code": "[[216,12,12]]",
+        "code": "[[224,18,15]]",
         "w": 7,
-        "kd2_over_n": 8.0,
-        "citation": "LiftedSurgery2026",
-        "family": "Non-abelian 2BGA"
-      },
-      {
-        "code": "[[216,16,9]]",
-        "w": 7,
-        "kd2_over_n": 6.0,
-        "citation": "LiftedSurgery2026",
-        "family": "Non-abelian 2BGA"
+        "kd2_over_n": 18.0804,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)"
       }
     ]
   },

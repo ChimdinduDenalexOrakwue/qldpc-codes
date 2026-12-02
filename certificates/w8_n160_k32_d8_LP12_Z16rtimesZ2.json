@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w8_n160_k32_d8_LP12_Z16rtimesZ2",
   "parameters": {
     "n": 160,
@@ -2615,8 +2615,12 @@
   "literature_comparison": {
     "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
     "dominating_published_exact_count": 0,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 0,
+    "dominating_exact_entries": [],
     "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[192,30,8]]",
@@ -2668,6 +2672,13 @@
         "family": "Covering BB"
       },
       {
+        "code": "[[162,36,6]]",
+        "w": 8,
+        "kd2_over_n": 8.0,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
+      {
         "code": "[[128,30,8]]",
         "w": 8,
         "kd2_over_n": 15.0,
@@ -2685,13 +2696,6 @@
         "code": "[[144,24,8]]",
         "w": 8,
         "kd2_over_n": 10.6667,
-        "citation": "Aydin2026",
-        "family": "Coset-2BGA"
-      },
-      {
-        "code": "[[168,24,10]]",
-        "w": 8,
-        "kd2_over_n": 14.2857,
         "citation": "Aydin2026",
         "family": "Coset-2BGA"
       }

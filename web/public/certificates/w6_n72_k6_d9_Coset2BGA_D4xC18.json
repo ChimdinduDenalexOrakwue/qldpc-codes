@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w6_n72_k6_d9_Coset2BGA_D4xC18",
   "parameters": {
     "n": 72,
@@ -3343,19 +3343,40 @@
     "planar_2layer_coverage": 0.8866
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_exact_2026",
-    "dominating_published_exact_count": 0,
+    "pareto_status_vs_all_2026": "frontier_isomorphic_2026",
+    "dominating_published_exact_count": 1,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 1,
     "dominating_published_all_count": 1,
-    "dominating_heuristic_entries": [
+    "dominating_exact_entries": [
       {
         "code": "[[72,6,9]]",
         "w": 6,
-        "citation": "Lin2024",
-        "note": "QDistRnd upper bound; SG(36,2)"
+        "kd2_over_n": 6.75,
+        "citation": "Khesin2026",
+        "family": "Abelian Mirror (CSS)",
+        "note": "Sec. 5 CSS mirror code (Z_8 x Z_9); also Lin2024 (QDistRnd UB)"
       }
     ],
+    "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": {
+      "published_citation": "Khesin2026",
+      "published_arxiv": "2603.05496",
+      "published_code_id": "Mirror_Z8xZ9_72_6_9",
+      "published_construction": "Abelian CSS mirror code over Z_8 x Z_9",
+      "our_construction": "Coset-2BGA over D_4 x C_18 / H_4_11",
+      "tanner_automorphism_group_order": 36,
+      "verification_method": "Exact canonical Tanner-graph isomorphism via pynauty (preserving X-check, Z-check, and data-qubit partitions)"
+    },
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[72,6,9]]",
+        "w": 6,
+        "kd2_over_n": 6.75,
+        "citation": "Khesin2026",
+        "family": "Abelian Mirror (CSS)"
+      },
       {
         "code": "[[70,6,8]]",
         "w": 6,
@@ -3383,13 +3404,6 @@
         "kd2_over_n": 6.0606,
         "citation": "Wang2025",
         "family": "Coprime BB / Twisted BB"
-      },
-      {
-        "code": "[[78,4,10]]",
-        "w": 6,
-        "kd2_over_n": 5.1282,
-        "citation": "Liang2025",
-        "family": "Twisted BB / GB"
       }
     ]
   },

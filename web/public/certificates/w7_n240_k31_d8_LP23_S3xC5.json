@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w7_n240_k31_d8_LP23_S3xC5",
   "parameters": {
     "n": 240,
@@ -3021,10 +3021,23 @@
     "planar_2layer_coverage": 0.9155
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
-    "dominating_published_all_count": 0,
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "dominating_published_exact_count": 1,
+    "strictly_dominating_published_exact_count": 1,
+    "exact_parameter_tie_count": 0,
+    "dominating_published_all_count": 1,
+    "dominating_exact_entries": [
+      {
+        "code": "[[240,32,8]]",
+        "w": 7,
+        "kd2_over_n": 8.5333,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)",
+        "note": "w7f_240_32_8_g120_47_9394fc; SG(120,47) C30 x C2 x C2"
+      }
+    ],
     "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[288,28,6]]",
@@ -3037,6 +3050,20 @@
     ],
     "nearest_exact_benchmarks": [
       {
+        "code": "[[240,32,8]]",
+        "w": 7,
+        "kd2_over_n": 8.5333,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)"
+      },
+      {
+        "code": "[[252,30,10]]",
+        "w": 7,
+        "kd2_over_n": 11.9048,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
+      {
         "code": "[[224,24,9]]",
         "w": 7,
         "kd2_over_n": 8.6786,
@@ -3044,32 +3071,18 @@
         "family": "Coset Lifted Product"
       },
       {
-        "code": "[[252,22,10]]",
+        "code": "[[216,28,6]]",
         "w": 7,
-        "kd2_over_n": 8.7302,
-        "citation": "Rajpurohit2026",
-        "family": "Coset Lifted Product"
+        "kd2_over_n": 4.6667,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)"
       },
       {
-        "code": "[[216,24,6]]",
+        "code": "[[224,24,10]]",
         "w": 7,
-        "kd2_over_n": 4.0,
-        "citation": "LiftedSurgery2026",
-        "family": "Non-abelian 2BGA"
-      },
-      {
-        "code": "[[288,28,6]]",
-        "w": 7,
-        "kd2_over_n": 3.5,
-        "citation": "LiftedSurgery2026",
-        "family": "Non-abelian 2BGA"
-      },
-      {
-        "code": "[[240,16,13]]",
-        "w": 7,
-        "kd2_over_n": 11.2667,
-        "citation": "Rajpurohit2026",
-        "family": "Coset Lifted Product"
+        "kd2_over_n": 10.7143,
+        "citation": "Lee2026BR",
+        "family": "Abelian 2BGA (Bicycle Race)"
       }
     ]
   },

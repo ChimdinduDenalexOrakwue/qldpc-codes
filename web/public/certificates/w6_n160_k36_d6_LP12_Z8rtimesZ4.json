@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w6_n160_k36_d6_LP12_Z8rtimesZ4",
   "parameters": {
     "n": 160,
@@ -2419,8 +2419,12 @@
   "literature_comparison": {
     "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
     "dominating_published_exact_count": 0,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 0,
+    "dominating_exact_entries": [],
     "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[162,24,6]]",

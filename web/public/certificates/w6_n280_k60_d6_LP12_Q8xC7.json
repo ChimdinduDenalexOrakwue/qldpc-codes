@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w6_n280_k60_d6_LP12_Q8xC7",
   "parameters": {
     "n": 280,
@@ -5839,8 +5839,12 @@
   "literature_comparison": {
     "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
     "dominating_published_exact_count": 0,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 0,
+    "dominating_exact_entries": [],
     "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
       {
@@ -5858,6 +5862,13 @@
         "family": "Bivariate Bicycle"
       },
       {
+        "code": "[[288,16,16]]",
+        "w": 6,
+        "kd2_over_n": 14.2222,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
+      {
         "code": "[[280,12,16]]",
         "w": 6,
         "kd2_over_n": 10.9714,
@@ -5870,13 +5881,6 @@
         "kd2_over_n": 8.0,
         "citation": "Symons2025",
         "family": "Covering BB"
-      },
-      {
-        "code": "[[288,12,18]]",
-        "w": 6,
-        "kd2_over_n": 13.5,
-        "citation": "Bravyi2024",
-        "family": "Bivariate Bicycle"
       }
     ]
   },

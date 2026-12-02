@@ -483,8 +483,20 @@ struct CosetSolver {
         }
 
         // Order free variables of c_pick by number of currently unsatisfied checks they hit (descending!)
-        int fvars[64];
-        int fscore[64];
+        // Fast stack path for check degree <= 64 with dynamic vector fallback for arbitrary row weight.
+        int stack_fvars[64];
+        int stack_fscore[64];
+        std::vector<int> heap_fvars;
+        std::vector<int> heap_fscore;
+        const size_t cdeg = check_vars[c_pick].size();
+        int* fvars = stack_fvars;
+        int* fscore = stack_fscore;
+        if (cdeg > 64) {
+            heap_fvars.resize(cdeg);
+            heap_fscore.resize(cdeg);
+            fvars = heap_fvars.data();
+            fscore = heap_fscore.data();
+        }
         int nf = 0;
         for (int v : check_vars[c_pick]) {
             if (assign[v] == -1) {

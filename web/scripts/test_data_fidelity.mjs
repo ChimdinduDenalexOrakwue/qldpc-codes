@@ -6,7 +6,7 @@
  *   1. Exact 20-code parameter, girth, witness, automorphism, and H_X/H_Z parity-check match
  *   2. Exact GF(2) orthogonality H_X * H_Z^T = 0 (mod 2) & witness kernel checks across all 20 codes
  *   3. Exact 26-curve BP-OSD error-rate fidelity and headline ratios (9.9x Gross, 28.8x Surface-121, 4.3x w7)
- *   4. Exact 379-entry literature corpus & 14-paper citation parity (18/20 BEAT-ALL-2026, 20/20 BEAT-EXACT-2026)
+ *   4. Exact 572-entry literature corpus & 19-paper citation parity (8 FRONTIER-ALL, 1 FRONTIER-EXACT, 2 FRONTIER-ISO, 9 DUAL-CERTIFIED)
  *   5. Byte-for-byte equality of all 20 downloadable public certificates
  *   6. Zero PII / path leak / timing-fluff audit in src/
  */
@@ -35,11 +35,19 @@ const lit = JSON.parse(fs.readFileSync(path.join(srcCodesRoot, 'results/literatu
 assert.equal(webData.certified_codes.length, 20, 'Expected 20 certified codes');
 assert.equal(summary.certified_codes.length, 20, 'Expected 20 summary records');
 assert.equal(webData.baselines.length, 6, 'Expected 6 BP-OSD baselines');
-assert.equal(webData.literature.length, 379, 'Expected 379 literature baseline codes');
-assert.equal(webData.citations.length, 14, 'Expected 14 primary paper citations');
+assert.equal(webData.literature.length, 572, 'Expected 572 curated literature baseline codes');
+assert.equal(webData.citations.length, 19, 'Expected 19 primary paper citations');
+const liftedSurgeryCit = webData.citations.find((c) => c.id === 'LiftedSurgery2026');
+assert.ok(liftedSurgeryCit, 'Missing LiftedSurgery2026 citation');
+assert.equal(liftedSurgeryCit.authors, 'Tushar Pandey', 'LiftedSurgery2026 author must be Tushar Pandey');
 
 const wCounts = { 6: 0, 7: 0, 8: 0 };
-let beatAllCount = 0;
+const statusCounts = {
+  strictly_undominated_vs_all_2026: 0,
+  strictly_undominated_vs_exact_2026: 0,
+  frontier_isomorphic_2026: 0,
+  dominated_by_late_2026_exact: 0,
+};
 let totalCheckedOrthogonalPairs = 0;
 
 function verifyOrthogonalityMod2(hxRows, hzRows) {
@@ -89,7 +97,8 @@ for (const rec of summary.certified_codes) {
   assert.ok(code, `Missing certified code ${rec.code_id}`);
 
   wCounts[code.w]++;
-  if (code.pareto_status === 'strictly_undominated_vs_all_2026') beatAllCount++;
+  assert.ok(code.pareto_status in statusCounts, `Unknown pareto_status ${code.pareto_status}`);
+  statusCounts[code.pareto_status]++;
 
   // Parameter fidelity
   for (const field of ['w', 'n', 'k', 'd', 'd_X', 'd_Z', 'kd2_over_n', 'rate', 'pareto_status']) {
@@ -140,7 +149,16 @@ for (const rec of summary.certified_codes) {
 }
 
 assert.deepEqual(wCounts, { 6: 9, 7: 5, 8: 6 }, 'Weight counts must be w6=9, w7=5, w8=6');
-assert.equal(beatAllCount, 18, 'Expected 18/20 BEAT-ALL-2026');
+assert.deepEqual(
+  statusCounts,
+  {
+    strictly_undominated_vs_all_2026: 8,
+    strictly_undominated_vs_exact_2026: 1,
+    frontier_isomorphic_2026: 2,
+    dominated_by_late_2026_exact: 9,
+  },
+  'Expected honest v2 Pareto counts (8 all, 1 exact, 2 iso, 9 dominated-late-2026)',
+);
 
 // 3. Exact BP-OSD baseline fidelity & headline ratios
 for (const srcBase of bposd.baselines) {
@@ -218,5 +236,5 @@ for (const fp of srcFiles) {
 }
 
 console.log(
-  `DATA FIDELITY & GF(2) PASSED: 20/20 certified codes (${totalCheckedOrthogonalPairs.toLocaleString()} H_X·H_Z^T pairs = 0 mod 2, 20/20 witnesses verified) | 26/26 BP-OSD curves (9.9x Gross, 28.8x Surface-121, 4.3x w7) | 379 literature baselines & 14 citations | 20/20 byte-exact public certificates | 0 PII/timing leaks`,
+  `DATA FIDELITY & GF(2) PASSED: 20/20 certified codes (${totalCheckedOrthogonalPairs.toLocaleString()} H_X·H_Z^T pairs = 0 mod 2, 20/20 witnesses verified) | 9/20 novel exact frontier + 2/20 isomorphic realizations | 26/26 BP-OSD curves (9.9x Gross, 28.8x Surface-121, 4.3x w7) | 572 curated literature baselines & 19 citations | 20/20 byte-exact public certificates | 0 PII/timing leaks`,
 );

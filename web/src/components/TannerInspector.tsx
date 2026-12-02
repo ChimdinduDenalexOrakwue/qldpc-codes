@@ -343,7 +343,18 @@ export function TannerInspector({ code }: TannerInspectorProps) {
         <div className="plate inspector-plate">
           {/* Top Metadata Strip */}
           <div className="inspector-meta-strip mono">
-            <div className="inspector-meta-item">{formatFamilyLabel(code)}</div>
+            <div className="inspector-meta-item">
+              <span>{formatFamilyLabel(code)}</span>
+              {code.isomorphic_note && (
+                <>
+                  {' '}
+                  <InfoTooltip
+                    ariaLabel="Permutation-isomorphism attribution"
+                    content={code.isomorphic_note}
+                  />
+                </>
+              )}
+            </div>
             <div className="inspector-meta-item">
               mX = {code.m_X} · mZ = {code.m_Z}
             </div>

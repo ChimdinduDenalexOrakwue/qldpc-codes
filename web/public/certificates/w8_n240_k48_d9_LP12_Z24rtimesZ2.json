@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w8_n240_k48_d9_LP12_Z24rtimesZ2",
   "parameters": {
     "n": 240,
@@ -3379,12 +3379,55 @@
     "planar_2layer_coverage": 0.8458
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
-    "dominating_published_all_count": 0,
-    "dominating_heuristic_entries": [],
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "dominating_published_exact_count": 2,
+    "strictly_dominating_published_exact_count": 2,
+    "exact_parameter_tie_count": 0,
+    "dominating_published_all_count": 3,
+    "dominating_exact_entries": [
+      {
+        "code": "[[176,48,10]]",
+        "w": 8,
+        "kd2_over_n": 27.2727,
+        "citation": "Lee2026PP",
+        "family": "CPM Pair-Partition (CSS)",
+        "note": "Table VIII exact"
+      },
+      {
+        "code": "[[232,62,12]]",
+        "w": 8,
+        "kd2_over_n": 38.4828,
+        "citation": "Okada2026PP",
+        "family": "CPM Pair-Partition",
+        "note": "Table I exact"
+      }
+    ],
+    "dominating_heuristic_entries": [
+      {
+        "code": "[[184,50,10]]",
+        "w": 8,
+        "kd2_over_n": 27.1739,
+        "citation": "Okada2026PP",
+        "family": "CPM Pair-Partition"
+      }
+    ],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[220,52,5]]",
+        "w": 8,
+        "kd2_over_n": 5.9091,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
+      {
+        "code": "[[210,50,5]]",
+        "w": 8,
+        "kd2_over_n": 5.9524,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
       {
         "code": "[[288,50,8]]",
         "w": 8,
@@ -3393,32 +3436,18 @@
         "family": "Bivariate Bicycle"
       },
       {
-        "code": "[[224,32,8]]",
+        "code": "[[232,62,12]]",
         "w": 8,
-        "kd2_over_n": 9.1429,
-        "citation": "Symons2025",
-        "family": "Covering BB"
+        "kd2_over_n": 38.4828,
+        "citation": "Okada2026PP",
+        "family": "CPM Pair-Partition"
       },
       {
-        "code": "[[240,24,10]]",
+        "code": "[[176,48,10]]",
         "w": 8,
-        "kd2_over_n": 10.0,
-        "citation": "LiftedSurgery2026",
-        "family": "Non-abelian 2BGA"
-      },
-      {
-        "code": "[[186,36,7]]",
-        "w": 8,
-        "kd2_over_n": 9.4839,
-        "citation": "Aydin2026",
-        "family": "Coset-2BGA"
-      },
-      {
-        "code": "[[200,28,10]]",
-        "w": 8,
-        "kd2_over_n": 14.0,
-        "citation": "Aydin2026",
-        "family": "Coset-2BGA"
+        "kd2_over_n": 27.2727,
+        "citation": "Lee2026PP",
+        "family": "CPM Pair-Partition (CSS)"
       }
     ]
   },

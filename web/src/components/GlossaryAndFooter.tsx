@@ -45,7 +45,7 @@ export function GlossaryAndFooter() {
         <div className="container">
           <div className="footer-ants-row">
             <a
-              href="https://doi.org/10.5281/zenodo.24727879"
+              href="https://doi.org/10.5281/zenodo.24727878"
               target="_blank"
               rel="noreferrer"
               className="footer-icon-link"

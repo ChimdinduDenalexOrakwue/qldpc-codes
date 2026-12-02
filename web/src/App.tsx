@@ -64,7 +64,7 @@ export function App() {
                 Verify
               </a>
               <a
-                href="https://doi.org/10.5281/zenodo.24727879"
+                href="https://doi.org/10.5281/zenodo.24727878"
                 target="_blank"
                 rel="noreferrer"
                 className="nav-link"
@@ -91,7 +91,7 @@ export function App() {
               Explorer
             </a>
             <a
-              href="https://doi.org/10.5281/zenodo.24727879"
+              href="https://doi.org/10.5281/zenodo.24727878"
               target="_blank"
               rel="noreferrer"
               className="mobile-nav-link"
@@ -120,16 +120,16 @@ export function App() {
                 <p className="hero-eyebrow mono">MACHINE-CERTIFIED QUANTUM MEMORY</p>
                 <h1 className="hero-title">Protect quantum memory with 10× fewer errors</h1>
                 <p className="hero-subtitle">
-                  Twenty dual-certified low-weight codes store 16+ protected qubits in compact lattices—verified exact
-                  with zero gap.
+                  Twenty dual-certified low-weight CSS codes—including 9 novel 2026 frontier survivors and girth-8
+                  high-rate lattices—verified exact with zero gap.
                 </p>
 
                 <div className="hero-actions desktop-only-flex">
                   <a href="#explorer" className="primary-btn" onClick={() => setActiveNav('explorer')}>
-                    Explore 20 record codes ↓
+                    Explore 20 certified codes ↓
                   </a>
                   <a
-                    href="https://doi.org/10.5281/zenodo.24727879"
+                    href="https://doi.org/10.5281/zenodo.24727878"
                     target="_blank"
                     rel="noreferrer"
                     className="paper-link"
@@ -163,7 +163,7 @@ export function App() {
                   className="primary-btn mobile-hero-cta mobile-only-block"
                   onClick={() => setActiveNav('explorer')}
                 >
-                  Explore 20 record codes ↓
+                  Explore 20 certified codes ↓
                 </a>
               </div>
             </div>

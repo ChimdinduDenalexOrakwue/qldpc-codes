@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w6_n240_k52_d6_LP12_Z12rtimesZ4",
   "parameters": {
     "n": 240,
@@ -4539,10 +4539,28 @@
   "literature_comparison": {
     "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
     "dominating_published_exact_count": 0,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 0,
+    "dominating_exact_entries": [],
     "dominating_heuristic_entries": [],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[224,18,12]]",
+        "w": 6,
+        "kd2_over_n": 11.5714,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
+      {
+        "code": "[[240,16,14]]",
+        "w": 6,
+        "kd2_over_n": 13.0667,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
+      },
       {
         "code": "[[196,18,8]]",
         "w": 6,
@@ -4563,20 +4581,6 @@
         "kd2_over_n": 5.3333,
         "citation": "Eberhardt2024",
         "family": "BB"
-      },
-      {
-        "code": "[[288,24,12]]",
-        "w": 6,
-        "kd2_over_n": 12.0,
-        "citation": "CruzBenito2026",
-        "family": "Bivariate Bicycle (decomposable)"
-      },
-      {
-        "code": "[[210,14,12]]",
-        "w": 6,
-        "kd2_over_n": 9.6,
-        "citation": "Liang2025",
-        "family": "GB"
       }
     ]
   },

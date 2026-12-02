@@ -28,7 +28,7 @@ interface BenchmarkBarItem {
 
 const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
   {
-    label: '[[240, 16, 14]]',
+    label: '[[240, 16, 14]] (LP22)',
     weightTag: 'w = 6',
     ler: LER_240,
     widthPct: (LER_240 / LER_SURFACE) * 100,
@@ -71,16 +71,16 @@ export function LiteratureComparison() {
             <h2 className="section-title">Verified against 2026 literature</h2>
             <InfoTooltip
               ariaLabel="About the 2021 to 2026 literature comparison"
-              content="Every certified code is checked for strict Pareto dominance across n, k, d, and check weight w against 379 published finite-length CSS qLDPC codes from 2021–2026."
+              content="Every certified code is audited for strict Pareto dominance across n, k, d, and check weight w against 572 curated finite-length CSS qLDPC baselines from 19 primary 2021–2026 papers (incorporating the complete exact Pareto frontier of 22,546+ published codes)."
             />
           </div>
 
           <div className="section-right-tip">
             <InfoTooltip
               align="right"
-              ariaLabel="List of all 14 primary 2021 to 2026 baseline papers"
-              triggerText="379 baselines · 14 papers"
-              title="2021–2026 Literature Corpus (14 primary papers)"
+              ariaLabel="List of all 19 primary 2021 to 2026 baseline papers"
+              triggerText="572 baselines · 19 papers"
+              title="2021–2026 Literature Corpus (19 primary papers; 22,546+ DB)"
               content={LITERATURE_CITATIONS_TOOLTIP}
             />
           </div>
@@ -154,36 +154,36 @@ export function LiteratureComparison() {
 
             <div className="frontier-summary-grid">
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono pine-val">18 / 20</div>
+                <div className="frontier-stat-num mono pine-val">9 / 20</div>
                 <div className="frontier-stat-label">
-                  <span>Beat All 2026</span>
+                  <span>Novel exact frontier</span>
                   <InfoTooltip
-                    ariaLabel="About Beat All 2026 status"
-                    content="18 of 20 certified codes are strictly undominated even when compared against uncertified heuristic distance upper bounds (e.g., GAP QDistRnd) across all 379 published 2021–2026 codes."
+                    ariaLabel="About Novel exact frontier status"
+                    content="8 of 20 codes are strictly undominated and untied across all 572 curated 2021–2026 CSS baselines (exact + heuristic UB; 22,546+ published codes), plus exact-certified [[196,12,14]] — led by our w=6 girth-8 high-rate LP(1×2,2×1) family."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">Exact + heuristic UB</div>
+                <div className="frontier-stat-meta mono">8 vs all · 1 vs exact</div>
               </div>
 
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono">20 / 20</div>
+                <div className="frontier-stat-num mono">11 / 20</div>
                 <div className="frontier-stat-label">
-                  <span>Beat Exact 2026</span>
+                  <span>On exact 2026 frontier</span>
                   <InfoTooltip
                     align="right"
-                    ariaLabel="About Beat Exact 2026 status"
-                    content="All 20 certified codes are strictly undominated against every published code with an exact-proven distance (183 exact-certified literature entries) and mutually Pareto-optimal with each other."
+                    ariaLabel="About On exact 2026 frontier status"
+                    content="Includes 9 novel frontier survivors plus 2 alternative algebraic realizations verified permutation-isomorphic via pynauty: [[240,16,14]] (Abelian LP(2×2) over C₆×C₁₀ ≡ Lee 2026 SG(120,20) 2BGA) and [[72,6,9]] (Coset-2BGA ≡ Khesin–Lu 2026 Z₈×Z₉ mirror code). All 20/20 are mutually Pareto-optimal."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">100% mutually Pareto</div>
+                <div className="frontier-stat-meta mono">9 novel + 2 alt. realizations</div>
               </div>
 
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono">379</div>
+                <div className="frontier-stat-num mono">572</div>
                 <div className="frontier-stat-label">
-                  <span>Published baselines</span>
+                  <span>Curated CSS baselines</span>
                 </div>
-                <div className="frontier-stat-meta mono">14 primary papers</div>
+                <div className="frontier-stat-meta mono">19 papers · 22,546+ DB</div>
               </div>
 
               <div className="frontier-stat-cell">
@@ -191,7 +191,7 @@ export function LiteratureComparison() {
                 <div className="frontier-stat-label">
                   <span>Exact MILP gap</span>
                 </div>
-                <div className="frontier-stat-meta mono">HiGHS + C++20 BnB</div>
+                <div className="frontier-stat-meta mono">20/20 HiGHS + C++20 BnB</div>
               </div>
             </div>
           </div>

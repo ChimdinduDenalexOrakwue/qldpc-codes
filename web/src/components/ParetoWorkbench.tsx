@@ -47,7 +47,6 @@ function getCodeLer5(code: CertifiedCode): number {
 const N_MIN = 40;
 const N_MAX = 300;
 const Q_MIN = 0;
-const Q_MAX = 20;
 
 interface LandmarkLabelPos {
   dx: number;
@@ -57,12 +56,43 @@ interface LandmarkLabelPos {
 }
 
 const LANDMARK_OFFSETS: Record<string, LandmarkLabelPos> = {
-  w6_n72_k6_d9_Coset2BGA_D4xC18: { dx: 10, dy: -6, anchor: 'start', text: '[[72,6,9]]' },
-  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: -8, dy: -11, anchor: 'end', text: '[[160,36,6]]' },
-  w7_n192_k16_d13_2BGA_D4xC12: { dx: -10, dy: -10, anchor: 'end', text: '[[192,16,13]]' },
-  w8_n210_k42_d9_LP12_Z21rtimesZ2: { dx: -10, dy: -10, anchor: 'end', text: '[[210,42,9]]' },
-  w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: -11, dy: -10, anchor: 'end', text: '[[270,58,9]] · Q=17.4' },
+  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 0, dy: 16, anchor: 'middle', text: '[[160,36,6]] · g=8' },
+  w6_n196_k12_d14_LP22_C7xC7: { dx: 0, dy: -14, anchor: 'middle', text: '[[196,12,14]]' },
+  w6_n280_k60_d6_LP12_Q8xC7: { dx: -8, dy: 16, anchor: 'end', text: '[[280,60,6]]' },
+  w8_n160_k32_d8_LP12_Z16rtimesZ2: { dx: 0, dy: -16, anchor: 'middle', text: '[[160,32,8]]' },
+  w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: 0, dy: -13, anchor: 'middle', text: '[[270,58,9]] · Q=17.4' },
 };
+
+function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; title: string } {
+  if (code.pareto_status === 'strictly_undominated_vs_all_2026') {
+    return {
+      label: 'FRONTIER-ALL',
+      cls: 'all-2026',
+      title: 'Strictly undominated & untied vs. all 572 curated 2021–2026 CSS baselines (exact + heuristic UB)',
+    };
+  }
+  if (code.pareto_status === 'strictly_undominated_vs_exact_2026') {
+    return {
+      label: 'FRONTIER-EXACT',
+      cls: 'exact-2026',
+      title: 'Strictly undominated vs. all exact-certified 2021–2026 CSS codes (only heuristic UB Lin2024 [[192,12,<=14]] is smaller)',
+    };
+  }
+  if (code.pareto_status === 'frontier_isomorphic_2026') {
+    return {
+      label: 'FRONTIER-ISO',
+      cls: 'iso-2026',
+      title: code.isomorphic_note ?? 'On exact 2026 CSS Pareto frontier; permutation-isomorphic to a 2026 published code',
+    };
+  }
+  return {
+    label: 'DUAL-CERTIFIED',
+    cls: 'certified-2026',
+    title: code.dominated_by_note
+      ? `Dual-certified exact benchmark; dominated by late-2026 exact CSS code (${code.dominated_by_note})`
+      : 'Dual-certified exact benchmark dominated by late-2026 exact CSS baselines',
+  };
+}
 
 export function ParetoWorkbench({
   selectedCode,
@@ -167,11 +197,12 @@ export function ParetoWorkbench({
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
+    const qMax = weightFilter === 6 ? 20 : weightFilter === 7 ? 30 : 40;
     const xOf = (n: number) => padL + ((n - N_MIN) / (N_MAX - N_MIN)) * plotW;
-    const yOf = (q: number) => padT + (1 - (q - Q_MIN) / (Q_MAX - Q_MIN)) * plotH;
+    const yOf = (q: number) => padT + (1 - (q - Q_MIN) / (qMax - Q_MIN)) * plotH;
 
     const xTicks = isMobile ? [50, 100, 150, 200, 250, 300] : [50, 100, 150, 200, 250, 300];
-    const yTicks = [0, 5, 10, 15, 20];
+    const yTicks = qMax === 20 ? [0, 5, 10, 15, 20] : qMax === 30 ? [0, 10, 20, 30] : [0, 10, 20, 30, 40];
 
     const selX = xOf(selectedCode.n);
     const selY = yOf(selectedCode.kd2_over_n);
@@ -215,7 +246,7 @@ export function ParetoWorkbench({
         width="100%"
         style={{ display: 'block' }}
         role="img"
-        aria-label="Pareto frontier plot comparing 20 dual-certified qLDPC codes against 379 published 2021 to 2026 baselines and IBM Gross and Surface-121 reference codes"
+        aria-label="Pareto frontier plot comparing 20 dual-certified qLDPC codes against 572 curated 2021 to 2026 baselines (19 primary papers) and IBM Gross and Surface-121 reference codes"
       >
         <defs>
           <clipPath id={clipId}>
@@ -231,7 +262,7 @@ export function ParetoWorkbench({
           const y = yOf(q);
           return (
             <g key={`yg-${q}`}>
-              {q > 0 && q < 20 && (
+              {q > 0 && q < qMax && (
                 <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#EAE8E0" strokeWidth="1" />
               )}
               <text
@@ -294,10 +325,10 @@ export function ParetoWorkbench({
           </>
         )}
 
-        {/* 379-code 2021–2026 Literature Cloud (clipped cleanly to [40,300] x [0,20]) */}
+        {/* 572-code 2021–2026 Literature Cloud (clipped cleanly to [40,300] x [0,qMax]) */}
         <g clipPath={`url(#${clipId})`}>
           {LITERATURE_CODES.map((entry, idx) => {
-            if (entry.n < N_MIN || entry.n > N_MAX || entry.kd2_over_n < Q_MIN || entry.kd2_over_n > Q_MAX) {
+            if (entry.n < N_MIN || entry.n > N_MAX || entry.kd2_over_n < Q_MIN || entry.kd2_over_n > qMax) {
               return null;
             }
             const matchesWeight = weightFilter === 'all' || entry.w === weightFilter;
@@ -333,6 +364,10 @@ export function ParetoWorkbench({
             fontSize={isMobile ? '8' : '10'}
             fontWeight="500"
             fontFamily="IBM Plex Mono, monospace"
+            paintOrder="stroke"
+            stroke="#FAF9F6"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
           >
             {isMobile ? 'IBM Gross' : 'IBM Gross [[144,12,12]]'}
           </text>
@@ -449,6 +484,10 @@ export function ParetoWorkbench({
                 fontSize="10"
                 fontWeight="500"
                 fontFamily="IBM Plex Mono, monospace"
+                paintOrder="stroke"
+                stroke="#FAF9F6"
+                strokeWidth="3.2"
+                strokeLinejoin="round"
                 pointerEvents="none"
               >
                 {cfg.text}
@@ -822,7 +861,7 @@ export function ParetoWorkbench({
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-dot" aria-hidden="true" />
-                    <span>Published 2021–2026 (379)</span>
+                    <span>Published 2021–2026 (572)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-square" aria-hidden="true" />
@@ -1013,7 +1052,7 @@ export function ParetoWorkbench({
                     {visibleCatalogRows.map((code) => {
                       const isSel = code.code_id === selectedCode.code_id;
                       const ler5 = getCodeLer5(code);
-                      const isAll = code.pareto_status === 'strictly_undominated_vs_all_2026';
+                      const badge = getFrontierBadge(code);
                       return (
                         <tr
                           key={code.code_id}
@@ -1033,8 +1072,8 @@ export function ParetoWorkbench({
                           <td className="num mono bold-ink">{code.kd2_over_n.toFixed(2)}</td>
                           <td className="num mono">{formatSci(ler5)}</td>
                           <td className="hide-mobile-col">
-                            <span className={`frontier-tag mono ${isAll ? 'all-2026' : 'exact-2026'}`}>
-                              {isAll ? 'BEAT-ALL-2026' : 'BEAT-EXACT-2026'}
+                            <span className={`frontier-tag mono ${badge.cls}`} title={badge.title}>
+                              {badge.label}
                             </span>
                           </td>
                           <td className="num">

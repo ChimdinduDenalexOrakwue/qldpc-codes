@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w6_n126_k14_d8_LP33_Z7rtimesZ3",
   "parameters": {
     "n": 126,
@@ -1239,10 +1239,30 @@
   "literature_comparison": {
     "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
     "dominating_published_exact_count": 0,
+    "strictly_dominating_published_exact_count": 0,
+    "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 0,
+    "dominating_exact_entries": [],
     "dominating_heuristic_entries": [],
-    "strictly_dominates_same_weight_literature": [],
+    "isomorphic_published_reference": null,
+    "strictly_dominates_same_weight_literature": [
+      {
+        "code": "[[126,14,7]]",
+        "w": 6,
+        "kd2_over_n": 5.4444,
+        "exact_distance": true,
+        "citation": "Khesin2026",
+        "family": "Abelian Mirror (CSS)"
+      }
+    ],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[126,14,7]]",
+        "w": 6,
+        "kd2_over_n": 5.4444,
+        "citation": "Khesin2026",
+        "family": "Abelian Mirror (CSS)"
+      },
       {
         "code": "[[126,12,10]]",
         "w": 6,
@@ -1270,13 +1290,6 @@
         "kd2_over_n": 8.0645,
         "citation": "Liang2025",
         "family": "Twisted BB / Covering BB"
-      },
-      {
-        "code": "[[150,16,8]]",
-        "w": 6,
-        "kd2_over_n": 6.8267,
-        "citation": "Wang2025",
-        "family": "BB / Coset"
       }
     ]
   },

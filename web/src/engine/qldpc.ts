@@ -20,7 +20,13 @@ export interface CertifiedCode {
   d_Z: number;
   kd2_over_n: number;
   rate: number;
-  pareto_status: 'strictly_undominated_vs_all_2026' | 'strictly_undominated_vs_exact_2026';
+  pareto_status:
+    | 'strictly_undominated_vs_all_2026'
+    | 'strictly_undominated_vs_exact_2026'
+    | 'frontier_isomorphic_2026'
+    | 'dominated_by_late_2026_exact';
+  isomorphic_note: string | null;
+  dominated_by_note: string | null;
   template: string;
   group: string;
   subgroup: string;
@@ -99,17 +105,17 @@ export const DEFAULT_CODE_ID = 'w6_n240_k16_d14_LP22_C6xC10';
 
 export const FEATURED_CODE_IDS: ReadonlyArray<string> = [
   'w6_n240_k16_d14_LP22_C6xC10',
-  'w7_n192_k16_d13_2BGA_D4xC12',
-  'w8_n270_k58_d9_LP12_Z9rtimesZ6',
-  'w6_n72_k6_d9_Coset2BGA_D4xC18',
   'w6_n160_k36_d6_LP12_Z8rtimesZ4',
+  'w6_n196_k12_d14_LP22_C7xC7',
+  'w6_n252_k20_d10_CosetLP22_Z21x2Z6',
+  'w8_n160_k32_d8_LP12_Z16rtimesZ2',
 ];
 
 export const PLOT_LANDMARK_IDS: ReadonlySet<string> = new Set([
-  'w6_n72_k6_d9_Coset2BGA_D4xC18',
   'w6_n160_k36_d6_LP12_Z8rtimesZ4',
-  'w7_n192_k16_d13_2BGA_D4xC12',
-  'w8_n210_k42_d9_LP12_Z21rtimesZ2',
+  'w6_n196_k12_d14_LP22_C7xC7',
+  'w6_n280_k60_d6_LP12_Q8xC7',
+  'w8_n160_k32_d8_LP12_Z16rtimesZ2',
   'w8_n270_k58_d9_LP12_Z9rtimesZ6',
 ]);
 
@@ -601,8 +607,10 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
  */
 export function buildCleanCertificateExcerpt(code: CertifiedCode): string {
   const excerpt = {
-    schema_version: '1.1',
+    schema_version: '2.0',
     code_id: code.code_id,
+    pareto_status_vs_all_2026: code.pareto_status,
+    ...(code.isomorphic_note ? { isomorphic_published_reference: code.isomorphic_note } : {}),
     parameters: {
       n: code.n,
       k: code.k,

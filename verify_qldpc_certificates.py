@@ -158,11 +158,31 @@ def verify_single_certificate(
         if e["w"] <= w_claimed and e["n"] <= n and e["k"] >= k_claimed and e["d"] >= d_claimed
     ]
     dom_exact = [e for e in dom_all if e["exact_distance"]]
+    strict_dom_exact = [
+        e for e in dom_exact
+        if (e["w"], e["n"], e["k"], e["d"]) != (w_claimed, n, k_claimed, d_claimed)
+    ]
+    exact_ties = [
+        e for e in dom_exact
+        if (e["w"], e["n"], e["k"], e["d"]) == (w_claimed, n, k_claimed, d_claimed)
+    ]
     claimed_status = cert["literature_comparison"]["pareto_status_vs_all_2026"]
     if claimed_status == "strictly_undominated_vs_all_2026":
         assert len(dom_all) == 0, f"{cid}: Claimed undominated vs all 2026, but dominated by {dom_all}!"
     elif claimed_status == "strictly_undominated_vs_exact_2026":
-        assert len(dom_exact) == 0, f"{cid}: Claimed undominated vs exact 2026, but dominated by {dom_exact}!"
+        assert len(dom_exact) == 0 and len(dom_all) > 0, (
+            f"{cid}: Claimed undominated vs exact 2026, but dom_exact={dom_exact}, dom_all={dom_all}!"
+        )
+    elif claimed_status == "frontier_isomorphic_2026":
+        assert len(strict_dom_exact) == 0 and len(exact_ties) > 0, (
+            f"{cid}: Claimed frontier_isomorphic_2026, but strict_dom_exact={strict_dom_exact}, exact_ties={exact_ties}!"
+        )
+    elif claimed_status == "dominated_by_late_2026_exact":
+        assert len(strict_dom_exact) > 0, (
+            f"{cid}: Claimed dominated_by_late_2026_exact, but no strictly dominating exact code found!"
+        )
+    else:
+        raise AssertionError(f"{cid}: Unknown pareto_status_vs_all_2026={claimed_status!r}")
 
     return {
         "code_id": cid,
@@ -214,7 +234,13 @@ def main() -> int:
         results.append(r)
         ms = f"{r['milp_sec']:.2f}" if r["milp_sec"] is not None else "skip"
         bs = f"{r['bnb_sec']:.3f}" if r["bnb_sec"] is not None else "skip"
-        tag = "BEAT-ALL-2026" if r["pareto_status"] == "strictly_undominated_vs_all_2026" else "BEAT-EXACT-2026"
+        tag_map = {
+            "strictly_undominated_vs_all_2026": "FRONTIER-ALL",
+            "strictly_undominated_vs_exact_2026": "FRONTIER-EXACT",
+            "frontier_isomorphic_2026": "FRONTIER-ISO",
+            "dominated_by_late_2026_exact": "DUAL-CERTIFIED",
+        }
+        tag = tag_map.get(r["pareto_status"], r["pareto_status"])
         param_str = f"[[{r['n']},{r['k']},{r['d']}]]"
         print(f"{r['code_id']:42s} {r['w']:2d} {param_str:>14s} {r['Q']:7.2f} {ms:>9s} {bs:>8s} PASS ({tag})")
 

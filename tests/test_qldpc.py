@@ -172,12 +172,30 @@ def test_hardware_analyzer_surface_code():
 def test_literature_baseline_integrity():
     base_path = os.path.join(REPO_DIR, "results", "literature_baseline.json")
     data = json.load(open(base_path))
-    assert len(data["citations"]) >= 12
-    assert len(data["codes"]) >= 250
+    assert len(data["citations"]) == 19
+    assert len(data["codes"]) == 572
+    seen = set()
     for c in data["codes"]:
         assert c["citation"] in data["citations"]
         assert c["w"] in (6, 7, 8)
         assert c["n"] <= 300 and c["k"] >= 2 and c["d"] >= 2
+        key = (c["w"], c["n"], c["k"], c["d"])
+        assert key not in seen, f"Duplicate baseline tuple {key}"
+        seen.add(key)
+
+
+def test_adversarial_overclaimed_pareto_status_rejected():
+    """Overclaiming Pareto frontier status for a code dominated by late-2026 baselines MUST fail."""
+    base_codes = json.load(open(os.path.join(REPO_DIR, "results", "literature_baseline.json")))["codes"]
+    dom_cert_path = os.path.join(REPO_DIR, "certificates", "w7_n192_k16_d13_2BGA_D4xC12.json")
+    cert = json.load(open(dom_cert_path))
+    assert cert["literature_comparison"]["pareto_status_vs_all_2026"] == "dominated_by_late_2026_exact"
+    cert["literature_comparison"]["pareto_status_vs_all_2026"] = "strictly_undominated_vs_all_2026"
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
+        json.dump(cert, tf)
+        tf.flush()
+        with pytest.raises(AssertionError):
+            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
 
 
 def test_all_certificates_algebraic_and_bnb():

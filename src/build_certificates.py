@@ -88,13 +88,17 @@ def compute_lit_comparison(w: int, n: int, k: int, d: int, base_codes: list[dict
         if e["w"] <= w and e["n"] <= n and e["k"] >= k and e["d"] >= d
     ]
     dom_exact = [e for e in dom_all if e["exact_distance"]]
+    strict_dom_exact = [e for e in dom_exact if (e["w"], e["n"], e["k"], e["d"]) != (w, n, k, d)]
+    exact_ties = [e for e in dom_exact if (e["w"], e["n"], e["k"], e["d"]) == (w, n, k, d)]
 
     if len(dom_all) == 0:
         status = "strictly_undominated_vs_all_2026"
     elif len(dom_exact) == 0:
         status = "strictly_undominated_vs_exact_2026"
+    elif len(strict_dom_exact) == 0 and len(exact_ties) > 0:
+        status = "frontier_isomorphic_2026"
     else:
-        status = "dominated"
+        status = "dominated_by_late_2026_exact"
 
     dominates_same_w = []
     for e in base_codes:

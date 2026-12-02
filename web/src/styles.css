@@ -919,6 +919,18 @@ input {
   border: 1px solid #C8D8F5;
 }
 
+.frontier-tag.iso-2026 {
+  background: #FBF4E4;
+  color: #8A5300;
+  border: 1px solid #E8D2A4;
+}
+
+.frontier-tag.certified-2026 {
+  background: #F2F1EC;
+  color: #47505E;
+  border: 1px solid #D7D4CA;
+}
+
 .inspect-row-btn {
   background: none;
   border: none;

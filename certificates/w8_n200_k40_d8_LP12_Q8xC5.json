@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "2.0",
   "code_id": "w8_n200_k40_d8_LP12_Q8xC5",
   "parameters": {
     "n": 200,
@@ -3641,10 +3641,31 @@
     "planar_2layer_coverage": 0.8392
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
-    "dominating_published_all_count": 0,
-    "dominating_heuristic_entries": [],
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "dominating_published_exact_count": 1,
+    "strictly_dominating_published_exact_count": 1,
+    "exact_parameter_tie_count": 0,
+    "dominating_published_all_count": 2,
+    "dominating_exact_entries": [
+      {
+        "code": "[[176,48,10]]",
+        "w": 8,
+        "kd2_over_n": 27.2727,
+        "citation": "Lee2026PP",
+        "family": "CPM Pair-Partition (CSS)",
+        "note": "Table VIII exact"
+      }
+    ],
+    "dominating_heuristic_entries": [
+      {
+        "code": "[[184,50,10]]",
+        "w": 8,
+        "kd2_over_n": 27.1739,
+        "citation": "Okada2026PP",
+        "family": "CPM Pair-Partition"
+      }
+    ],
+    "isomorphic_published_reference": null,
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[224,32,8]]",
@@ -3685,11 +3706,11 @@
         "family": "Covering BB"
       },
       {
-        "code": "[[192,26,12]]",
+        "code": "[[210,50,5]]",
         "w": 8,
-        "kd2_over_n": 19.5,
-        "citation": "Symons2025",
-        "family": "Covering BB"
+        "kd2_over_n": 5.9524,
+        "citation": "Lee2026BR",
+        "family": "Non-Abelian 2BGA (Bicycle Race)"
       }
     ]
   },
