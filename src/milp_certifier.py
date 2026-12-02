@@ -2,12 +2,12 @@
 r"""
 Exact CSS Quantum LDPC Distance Certifier using HiGHS MILP (via SciPy).
 
-Zero-trust exact certification pipeline:
+Matrix-verified exact certification pipeline:
   1. Independently verifies H_X @ H_Z^T == 0 (mod 2).
   2. Computes exact GF(2) ranks and k = n - rank(H_X) - rank(H_Z).
   3. Constructs canonical logical bases (L_X, L_Z) with L_X L_Z^T = I_k (mod 2),
      and sparsifies them modulo rs(H_X), rs(H_Z) while re-verifying full rank k.
-  4. Optional Zero-Trust Verified Automorphism Orbit Reduction:
+  4. Optional Matrix-Verified Automorphism Orbit Reduction:
      Given candidate qubit permutations pi in S_n, independently verifies that
      EVERY pi is a bijection preserving exact row sets of H_X and H_Z. Then selects
      a minimal subset of orbit representatives S_Z (resp. S_X) and verifies by exact
@@ -27,7 +27,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
-import multiprocessing
 import sys
 import time
 import numpy as np
@@ -127,7 +126,7 @@ def css_logical_bases(H_X: np.ndarray, H_Z: np.ndarray) -> tuple[int, np.ndarray
 
 def verify_automorphisms(H_X: np.ndarray, H_Z: np.ndarray, perms: list[list[int]]) -> list[list[int]]:
     """
-    Zero-trust verification of qubit permutation automorphisms pi in S_n.
+    Matrix-level verification of qubit permutation automorphisms pi in S_n.
     Every returned permutation is proven to be a bijection preserving the exact
     row sets of BOTH H_X and H_Z.
     """
@@ -201,7 +200,7 @@ def select_verified_orbit_reps(
                 if added == k:
                     break
     assert added == k, f"Automorphism orbits failed to span k={k} logicals (got {added})!"
-    # Independent zero-trust rank verification of [H_stab; orbit_vectors]
+    # Independent GF(2) rank verification of [H_stab; orbit_vectors]
     _, piv_full = gf2_rref(np.vstack([H_stab, np.array(orbit_vectors, dtype=np.uint8)]))
     assert len(piv_full) == rank_stab + k, "Orbit spanning verification FAILED!"
     return np.array(reps, dtype=np.uint8)
@@ -390,7 +389,7 @@ def certify_css_distance_milp(
     wit_x = pick_best_witness(witness_x, wit_x_auto, HZ, LZ)
     wit_z = pick_best_witness(witness_z, wit_z_auto, HX, LX)
 
-    # Zero-trust verified orbit reduction (reduces k cosets to orbit reps whose orbit spans full rank k!)
+    # Matrix-verified orbit reduction (reduces k cosets to orbit reps whose orbit spans full rank k!)
     if len(verified_auts) > 1:
         LZ_reps = select_verified_orbit_reps(HZ, LZ, verified_auts)
         LX_reps = select_verified_orbit_reps(HX, LX, verified_auts)
@@ -441,11 +440,7 @@ def certify_css_distance_milp(
             all_infeasible = True
             round_logs = []
             if max_workers > 1 and len(tasks) > 1:
-                mp_ctx = multiprocessing.get_context("spawn")
-                with concurrent.futures.ProcessPoolExecutor(
-                    max_workers=min(max_workers, len(tasks)),
-                    mp_context=mp_ctx,
-                ) as ex:
+                with concurrent.futures.ProcessPoolExecutor(max_workers=min(max_workers, len(tasks))) as ex:
                     futs = [ex.submit(_solve_branch_task, t) for t in tasks]
                     for fut in concurrent.futures.as_completed(futs):
                         r_idx, bi, lw, co, status, wt, vec, dt = fut.result()

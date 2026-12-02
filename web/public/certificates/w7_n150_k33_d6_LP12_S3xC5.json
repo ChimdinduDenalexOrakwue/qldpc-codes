@@ -1907,14 +1907,37 @@
     "planar_2layer_coverage": 0.9062
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
+    "pareto_status_vs_all_2026": "frontier_nonisomorphic_tie_2026",
+    "pareto_status_vs_published_arxiv_2026": "strictly_undominated_vs_published_arxiv_2026",
+    "dominating_published_arxiv_exact_count": 0,
+    "strictly_dominating_published_arxiv_exact_count": 0,
+    "published_arxiv_exact_tie_count": 0,
+    "dominating_published_exact_count": 1,
     "strictly_dominating_published_exact_count": 0,
-    "exact_parameter_tie_count": 0,
-    "dominating_published_all_count": 0,
-    "dominating_exact_entries": [],
+    "exact_parameter_tie_count": 1,
+    "dominating_published_all_count": 1,
+    "dominating_published_arxiv_exact_entries": [],
+    "dominating_exact_entries": [
+      {
+        "code": "[[150,33,6]]",
+        "w": 7,
+        "kd2_over_n": 7.92,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (lifted-product)",
+        "note": "codes/150-33-6.json (2026-10-17, @FarLab); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      }
+    ],
     "dominating_heuristic_entries": [],
     "isomorphic_published_reference": null,
+    "nonisomorphic_tie_reference": {
+      "external_citation": "UnitaryQLDPC2026",
+      "external_code_id": "unitaryfoundation/qldpc-challenge codes/150-33-6.json (@FarLab, 2026-10-17)",
+      "external_construction": "Lifted product over metacyclic(15,2,11) (order 30)",
+      "our_construction": "Non-Abelian LP(1x2, 2x1) over S_3 x C_5 (order 30)",
+      "tanner_isomorphic": false,
+      "verification_method": "pynauty canonical Tanner-graph check (direct=False, X/Z swap=False) and distinct real H H^T eigenvalue spectrum"
+    },
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[162,24,6]]",
@@ -1955,17 +1978,16 @@
         "exact_distance": true,
         "citation": "LiftedSurgery2026",
         "family": "Non-abelian 2BGA"
-      },
-      {
-        "code": "[[210,28,5]]",
-        "w": 7,
-        "kd2_over_n": 3.3333,
-        "exact_distance": true,
-        "citation": "Lee2026BR",
-        "family": "Non-Abelian 2BGA (Bicycle Race)"
       }
     ],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[150,33,6]]",
+        "w": 7,
+        "kd2_over_n": 7.92,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (lifted-product)"
+      },
       {
         "code": "[[144,32,3]]",
         "w": 7,
@@ -1993,13 +2015,6 @@
         "kd2_over_n": 3.4286,
         "citation": "Lee2026BR",
         "family": "Abelian 2BGA (Bicycle Race)"
-      },
-      {
-        "code": "[[162,24,6]]",
-        "w": 7,
-        "kd2_over_n": 5.3333,
-        "citation": "Lee2026BR",
-        "family": "Non-Abelian 2BGA (Bicycle Race)"
       }
     ]
   },

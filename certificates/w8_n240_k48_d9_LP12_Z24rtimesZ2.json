@@ -3380,38 +3380,93 @@
   },
   "literature_comparison": {
     "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
-    "dominating_published_exact_count": 2,
-    "strictly_dominating_published_exact_count": 2,
+    "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    "dominating_published_arxiv_exact_count": 3,
+    "strictly_dominating_published_arxiv_exact_count": 3,
+    "published_arxiv_exact_tie_count": 0,
+    "dominating_published_exact_count": 5,
+    "strictly_dominating_published_exact_count": 5,
     "exact_parameter_tie_count": 0,
-    "dominating_published_all_count": 3,
-    "dominating_exact_entries": [
+    "dominating_published_all_count": 5,
+    "dominating_published_arxiv_exact_entries": [
       {
         "code": "[[176,48,10]]",
         "w": 8,
         "kd2_over_n": 27.2727,
         "citation": "Lee2026PP",
+        "source_tier": "published_arxiv",
         "family": "CPM Pair-Partition (CSS)",
         "note": "Table VIII exact"
+      },
+      {
+        "code": "[[184,50,10]]",
+        "w": 8,
+        "kd2_over_n": 27.1739,
+        "citation": "Okada2026PP",
+        "source_tier": "published_arxiv",
+        "family": "CPM Pair-Partition",
+        "note": "Sec. VI upper bound; Exact distance certified in unitaryfoundation/qldpc-challenge (codes/184-50-10.json)"
       },
       {
         "code": "[[232,62,12]]",
         "w": 8,
         "kd2_over_n": 38.4828,
         "citation": "Okada2026PP",
+        "source_tier": "published_arxiv",
         "family": "CPM Pair-Partition",
         "note": "Table I exact"
       }
     ],
-    "dominating_heuristic_entries": [
+    "dominating_exact_entries": [
+      {
+        "code": "[[240,48,9]]",
+        "w": 6,
+        "kd2_over_n": 16.2,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/240-48-9.json (2026-11-30, @brunosag); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[176,48,10]]",
+        "w": 8,
+        "kd2_over_n": 27.2727,
+        "citation": "Lee2026PP",
+        "source_tier": "published_arxiv",
+        "family": "CPM Pair-Partition (CSS)",
+        "note": "Table VIII exact"
+      },
       {
         "code": "[[184,50,10]]",
         "w": 8,
         "kd2_over_n": 27.1739,
         "citation": "Okada2026PP",
-        "family": "CPM Pair-Partition"
+        "source_tier": "published_arxiv",
+        "family": "CPM Pair-Partition",
+        "note": "Sec. VI upper bound; Exact distance certified in unitaryfoundation/qldpc-challenge (codes/184-50-10.json)"
+      },
+      {
+        "code": "[[231,62,11]]",
+        "w": 8,
+        "kd2_over_n": 32.4762,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (other)",
+        "note": "codes/231-62-11.json (2026-11-17, @mathysrennela); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[232,62,12]]",
+        "w": 8,
+        "kd2_over_n": 38.4828,
+        "citation": "Okada2026PP",
+        "source_tier": "published_arxiv",
+        "family": "CPM Pair-Partition",
+        "note": "Table I exact"
       }
     ],
+    "dominating_heuristic_entries": [],
     "isomorphic_published_reference": null,
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
       {
@@ -3436,18 +3491,18 @@
         "family": "Bivariate Bicycle"
       },
       {
+        "code": "[[231,62,11]]",
+        "w": 8,
+        "kd2_over_n": 32.4762,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (other)"
+      },
+      {
         "code": "[[232,62,12]]",
         "w": 8,
         "kd2_over_n": 38.4828,
         "citation": "Okada2026PP",
         "family": "CPM Pair-Partition"
-      },
-      {
-        "code": "[[176,48,10]]",
-        "w": 8,
-        "kd2_over_n": 27.2727,
-        "citation": "Lee2026PP",
-        "family": "CPM Pair-Partition (CSS)"
       }
     ]
   },

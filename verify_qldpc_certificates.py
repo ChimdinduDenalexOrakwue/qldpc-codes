@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
 """
-Standalone Zero-Trust Verifier for Certified Finite-Length CSS qLDPC Codes.
+Standalone Verifier for Exact-Distance-Certified Finite-Length CSS qLDPC Codes.
 
-Deterministically re-verifies every certificate in `certificates/*.json` from scratch:
-  1. Matrix integrity & CSS commutativity: H_X H_Z^T == 0 (mod 2).
-  2. Exact stabilizer weights (max_w == w), qubit degrees, and Tanner connectedness.
-  3. Exact GF(2) ranks and code dimension k == n - rank(H_X) - rank(H_Z).
-  4. Exact logical operator witnesses:
-       - |witness_X| == d_X, H_Z witness_X == 0 (mod 2), witness_X not in rs(H_X).
-       - |witness_Z| == d_Z, H_X witness_Z == 0 (mod 2), witness_Z not in rs(H_Z).
-  5. Exact distance optimality proof from scratch:
-       - Runs exact HiGHS MILP (scipy.optimize.milp, mip_rel_gap=0.0, order-1 parity cuts)
-         across all k independent X-cosets and Z-cosets, proving NO logical operator
-         of weight < d_X (or < d_Z) exists!
-       - Optionally also cross-checks with the independent C++20 exact Branch-and-Bound
-         prover (`src/exact_dist_bnb`) when available.
-  6. Independently re-verifies Pareto dominance/non-dominance claims against
-     `results/literature_baseline.json`.
+Deterministically re-verifies every certificate in `certificates/*.json` from scratch,
+strictly separating Structural GF(2) Checks from Exact Distance Proofs:
+
+  Part A — Structural GF(2) & Metadata Checks:
+    1. Matrix integrity & CSS commutativity: H_X H_Z^T == 0 (mod 2).
+    2. Exact stabilizer weights (max_w == w), qubit degrees, and Tanner connectedness.
+    3. Exact GF(2) ranks and code dimension k == n - rank(H_X) - rank(H_Z).
+    4. Exact logical operator witnesses:
+         - |witness_X| == d_X, H_Z witness_X == 0 (mod 2), witness_X not in rs(H_X).
+         - |witness_Z| == d_Z, H_X witness_Z == 0 (mod 2), witness_Z not in rs(H_Z).
+    5. Two-tier Pareto reconciliation against `results/literature_baseline.json`
+       (both published/arXiv papers alone and the full public corpus including
+       unitaryfoundation/qldpc-challenge).
+
+  Part B — Independent Exact Distance Proofs:
+    6a. SciPy HiGHS MILP (mip_rel_gap=0.0, order-1 parity cuts, matrix-verified
+        automorphism orbits) proving NO logical operator of weight < d exists.
+    6b. Standalone C++20 Exact Branch-and-Bound prover (`src/exact_dist_bnb`,
+        zero symmetry reduction across all 2k cosets).
+
+Exit codes:
+  0 — All structural checks AND every requested exact distance proof passed
+      (with at least one exact distance solver actually executed).
+  1 — Verification error, missing C++20 binary when BnB is requested, or invalid input.
+  2 — Incomplete verification: structural GF(2) checks passed, but NO exact distance
+      proofs were executed (e.g., both --skip-milp and --skip-bnb were set).
 
 Usage:
   python3 verify_qldpc_certificates.py [--workers 4] [--skip-bnb] [--skip-milp] [--code <id>]
@@ -29,7 +40,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import time
 import numpy as np
 
@@ -60,6 +70,63 @@ def in_rowspace_gf2(vec: np.ndarray, H: np.ndarray) -> bool:
     return not bool(np.any(w))
 
 
+def _check_pareto_tier(
+    cid: str,
+    w: int,
+    n: int,
+    k: int,
+    d: int,
+    pool: list[dict],
+    claimed_status: str,
+    tier_label: str,
+) -> None:
+    dom_all = [
+        e for e in pool
+        if e["w"] <= w and e["n"] <= n and e["k"] >= k and e["d"] >= d
+    ]
+    dom_exact = [e for e in dom_all if e["exact_distance"]]
+    strict_dom_exact = [
+        e for e in dom_exact
+        if (e["w"], e["n"], e["k"], e["d"]) != (w, n, k, d)
+    ]
+    exact_ties = [
+        e for e in dom_exact
+        if (e["w"], e["n"], e["k"], e["d"]) == (w, n, k, d)
+    ]
+
+    if claimed_status in (
+        "strictly_undominated_vs_all_2026",
+        "strictly_undominated_vs_published_arxiv_2026",
+    ):
+        assert len(dom_all) == 0, (
+            f"{cid} [{tier_label}]: Claimed {claimed_status}, but dominated by {dom_all}!"
+        )
+    elif claimed_status in (
+        "strictly_undominated_vs_exact_2026",
+        "strictly_undominated_vs_published_arxiv_exact_2026",
+    ):
+        assert len(dom_exact) == 0 and len(dom_all) > 0, (
+            f"{cid} [{tier_label}]: Claimed {claimed_status}, but dom_exact={dom_exact}, dom_all={dom_all}!"
+        )
+    elif claimed_status in (
+        "frontier_isomorphic_2026",
+        "frontier_isomorphic_published_arxiv_2026",
+        "frontier_nonisomorphic_tie_2026",
+    ):
+        assert len(strict_dom_exact) == 0 and len(exact_ties) > 0, (
+            f"{cid} [{tier_label}]: Claimed {claimed_status}, but strict_dom_exact={strict_dom_exact}, exact_ties={exact_ties}!"
+        )
+    elif claimed_status in (
+        "dominated_by_late_2026_exact",
+        "dominated_by_published_arxiv_exact_2026",
+    ):
+        assert len(strict_dom_exact) > 0, (
+            f"{cid} [{tier_label}]: Claimed {claimed_status}, but no strictly dominating exact code found!"
+        )
+    else:
+        raise AssertionError(f"{cid} [{tier_label}]: Unknown status {claimed_status!r}")
+
+
 def verify_single_certificate(
     cert_path: str,
     baseline_codes: list[dict],
@@ -67,6 +134,7 @@ def verify_single_certificate(
     time_limit: float = 300.0,
     run_milp: bool = True,
     run_bnb: bool = True,
+    bnb_bin: str | None = None,
 ) -> dict:
     t0 = time.perf_counter()
     cert = json.load(open(cert_path))
@@ -117,72 +185,53 @@ def verify_single_certificate(
     assert not in_rowspace_gf2(vx, HX), f"{cid}: witness_X is a trivial stabilizer in rs(H_X)!"
     assert not in_rowspace_gf2(vz, HZ), f"{cid}: witness_Z is a trivial stabilizer in rs(H_Z)!"
 
-    # 5a. Exact HiGHS MILP re-certification (including zero-trust re-verification of automorphisms!)
+    # 5. Independent two-tier Pareto audit against literature_baseline.json
+    lc = cert["literature_comparison"]
+    claimed_all = lc["pareto_status_vs_all_2026"]
+    _check_pareto_tier(cid, w_claimed, n, k_claimed, d_claimed, baseline_codes, claimed_all, "full_public_2026")
+
+    claimed_pub = lc.get("pareto_status_vs_published_arxiv_2026")
+    if claimed_pub is not None:
+        pub_pool = [e for e in baseline_codes if e.get("source_tier", "published_arxiv") == "published_arxiv"]
+        _check_pareto_tier(cid, w_claimed, n, k_claimed, d_claimed, pub_pool, claimed_pub, "published_arxiv_2026")
+
+    # 6a. Exact HiGHS MILP re-certification (with matrix-verified automorphisms)
     milp_sec = None
+    milp_proven = False
     if run_milp:
         auts = cert.get("verified_automorphisms", None)
         mres = certify_css_distance_milp(
             HX, HZ, witness_x=vx, witness_z=vz,
             automorphisms=auts,
-            time_limit_per_task=time_limit, max_workers=workers, sparsify=True, verbose=False
+            time_limit_per_task=time_limit, max_workers=workers, sparsify=True, verbose=False,
         )
         assert mres["exact_proven"], f"{cid}: HiGHS MILP did NOT prove exact optimality!"
         assert mres["d_X"] == dX_claimed, f"{cid}: HiGHS d_X={mres['d_X']} != {dX_claimed}"
         assert mres["d_Z"] == dZ_claimed, f"{cid}: HiGHS d_Z={mres['d_Z']} != {dZ_claimed}"
         assert mres["d"] == d_claimed, f"{cid}: HiGHS d={mres['d']} != {d_claimed}"
-        milp_sec = mres["total_elapsed_sec"]
+        milp_sec = float(mres["total_elapsed_sec"])
+        milp_proven = True
 
-    # 5b. Independent C++20 Exact Branch-and-Bound cross-verification
+    # 6b. Independent C++20 Exact Branch-and-Bound cross-verification
     bnb_sec = None
-    bnb_bin = os.path.join(REPO_DIR, "src", "exact_dist_bnb")
-    if run_bnb and os.path.exists(bnb_bin):
-        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=True) as tf:
-            tf.write(f"{n} {HX.shape[0]} {HZ.shape[0]}\n")
-            for supp in mats["H_X_rows"]:
-                tf.write(f"{len(supp)} " + " ".join(map(str, supp)) + "\n")
-            for supp in mats["H_Z_rows"]:
-                tf.write(f"{len(supp)} " + " ".join(map(str, supp)) + "\n")
-            tf.flush()
-            out = subprocess.check_output([bnb_bin, tf.name, str(workers)], text=True)
-            bres = json.loads(out)
-            assert bres["exact_proven"], f"{cid}: C++ BnB did not prove exact optimality!"
-            assert bres["k"] == k_claimed
-            assert bres["d_X"] == dX_claimed, f"{cid}: BnB d_X={bres['d_X']} != {dX_claimed}"
-            assert bres["d_Z"] == dZ_claimed, f"{cid}: BnB d_Z={bres['d_Z']} != {dZ_claimed}"
-            assert bres["d"] == d_claimed
-            bnb_sec = bres["elapsed_sec"]
-
-    # 6. Independent Pareto audit against literature_baseline.json
-    dom_all = [
-        e for e in baseline_codes
-        if e["w"] <= w_claimed and e["n"] <= n and e["k"] >= k_claimed and e["d"] >= d_claimed
-    ]
-    dom_exact = [e for e in dom_all if e["exact_distance"]]
-    strict_dom_exact = [
-        e for e in dom_exact
-        if (e["w"], e["n"], e["k"], e["d"]) != (w_claimed, n, k_claimed, d_claimed)
-    ]
-    exact_ties = [
-        e for e in dom_exact
-        if (e["w"], e["n"], e["k"], e["d"]) == (w_claimed, n, k_claimed, d_claimed)
-    ]
-    claimed_status = cert["literature_comparison"]["pareto_status_vs_all_2026"]
-    if claimed_status == "strictly_undominated_vs_all_2026":
-        assert len(dom_all) == 0, f"{cid}: Claimed undominated vs all 2026, but dominated by {dom_all}!"
-    elif claimed_status == "strictly_undominated_vs_exact_2026":
-        assert len(dom_exact) == 0 and len(dom_all) > 0, (
-            f"{cid}: Claimed undominated vs exact 2026, but dom_exact={dom_exact}, dom_all={dom_all}!"
-        )
-    elif claimed_status == "frontier_isomorphic_2026":
-        assert len(strict_dom_exact) == 0 and len(exact_ties) > 0, (
-            f"{cid}: Claimed frontier_isomorphic_2026, but strict_dom_exact={strict_dom_exact}, exact_ties={exact_ties}!"
-        )
-    elif claimed_status == "dominated_by_late_2026_exact":
-        assert len(strict_dom_exact) > 0, (
-            f"{cid}: Claimed dominated_by_late_2026_exact, but no strictly dominating exact code found!"
-        )
-    else:
-        raise AssertionError(f"{cid}: Unknown pareto_status_vs_all_2026={claimed_status!r}")
+    bnb_proven = False
+    resolved_bnb = bnb_bin if bnb_bin is not None else os.path.join(REPO_DIR, "src", "exact_dist_bnb")
+    if run_bnb:
+        if not (os.path.isfile(resolved_bnb) and os.access(resolved_bnb, os.X_OK)):
+            raise FileNotFoundError(
+                f"C++20 exact_dist_bnb binary not found or not executable at '{resolved_bnb}'. "
+                "Compile it with `make` (or `c++ -std=c++20 -O3 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`)."
+            )
+        out = subprocess.check_output([resolved_bnb, "--json", cert_path, str(workers)], text=True)
+        bres = json.loads(out)
+        assert bres["exact_proven"] is True, f"{cid}: C++ BnB did not prove exact optimality!"
+        assert bres["n"] == n, f"{cid}: BnB n={bres['n']} != {n}"
+        assert bres["k"] == k_claimed, f"{cid}: BnB k={bres['k']} != {k_claimed}"
+        assert bres["d_X"] == dX_claimed, f"{cid}: BnB d_X={bres['d_X']} != {dX_claimed}"
+        assert bres["d_Z"] == dZ_claimed, f"{cid}: BnB d_Z={bres['d_Z']} != {dZ_claimed}"
+        assert bres["d"] == d_claimed, f"{cid}: BnB d={bres['d']} != {d_claimed}"
+        bnb_sec = float(bres["elapsed_sec"])
+        bnb_proven = True
 
     return {
         "code_id": cid,
@@ -193,22 +242,41 @@ def verify_single_certificate(
         "d_X": dX_claimed,
         "d_Z": dZ_claimed,
         "Q": round(k_claimed * d_claimed * d_claimed / n, 3),
-        "pareto_status": claimed_status,
+        "pareto_status": claimed_all,
+        "pareto_status_published_arxiv": claimed_pub,
+        "structural_passed": True,
+        "milp_proven": milp_proven,
+        "bnb_proven": bnb_proven,
         "milp_sec": milp_sec,
         "bnb_sec": bnb_sec,
         "total_sec": round(time.perf_counter() - t0, 3),
-        "verified": True,
+        "verified": bool(milp_proven or bnb_proven),
     }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Standalone zero-trust qLDPC certificate verifier")
+    ap = argparse.ArgumentParser(
+        description="Standalone verifier for finite-length CSS qLDPC certificates (structural GF(2) checks + exact distance proofs)"
+    )
     ap.add_argument("--workers", type=int, default=4, help="Parallel workers for HiGHS/BnB cosets")
     ap.add_argument("--time-limit", type=float, default=300.0, help="MILP per-coset time limit (s)")
-    ap.add_argument("--skip-bnb", action="store_true", help="Skip optional C++20 BnB cross-check")
-    ap.add_argument("--skip-milp", action="store_true", help="Skip HiGHS MILP (NOT for full verification)")
+    ap.add_argument("--skip-bnb", action="store_true", help="Skip C++20 BnB solver (still requires HiGHS MILP for exit 0)")
+    ap.add_argument("--skip-milp", action="store_true", help="Skip HiGHS MILP solver (still requires C++20 BnB for exit 0)")
     ap.add_argument("--code", type=str, default=None, help="Verify only certificates matching substring")
     args = ap.parse_args()
+
+    run_milp = not args.skip_milp
+    run_bnb = not args.skip_bnb
+
+    bnb_bin = os.path.join(REPO_DIR, "src", "exact_dist_bnb")
+    if run_bnb and not (os.path.isfile(bnb_bin) and os.access(bnb_bin, os.X_OK)):
+        print(
+            f"ERROR: Requested C++20 exact distance prover binary is missing at '{bnb_bin}'.\n"
+            "Build it first with `make` (or `c++ -std=c++20 -O3 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`), "
+            "or pass `--skip-bnb` to run HiGHS MILP only.",
+            file=sys.stderr,
+        )
+        return 1
 
     base_path = os.path.join(REPO_DIR, "results", "literature_baseline.json")
     baseline_codes = json.load(open(base_path))["codes"]
@@ -220,32 +288,77 @@ def main() -> int:
         print("ERROR: No certificate files found in certificates/", file=sys.stderr)
         return 1
 
-    print(f"Verifying {len(cert_paths)} qLDPC certificates against {len(baseline_codes)} literature entries...")
-    print(f"{'Code ID':42s} {'w':>2s} {'[[n,k,d]]':>14s} {'Q':>7s} {'MILP(s)':>9s} {'BnB(s)':>8s} {'Status'}")
-    print("-" * 105)
+    print(f"Verifying {len(cert_paths)} qLDPC certificates against {len(baseline_codes)} public baseline entries...")
+    print(f"{'Code ID':42s} {'w':>2s} {'[[n,k,d]]':>14s} {'Q':>7s} {'GF(2)':>6s} {'MILP(s)':>9s} {'BnB(s)':>8s} {'Tier-2 / Tier-1 Status'}")
+    print("-" * 120)
     t_all = time.perf_counter()
     results = []
     for cp in cert_paths:
-        r = verify_single_certificate(
-            cp, baseline_codes,
-            workers=args.workers, time_limit=args.time_limit,
-            run_milp=(not args.skip_milp), run_bnb=(not args.skip_bnb),
-        )
+        try:
+            r = verify_single_certificate(
+                cp,
+                baseline_codes,
+                workers=args.workers,
+                time_limit=args.time_limit,
+                run_milp=run_milp,
+                run_bnb=run_bnb,
+                bnb_bin=bnb_bin,
+            )
+        except Exception as exc:
+            print(f"ERROR verifying {os.path.basename(cp)}: {exc}", file=sys.stderr)
+            return 1
         results.append(r)
-        ms = f"{r['milp_sec']:.2f}" if r["milp_sec"] is not None else "skip"
-        bs = f"{r['bnb_sec']:.3f}" if r["bnb_sec"] is not None else "skip"
+        ms = f"{r['milp_sec']:.2f}" if r["milp_proven"] else "skip"
+        bs = f"{r['bnb_sec']:.3f}" if r["bnb_proven"] else "skip"
         tag_map = {
             "strictly_undominated_vs_all_2026": "FRONTIER-ALL",
             "strictly_undominated_vs_exact_2026": "FRONTIER-EXACT",
-            "frontier_isomorphic_2026": "FRONTIER-ISO",
-            "dominated_by_late_2026_exact": "DUAL-CERTIFIED",
+            "frontier_nonisomorphic_tie_2026": "FRONTIER-NONISO-TIE",
+            "frontier_isomorphic_2026": "FRONTIER-ISO-TIE",
+            "dominated_by_late_2026_exact": "BENCHMARK",
         }
-        tag = tag_map.get(r["pareto_status"], r["pareto_status"])
+        pub_map = {
+            "strictly_undominated_vs_published_arxiv_2026": "arXiv:FRONTIER",
+            "frontier_isomorphic_published_arxiv_2026": "arXiv:ISO-TIE",
+            "dominated_by_published_arxiv_exact_2026": "arXiv:BENCHMARK",
+        }
+        t2 = tag_map.get(r["pareto_status"], r["pareto_status"])
+        t1 = pub_map.get(r["pareto_status_published_arxiv"] or "", "")
+        status_col = f"{t2} ({t1})" if t1 else t2
         param_str = f"[[{r['n']},{r['k']},{r['d']}]]"
-        print(f"{r['code_id']:42s} {r['w']:2d} {param_str:>14s} {r['Q']:7.2f} {ms:>9s} {bs:>8s} PASS ({tag})")
+        print(f"{r['code_id']:42s} {r['w']:2d} {param_str:>14s} {r['Q']:7.2f} {'PASS':>6s} {ms:>9s} {bs:>8s} {status_col}")
 
-    print("-" * 105)
-    print(f"ALL {len(results)}/{len(results)} CERTIFICATES PASSED 100% ZERO-TRUST VERIFICATION in {time.perf_counter() - t_all:.2f}s.")
+    total_n = len(results)
+    n_struct = sum(1 for r in results if r["structural_passed"])
+    n_milp = sum(1 for r in results if r["milp_proven"])
+    n_bnb = sum(1 for r in results if r["bnb_proven"])
+    elapsed = time.perf_counter() - t_all
+
+    print("-" * 120)
+    print(f"Structural GF(2) Checks:  {n_struct}/{total_n} PASSED (CSS orthogonality, weights, connectedness, k, witnesses, two-tier Pareto)")
+    milp_label = f"{n_milp}/{total_n} PROVEN" if run_milp else "SKIPPED (--skip-milp)"
+    bnb_label = f"{n_bnb}/{total_n} PROVEN" if run_bnb else "SKIPPED (--skip-bnb)"
+    print(f"Exact Distance Proofs:    HiGHS MILP {milp_label} | C++20 BnB {bnb_label} (elapsed {elapsed:.2f}s)")
+
+    # Never report exit 0 when NO exact distance proofs ran!
+    if not run_milp and not run_bnb:
+        print(
+            "INCOMPLETE VERIFICATION: Structural GF(2) checks passed, but NO exact distance solver was executed "
+            "(both --skip-milp and --skip-bnb were set). Re-run without skipping both solvers to prove exact distances.",
+            file=sys.stderr,
+        )
+        return 2
+
+    if (run_milp and n_milp != total_n) or (run_bnb and n_bnb != total_n):
+        print("ERROR: One or more requested exact distance proofs did not complete.", file=sys.stderr)
+        return 1
+
+    if run_milp and run_bnb:
+        print(f"VERIFICATION COMPLETE: {total_n}/{total_n} certificates passed structural GF(2) checks and independent two-solver exact distance proofs (0 discrepancies).")
+    else:
+        solver_name = "HiGHS MILP" if run_milp else "C++20 BnB"
+        other_name = "C++20 BnB" if run_milp else "HiGHS MILP"
+        print(f"SINGLE-SOLVER VERIFICATION COMPLETE: {total_n}/{total_n} certificates passed structural GF(2) checks and exact {solver_name} distance proofs ({other_name} skipped by flag).")
     return 0
 
 

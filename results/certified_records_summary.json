@@ -1,30 +1,6 @@
 {
   "certified_codes": [
     {
-      "code_id": "w6_n72_k6_d9_Coset2BGA_D4xC18",
-      "w": 6,
-      "n": 72,
-      "k": 6,
-      "d": 9,
-      "d_X": 9,
-      "d_Z": 9,
-      "kd2_over_n": 6.75,
-      "rate": 0.08333,
-      "pareto_status": "frontier_isomorphic_2026",
-      "milp_sec": 7.2172,
-      "bnb_sec": 0.0204,
-      "biplanar": false,
-      "girth": [
-        6,
-        6
-      ],
-      "template": "2BGA_w6_42",
-      "group": "D4xC18",
-      "subgroup": "H4_11",
-      "isomorphic_published_citation": "Khesin2026",
-      "isomorphic_published_arxiv": "2603.05496"
-    },
-    {
       "code_id": "w6_n126_k14_d8_LP33_Z7rtimesZ3",
       "w": 6,
       "n": 126,
@@ -34,7 +10,7 @@
       "d_Z": 8,
       "kd2_over_n": 7.1111,
       "rate": 0.11111,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 11.0322,
       "bnb_sec": 0.0332,
       "biplanar": false,
@@ -44,7 +20,8 @@
       ],
       "template": "LP33x11_w6_111_3",
       "group": "Z7x2Z3",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "strictly_undominated_vs_published_arxiv_2026"
     },
     {
       "code_id": "w6_n160_k36_d6_LP12_Z8rtimesZ4",
@@ -56,7 +33,7 @@
       "d_Z": 6,
       "kd2_over_n": 8.1,
       "rate": 0.225,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "frontier_isomorphic_2026",
       "milp_sec": 5.9595,
       "bnb_sec": 0.05,
       "biplanar": false,
@@ -66,7 +43,9 @@
       ],
       "template": "LP12x21_w6_22_22",
       "group": "Z8x5Z4",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "strictly_undominated_vs_published_arxiv_2026",
+      "isomorphic_published_citation": "UnitaryQLDPC2026"
     },
     {
       "code_id": "w6_n196_k12_d14_LP22_C7xC7",
@@ -78,7 +57,7 @@
       "d_Z": 14,
       "kd2_over_n": 12.0,
       "rate": 0.06122,
-      "pareto_status": "strictly_undominated_vs_exact_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 171.3353,
       "bnb_sec": 1.1158,
       "biplanar": false,
@@ -88,7 +67,8 @@
       ],
       "template": "LP22x11_w6_21_3",
       "group": "C7xC7",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w6_n200_k44_d6_LP12_D4xC5",
@@ -100,7 +80,7 @@
       "d_Z": 6,
       "kd2_over_n": 7.92,
       "rate": 0.22,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 7.3024,
       "bnb_sec": 0.0784,
       "biplanar": false,
@@ -110,7 +90,8 @@
       ],
       "template": "LP12x21_w6_22_22",
       "group": "D4xC5",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w6_n240_k16_d14_LP22_C6xC10",
@@ -134,7 +115,8 @@
       "group": "C6xC10",
       "subgroup": "1",
       "isomorphic_published_citation": "Lee2026BR",
-      "isomorphic_published_arxiv": "2610.13880"
+      "isomorphic_published_arxiv": "2610.13880",
+      "pareto_status_published_arxiv": "frontier_isomorphic_published_arxiv_2026"
     },
     {
       "code_id": "w6_n240_k52_d6_LP12_Z12rtimesZ4",
@@ -146,7 +128,7 @@
       "d_Z": 6,
       "kd2_over_n": 7.8,
       "rate": 0.21667,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 8.4686,
       "bnb_sec": 0.0839,
       "biplanar": false,
@@ -156,7 +138,8 @@
       ],
       "template": "LP12x21_w6_22_22",
       "group": "Z12x7Z4",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w6_n252_k20_d10_CosetLP22_Z21x2Z6",
@@ -168,7 +151,7 @@
       "d_Z": 10,
       "kd2_over_n": 7.9365,
       "rate": 0.07937,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 168.1017,
       "bnb_sec": 0.078,
       "biplanar": false,
@@ -178,7 +161,8 @@
       ],
       "template": "LP22x11_w6_12_3",
       "group": "Z21x2Z6",
-      "subgroup": "H2_2"
+      "subgroup": "H2_2",
+      "pareto_status_published_arxiv": "strictly_undominated_vs_published_arxiv_2026"
     },
     {
       "code_id": "w6_n280_k60_d6_LP12_Q8xC7",
@@ -190,7 +174,7 @@
       "d_Z": 6,
       "kd2_over_n": 7.7143,
       "rate": 0.21429,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 8.7466,
       "bnb_sec": 0.1449,
       "biplanar": false,
@@ -200,7 +184,33 @@
       ],
       "template": "LP12x21_w6_22_22",
       "group": "Q8xC7",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
+    },
+    {
+      "code_id": "w6_n72_k6_d9_Coset2BGA_D4xC18",
+      "w": 6,
+      "n": 72,
+      "k": 6,
+      "d": 9,
+      "d_X": 9,
+      "d_Z": 9,
+      "kd2_over_n": 6.75,
+      "rate": 0.08333,
+      "pareto_status": "frontier_isomorphic_2026",
+      "milp_sec": 7.2172,
+      "bnb_sec": 0.0204,
+      "biplanar": false,
+      "girth": [
+        6,
+        6
+      ],
+      "template": "2BGA_w6_42",
+      "group": "D4xC18",
+      "subgroup": "H4_11",
+      "isomorphic_published_citation": "Khesin2026",
+      "isomorphic_published_arxiv": "2603.05496",
+      "pareto_status_published_arxiv": "frontier_isomorphic_published_arxiv_2026"
     },
     {
       "code_id": "w7_n150_k33_d6_LP12_S3xC5",
@@ -212,7 +222,7 @@
       "d_Z": 6,
       "kd2_over_n": 7.92,
       "rate": 0.22,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "frontier_nonisomorphic_tie_2026",
       "milp_sec": 4.344,
       "bnb_sec": 0.0409,
       "biplanar": false,
@@ -222,7 +232,9 @@
       ],
       "template": "LP12x21_w7_32_22",
       "group": "S3xC5",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "strictly_undominated_vs_published_arxiv_2026",
+      "nonisomorphic_tie_citation": "UnitaryQLDPC2026"
     },
     {
       "code_id": "w7_n192_k16_d13_2BGA_D4xC12",
@@ -244,7 +256,8 @@
       ],
       "template": "2BGA_w7_43",
       "group": "D4xC12",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w7_n192_k22_d8_LP33_C4wrC2",
@@ -266,7 +279,8 @@
       ],
       "template": "LP33x11_w7_111_4",
       "group": "C4wrC2",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w7_n240_k20_d12_LP22_Z15rtimesZ4",
@@ -288,7 +302,8 @@
       ],
       "template": "LP22x11_w7_21_4",
       "group": "Z15x2Z4",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w7_n240_k31_d8_LP23_S3xC5",
@@ -310,7 +325,8 @@
       ],
       "template": "LP23x21_w7_111_32",
       "group": "S3xC5",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w8_n160_k32_d8_LP12_Z16rtimesZ2",
@@ -322,7 +338,7 @@
       "d_Z": 8,
       "kd2_over_n": 12.8,
       "rate": 0.2,
-      "pareto_status": "strictly_undominated_vs_all_2026",
+      "pareto_status": "dominated_by_late_2026_exact",
       "milp_sec": 12.6537,
       "bnb_sec": 0.1001,
       "biplanar": false,
@@ -332,7 +348,8 @@
       ],
       "template": "LP12x21_w8_32_32",
       "group": "Z16x9Z2",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w8_n200_k40_d8_LP12_Q8xC5",
@@ -354,7 +371,8 @@
       ],
       "template": "LP12x21_w8_32_32",
       "group": "Q8xC5",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w8_n210_k42_d9_LP12_Z21rtimesZ2",
@@ -376,7 +394,8 @@
       ],
       "template": "LP12x21_w8_32_32",
       "group": "Z21x8Z2",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w8_n240_k48_d9_LP12_Z24rtimesZ2",
@@ -398,7 +417,8 @@
       ],
       "template": "LP12x21_w8_32_32",
       "group": "Z24x7Z2",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w8_n240_k50_d8_LP12_GL23",
@@ -420,7 +440,8 @@
       ],
       "template": "LP12x21_w8_32_32",
       "group": "GL2_3",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     },
     {
       "code_id": "w8_n270_k58_d9_LP12_Z9rtimesZ6",
@@ -442,19 +463,30 @@
       ],
       "template": "LP12x21_w8_32_32",
       "group": "Z9x4Z6",
-      "subgroup": "1"
+      "subgroup": "1",
+      "pareto_status_published_arxiv": "dominated_by_published_arxiv_exact_2026"
     }
   ],
-  "schema_version": "2.0",
-  "literature_corpus_size": 572,
-  "literature_primary_papers": 19,
+  "schema_version": "3.0",
+  "literature_corpus_size": 826,
+  "literature_published_arxiv_size": 584,
+  "literature_community_leaderboard_size": 242,
+  "literature_primary_papers": 20,
+  "qldpc_challenge_commit": "719d99facf6f7115411b48eecb2f3a87ac0b70b3",
+  "pareto_summary_published_arxiv_2026": {
+    "total_dual_certified": 20,
+    "strictly_undominated_vs_published_arxiv_2026": 4,
+    "frontier_isomorphic_published_arxiv_2026": 2,
+    "total_on_published_arxiv_frontier": 6,
+    "dominated_by_published_arxiv_exact_2026": 14
+  },
   "pareto_summary_2026": {
     "total_dual_certified": 20,
-    "strictly_undominated_vs_all_2026": 8,
-    "strictly_undominated_vs_exact_2026": 1,
-    "novel_exact_frontier_survivors": 9,
-    "frontier_isomorphic_2026": 2,
-    "total_on_exact_2026_frontier": 11,
-    "dominated_by_late_2026_exact": 9
+    "strictly_undominated_vs_all_2026": 0,
+    "strictly_undominated_vs_exact_2026": 0,
+    "frontier_nonisomorphic_tie_2026": 1,
+    "frontier_isomorphic_2026": 3,
+    "total_on_exact_2026_frontier": 4,
+    "dominated_by_late_2026_exact": 16
   }
 }

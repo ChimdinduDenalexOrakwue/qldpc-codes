@@ -56,45 +56,52 @@ interface LandmarkLabelPos {
 }
 
 const LANDMARK_OFFSETS: Record<string, LandmarkLabelPos> = {
-  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 0, dy: 16, anchor: 'middle', text: '[[160,36,6]] · girth 8' },
+  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 0, dy: 16, anchor: 'middle', text: '[[160,36,6]] · girth (8,8)' },
+  w7_n150_k33_d6_LP12_S3xC5: { dx: -8, dy: -13, anchor: 'end', text: '[[150,33,6]] · distinct tie' },
   w6_n196_k12_d14_LP22_C7xC7: { dx: 0, dy: -14, anchor: 'middle', text: '[[196,12,14]]' },
-  w6_n280_k60_d6_LP12_Q8xC7: { dx: -8, dy: 16, anchor: 'end', text: '[[280,60,6]]' },
   w8_n160_k32_d8_LP12_Z16rtimesZ2: { dx: 0, dy: -16, anchor: 'middle', text: '[[160,32,8]]' },
   w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: 0, dy: -13, anchor: 'middle', text: '[[270,58,9]] · Q=17.4' },
 };
 
 function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; tooltip: string } {
-  if (code.pareto_status === 'strictly_undominated_vs_all_2026') {
+  if (code.pareto_status === 'frontier_nonisomorphic_tie_2026') {
     return {
-      label: 'FRONTIER',
+      label: 'DISTINCT TIE',
       cls: 'all-2026',
       tooltip:
-        'Strictly undominated and untied across all 572 curated 2021–2026 CSS baselines (both exact proofs and heuristic upper bounds; 22,546+ surveyed codes).',
-    };
-  }
-  if (code.pareto_status === 'strictly_undominated_vs_exact_2026') {
-    return {
-      label: 'EXACT FRONTIER',
-      cls: 'exact-2026',
-      tooltip:
-        'Strictly undominated across all exact-certified 2021–2026 CSS codes (only an uncertified heuristic upper bound, Lin 2024 [[192,12,≤14]], uses fewer physical qubits).',
+        code.isomorphic_note ??
+        'Strictly undominated vs. all 584 published/arXiv entries (20 primary papers); non-isomorphic (pynauty=False) exact-frontier parameter tie on qecchallenge.com.',
     };
   }
   if (code.pareto_status === 'frontier_isomorphic_2026') {
+    const arxivSuffix =
+      code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026'
+        ? ' Strictly undominated vs. published/arXiv papers alone.'
+        : '';
     return {
       label: 'KNOWN EQUIV.',
       cls: 'iso-2026',
-      tooltip:
+      tooltip: `${
         code.isomorphic_note ??
-        'On the exact 2026 CSS Pareto frontier; verified permutation-isomorphic alternative construction of a published 2026 code.',
+        'On the exact 2026 CSS Pareto frontier; verified permutation-isomorphic realization of a published or qecchallenge.com code.'
+      }${arxivSuffix}`,
+    };
+  }
+  if (code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026') {
+    return {
+      label: 'ARXIV FRONTIER',
+      cls: 'exact-2026',
+      tooltip: code.dominated_by_note
+        ? `Strictly undominated vs. all 584 published/arXiv entries (20 primary papers); superseded on the full Dec 2026 qecchallenge.com leaderboard by ${code.dominated_by_note}.`
+        : 'Strictly undominated vs. all 584 published/arXiv entries (20 primary papers); superseded on qecchallenge.com.',
     };
   }
   return {
     label: 'BENCHMARK',
     cls: 'certified-2026',
     tooltip: code.dominated_by_note
-      ? `Exact-distance-certified benchmark; superseded on the late-2026 frontier by ${code.dominated_by_note}.`
-      : 'Exact-distance-certified benchmark superseded by late-2026 exact CSS constructions.',
+      ? `Exact-distance-certified benchmark; superseded on the 2026 exact CSS frontier by ${code.dominated_by_note}.`
+      : 'Exact-distance-certified benchmark superseded by 2026 exact CSS constructions.',
   };
 }
 
@@ -159,14 +166,18 @@ export function ParetoWorkbench({
     }
   };
 
-  // Dynamic scorecard metrics for the selected code
-  const selectedLer5 = getCodeLer5(selectedCode);
+  // Dynamic scorecard metrics for the selected code (code-capacity depolarizing at p = 5%)
+  const selectedPt5 = getPointAtP(selectedCode.bposd_points, 0.05)!;
+  const grossPt5 = getPointAtP(IBM_GROSS.points, 0.05)!;
+  const selectedLer5 = selectedPt5.per_logical_ler;
   const grossVsSelected = selectedLer5 > 0 ? GROSS_LER_5 / selectedLer5 : 0;
+  const blockRatioVsGross =
+    selectedPt5.block_fails > 0 ? grossPt5.block_fails / selectedPt5.block_fails : 0;
   const isLowerThanGross = grossVsSelected >= 1;
   const grossMetricPrimary = isLowerThanGross
     ? formatRatio(grossVsSelected)
     : formatRatio(selectedLer5 / GROSS_LER_5);
-  const grossMetricSub = isLowerThanGross ? 'lower error at 5%' : 'higher error at 5%';
+  const grossMetricSub = isLowerThanGross ? 'per-logical at 5%' : 'higher per-logical at 5%';
 
   // Mode 2 simulator evaluated values at physicalP
   const simEvaluations = useMemo(() => {
@@ -179,15 +190,21 @@ export function ParetoWorkbench({
   const crownEval = simEvaluations[0].evalAtP;
   const grossEval = simEvaluations[3].evalAtP;
   const surfaceEval = simEvaluations[4].evalAtP;
+  const isInterpolatedP = !crownEval.measured;
 
   const simSummaryText = useMemo(() => {
     if (crownEval.zeroObserved) {
-      return `0 errors in 10,000 trials at p = ${physicalPPercent}% (rate < 10⁻⁴)`;
+      return `0/10,000 block errors at p = ${physicalPPercent}% (95% upper bound < 3.0×10⁻⁴)`;
     }
     const vsGross = grossEval.perLogicalLer > 0 ? grossEval.perLogicalLer / crownEval.perLogicalLer : 0;
     const vsSurf =
       surfaceEval.perLogicalLer > 0 ? surfaceEval.perLogicalLer / crownEval.perLogicalLer : 0;
-    return `${formatRatio(vsGross)} vs. IBM [[144,12,12]] · ${formatRatio(vsSurf)} vs. Surface-121`;
+    if (crownEval.measured) {
+      const blkRatio =
+        crownEval.blockFails > 0 ? grossEval.blockFails / crownEval.blockFails : 0;
+      return `${crownEval.blockFails}/10k vs ${grossEval.blockFails}/10k block (${formatRatio(blkRatio)} block · ${formatRatio(vsGross)}/logical vs. Gross) · ${formatRatio(vsSurf)} vs. Surface-121`;
+    }
+    return `Interpolated at p = ${physicalPPercent}%: ~${formatRatio(vsGross)}/logical vs. IBM [[144,12,12]] · ~${formatRatio(vsSurf)} vs. Surface-121`;
   }, [crownEval, grossEval, surfaceEval, physicalPPercent]);
 
   // Pareto SVG renderer (shared geometry parameterized for Desktop vs Mobile)
@@ -250,7 +267,7 @@ export function ParetoWorkbench({
         width="100%"
         style={{ display: 'block' }}
         role="img"
-        aria-label="Pareto frontier plot comparing 20 exact-distance-certified qLDPC codes against 572 curated 2021 to 2026 baselines (19 primary papers) and IBM Gross and Surface-121 reference codes"
+        aria-label="Pareto frontier plot comparing 20 exact-distance-certified qLDPC codes against 826 deduplicated 2021 to 2026 baselines (20 primary papers plus qecchallenge.com) and IBM Gross and Surface-121 reference codes"
       >
         <defs>
           <clipPath id={clipId}>
@@ -682,7 +699,14 @@ export function ParetoWorkbench({
           strokeDasharray="3 3"
           strokeOpacity="0.45"
         />
-        <rect x={cursorX - 24} y={padT + 4} width="48" height="17" rx="2" fill="#14181F" />
+        <rect
+          x={cursorX - (isInterpolatedP ? 50 : 24)}
+          y={padT + 4}
+          width={isInterpolatedP ? 100 : 48}
+          height="17"
+          rx="2"
+          fill="#14181F"
+        />
         <text
           x={cursorX}
           y={padT + 15.5}
@@ -692,7 +716,7 @@ export function ParetoWorkbench({
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
-          p = {physicalPPercent}%
+          {isInterpolatedP ? `p = ${physicalPPercent}% (interp.)` : `p = ${physicalPPercent}%`}
         </text>
 
         {/* 5 Real BP-OSD Curves */}
@@ -729,17 +753,17 @@ export function ParetoWorkbench({
         })}
 
         {/* Observed 0/10,000 floor badge in clean open bottom-right space (zero curve overlap) */}
-        <rect x={W - padR - 216} y={H - padB - 30} width="206" height="22" rx="2" fill="#EBF6F2" stroke="#CBE3D9" />
+        <rect x={W - padR - 294} y={H - padB - 30} width="284" height="22" rx="2" fill="#EBF6F2" stroke="#CBE3D9" />
         <text
-          x={W - padR - 113}
+          x={W - padR - 152}
           y={H - padB - 15.5}
           textAnchor="middle"
           fill="#16735B"
-          fontSize="9.5"
+          fontSize="9.2"
           fontWeight="600"
           fontFamily="IBM Plex Mono, monospace"
         >
-          0/10,000 errors at p ≤ 3%
+          0/10,000 at p ≤ 3% (95% UB &lt; 3.0×10⁻⁴)
         </text>
 
         {/* Active cursor intersection markers */}
@@ -865,7 +889,7 @@ export function ParetoWorkbench({
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-dot" aria-hidden="true" />
-                    <span>Published 2021–2026 (572)</span>
+                    <span>Public 2021–2026 (826)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-square" aria-hidden="true" />
@@ -954,7 +978,7 @@ export function ParetoWorkbench({
                     <span>vs. IBM Gross (2024)</span>
                     <InfoTooltip
                       ariaLabel="About comparison against IBM Gross code (2024)"
-                      content={`Per-logical error rate under identical depolarizing BP-OSD decoding at p = 5% (${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)} for IBM's Bravyi et al. Nature 2024 Gross code [[144,12,12]]).`}
+                      content={`Code-capacity depolarizing BP-OSD at p = 5% (10,000 shots): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross [[144,12,12]] (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}); transformed per-logical rate ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -1122,7 +1146,9 @@ export function ParetoWorkbench({
                     content="Per-qubit depolarizing noise probability p where X, Y, and Z errors each occur with probability p/3 prior to syndrome extraction and BP-OSD decoding."
                   />
                 </span>
-                <span className="sim-p-readout mono">p = {physicalPPercent}%</span>
+                <span className="sim-p-readout mono">
+                  p = {physicalPPercent}%{isInterpolatedP ? ' (interpolated)' : ''}
+                </span>
               </div>
 
               <div className="sim-slider-wrap">
@@ -1172,7 +1198,11 @@ export function ParetoWorkbench({
                         <span className="sim-curve-w mono">{series.params}</span>
                       </span>
                       <span className="sim-curve-val mono" style={{ color: series.isBaseline ? '#47505E' : series.color }}>
-                        {evalAtP.zeroObserved ? '0/10,000' : formatSci(evalAtP.perLogicalLer)}
+                        {evalAtP.zeroObserved
+                          ? '0/10k (<3.0×10⁻⁴)'
+                          : evalAtP.measured
+                            ? formatSci(evalAtP.perLogicalLer)
+                            : `${formatSci(evalAtP.perLogicalLer)} (interp.)`}
                       </span>
                     </button>
                   );

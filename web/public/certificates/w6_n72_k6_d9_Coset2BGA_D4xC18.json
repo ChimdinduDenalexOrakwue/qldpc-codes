@@ -3344,16 +3344,32 @@
   },
   "literature_comparison": {
     "pareto_status_vs_all_2026": "frontier_isomorphic_2026",
+    "pareto_status_vs_published_arxiv_2026": "frontier_isomorphic_published_arxiv_2026",
+    "dominating_published_arxiv_exact_count": 1,
+    "strictly_dominating_published_arxiv_exact_count": 0,
+    "published_arxiv_exact_tie_count": 1,
     "dominating_published_exact_count": 1,
     "strictly_dominating_published_exact_count": 0,
     "exact_parameter_tie_count": 1,
     "dominating_published_all_count": 1,
+    "dominating_published_arxiv_exact_entries": [
+      {
+        "code": "[[72,6,9]]",
+        "w": 6,
+        "kd2_over_n": 6.75,
+        "citation": "Khesin2026",
+        "source_tier": "published_arxiv",
+        "family": "Abelian Mirror (CSS)",
+        "note": "Sec. 5 CSS mirror code (Z_8 x Z_9); also Lin2024 (QDistRnd UB)"
+      }
+    ],
     "dominating_exact_entries": [
       {
         "code": "[[72,6,9]]",
         "w": 6,
         "kd2_over_n": 6.75,
         "citation": "Khesin2026",
+        "source_tier": "published_arxiv",
         "family": "Abelian Mirror (CSS)",
         "note": "Sec. 5 CSS mirror code (Z_8 x Z_9); also Lin2024 (QDistRnd UB)"
       }
@@ -3362,12 +3378,13 @@
     "isomorphic_published_reference": {
       "published_citation": "Khesin2026",
       "published_arxiv": "2603.05496",
-      "published_code_id": "Mirror_Z8xZ9_72_6_9",
-      "published_construction": "Abelian CSS mirror code over Z_8 x Z_9",
-      "our_construction": "Coset-2BGA over D_4 x C_18 / H_4_11",
+      "published_code_id": "Khesin2026_Z8xZ9_72_6_9 / Lin2024_72_6_9 (qldpc-challenge codes/72-6-9.json)",
+      "published_construction": "Abelian CSS mirror code over Z_8 x Z_9 (Khesin-Lu 2026) / 2BGA (Lin-Pryadko 2024)",
+      "our_construction": "Coset-2BGA over (D_4 x C_18) / H_4_11",
       "tanner_automorphism_group_order": 36,
       "verification_method": "Exact canonical Tanner-graph isomorphism via pynauty (preserving X-check, Z-check, and data-qubit partitions)"
     },
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
       {
@@ -3399,11 +3416,11 @@
         "family": "Twisted BB / Coset"
       },
       {
-        "code": "[[66,4,10]]",
+        "code": "[[80,6,10]]",
         "w": 6,
-        "kd2_over_n": 6.0606,
-        "citation": "Wang2025",
-        "family": "Coprime BB / Twisted BB"
+        "kd2_over_n": 7.5,
+        "citation": "Lin2024",
+        "family": "Abelian 2BGA (Lin-Pryadko QDistRnd)"
       }
     ]
   },

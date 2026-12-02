@@ -117,12 +117,12 @@ export function App() {
           <div className="container">
             <div className="hero-grid">
               <div className="hero-copy-col">
-                <p className="hero-eyebrow mono">MACHINE-CERTIFIED QUANTUM MEMORY</p>
-                <h1 className="hero-title">Protect quantum memory with 10× fewer errors</h1>
+                <p className="hero-eyebrow mono">TWO-SOLVER CERTIFIED QUANTUM LDPC CODES</p>
+                <h1 className="hero-title">Exact-distance-certified finite-length qLDPC codes</h1>
                 <p className="hero-subtitle">
-                  Twenty exact-distance-certified quantum LDPC (CSS) codes—including 9 novel 2026 frontier codes and
-                  short-cycle-free (girth-8) high-rate lattices—proven exact by two independent solvers (MILP +
-                  branch-and-bound).
+                  Twenty mutually Pareto-optimal Calderbank–Shor–Steane (CSS) codes (72–280 physical qubits, w ∈{' '}
+                  {'{6, 7, 8}'}) independently proven exact by SciPy HiGHS MILP and zero-symmetry C++20
+                  branch-and-bound, reconciled against 826 public baselines (20 papers + qecchallenge.com).
                 </p>
 
                 <div className="hero-actions desktop-only-flex">

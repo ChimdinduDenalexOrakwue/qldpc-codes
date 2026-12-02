@@ -10,7 +10,7 @@ Computes exact, reproducible hardware metrics for any CSS code (H_X, H_Z):
   - Exact bipartite thickness-2 (bi-planar) analysis:
       * Exact Euler lower bound for bipartite graphs: |E| <= 2(2|V| - 4)
       * Constructive exact planar 2-decomposition search verified by
-        exact Hopcroft-Tarjan planarity testing (networkx.check_planarity)
+        exact Brandes left-right planarity testing (networkx.check_planarity)
         with explicit edge-layer witness certificate when thickness <= 2!
 """
 
@@ -31,7 +31,7 @@ except ImportError:
 def _add_maximal_planar(G: "nx.Graph", edge_list: list[tuple[int, int]]) -> list[tuple[int, int]]:
     """
     Insert a maximal planar subset of `edge_list` into `G` using batch-splitting
-    (exponentially fewer Hopcroft-Tarjan planarity checks than 1-by-1 insertion).
+    (exponentially fewer Brandes left-right planarity checks than 1-by-1 insertion).
     Returns the remaining edges that could not be added without breaking planarity.
     """
     rem = []

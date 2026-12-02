@@ -2606,24 +2606,75 @@
   },
   "literature_comparison": {
     "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
-    "dominating_published_exact_count": 1,
-    "strictly_dominating_published_exact_count": 1,
+    "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    "dominating_published_arxiv_exact_count": 1,
+    "strictly_dominating_published_arxiv_exact_count": 1,
+    "published_arxiv_exact_tie_count": 0,
+    "dominating_published_exact_count": 4,
+    "strictly_dominating_published_exact_count": 4,
     "exact_parameter_tie_count": 0,
-    "dominating_published_all_count": 1,
-    "dominating_exact_entries": [
+    "dominating_published_all_count": 4,
+    "dominating_published_arxiv_exact_entries": [
       {
         "code": "[[168,24,8]]",
         "w": 7,
         "kd2_over_n": 9.1429,
         "citation": "Lee2026BR",
+        "source_tier": "published_arxiv",
+        "family": "Abelian 2BGA (Bicycle Race)",
+        "note": "w7f_168_24_8_g84_15_e44c4b; SG(84,15) C42 x C2"
+      }
+    ],
+    "dominating_exact_entries": [
+      {
+        "code": "[[120,24,8]]",
+        "w": 6,
+        "kd2_over_n": 12.8,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/120-24-8-b.json (2026-11-30, @brunosag); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[150,30,8]]",
+        "w": 6,
+        "kd2_over_n": 12.8,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/150-30-8.json (2026-11-30, @brunosag); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[192,33,8]]",
+        "w": 6,
+        "kd2_over_n": 11.0,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/192-33-8.json (2026-11-30, @sanjog-p); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[168,24,8]]",
+        "w": 7,
+        "kd2_over_n": 9.1429,
+        "citation": "Lee2026BR",
+        "source_tier": "published_arxiv",
         "family": "Abelian 2BGA (Bicycle Race)",
         "note": "w7f_168_24_8_g84_15_e44c4b; SG(84,15) C42 x C2"
       }
     ],
     "dominating_heuristic_entries": [],
     "isomorphic_published_reference": null,
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[168,22,7]]",
+        "w": 7,
+        "kd2_over_n": 6.4167,
+        "citation": "Lin2024",
+        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)"
+      },
       {
         "code": "[[168,24,8]]",
         "w": 7,
@@ -2651,13 +2702,6 @@
         "kd2_over_n": 6.0667,
         "citation": "Lee2026BR",
         "family": "Non-Abelian 2BGA (Bicycle Race)"
-      },
-      {
-        "code": "[[168,20,10]]",
-        "w": 7,
-        "kd2_over_n": 11.9048,
-        "citation": "Rajpurohit2026",
-        "family": "Coset Lifted Product"
       }
     ]
   },

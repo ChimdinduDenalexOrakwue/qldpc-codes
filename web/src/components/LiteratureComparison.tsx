@@ -11,10 +11,15 @@ import { InfoTooltip } from './InfoTooltip.tsx';
 const W6_CROWN = getCodeById('w6_n240_k16_d14_LP22_C6xC10');
 const W7_CROWN = getCodeById('w7_n192_k16_d13_2BGA_D4xC12');
 
-const LER_240 = getPointAtP(W6_CROWN.bposd_points, 0.05)!.per_logical_ler;
-const LER_192 = getPointAtP(W7_CROWN.bposd_points, 0.05)!.per_logical_ler;
-const LER_GROSS = getPointAtP(IBM_GROSS.points, 0.05)!.per_logical_ler;
-const LER_SURFACE = getPointAtP(SURFACE_121.points, 0.05)!.per_logical_ler;
+const PT5_240 = getPointAtP(W6_CROWN.bposd_points, 0.05)!;
+const PT5_192 = getPointAtP(W7_CROWN.bposd_points, 0.05)!;
+const PT5_GROSS = getPointAtP(IBM_GROSS.points, 0.05)!;
+const PT5_SURFACE = getPointAtP(SURFACE_121.points, 0.05)!;
+
+const LER_240 = PT5_240.per_logical_ler;
+const LER_192 = PT5_192.per_logical_ler;
+const LER_GROSS = PT5_GROSS.per_logical_ler;
+const LER_SURFACE = PT5_SURFACE.per_logical_ler;
 
 interface BenchmarkBarItem {
   label: string;
@@ -33,7 +38,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_240,
     widthPct: (LER_240 / LER_SURFACE) * 100,
     color: '#16735B',
-    callout: `${(LER_GROSS / LER_240).toFixed(1)}× lower vs. IBM [[144,12,12]]`,
+    callout: `${PT5_240.block_fails}/10k blk (${(PT5_GROSS.block_fails / PT5_240.block_fails).toFixed(1)}× blk · ${(LER_GROSS / LER_240).toFixed(1)}×/log vs. Gross)`,
     bold: true,
   },
   {
@@ -42,7 +47,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_192,
     widthPct: (LER_192 / LER_SURFACE) * 100,
     color: '#2457C5',
-    callout: `${(LER_GROSS / LER_192).toFixed(1)}× lower vs. IBM [[144,12,12]]`,
+    callout: `${PT5_192.block_fails}/10k blk (${(PT5_GROSS.block_fails / PT5_192.block_fails).toFixed(1)}× blk · ${(LER_GROSS / LER_192).toFixed(1)}×/log vs. Gross)`,
     bold: true,
   },
   {
@@ -51,6 +56,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_GROSS,
     widthPct: (LER_GROSS / LER_SURFACE) * 100,
     color: '#646E7D',
+    callout: `${PT5_GROSS.block_fails}/10k blk`,
   },
   {
     label: 'Surface-121 [[121, 1, 11]]',
@@ -58,7 +64,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_SURFACE,
     widthPct: 100,
     color: '#B8B5AA',
-    callout: `${(LER_SURFACE / LER_240).toFixed(1)}× higher`,
+    callout: `${PT5_SURFACE.block_fails}/10k blk (${(LER_SURFACE / LER_240).toFixed(1)}× higher/log)`,
   },
 ];
 
@@ -68,19 +74,19 @@ export function LiteratureComparison() {
       <div className="container">
         <div className="section-header-row">
           <div className="heading-with-tip">
-            <h2 className="section-title">Verified against 2026 literature</h2>
+            <h2 className="section-title">Reconciled against 2026 public corpus</h2>
             <InfoTooltip
-              ariaLabel="About the 2021 to 2026 literature comparison"
-              content="Every certified code is audited for strict Pareto dominance across n, k, d, and check weight w against 572 curated finite-length Calderbank–Shor–Steane (CSS) qLDPC baselines from 19 primary 2021–2026 papers (incorporating the complete exact Pareto frontier of 22,546+ published codes)."
+              ariaLabel="About the 2021 to 2026 public corpus comparison"
+              content="Every certified code is audited for two-tier Pareto status across n, k, d, and check weight w against 584 published/arXiv CSS baselines from 20 primary 2021–2026 papers (drawn from 22,546+ surveyed codes) plus 242 exact-certified Pareto-frontier submissions from unitaryfoundation/qldpc-challenge (qecchallenge.com, 4,158 public codes)."
             />
           </div>
 
           <div className="section-right-tip">
             <InfoTooltip
               align="right"
-              ariaLabel="List of all 19 primary 2021 to 2026 baseline papers"
-              triggerText="572 baselines · 19 papers"
-              title="2021–2026 Literature Corpus (19 primary papers; 22,546+ codes surveyed)"
+              ariaLabel="List of all 20 primary papers plus Unitary Foundation qLDPC Challenge"
+              triggerText="826 baselines · 20 papers + qecchallenge"
+              title="2021–2026 Public Corpus (20 papers [22,546+ surveyed] + qecchallenge.com [4,158])"
               content={LITERATURE_CITATIONS_TOOLTIP}
             />
           </div>
@@ -91,13 +97,13 @@ export function LiteratureComparison() {
           <div className="plate">
             <div className="bench-card-header">
               <h3 className="bench-card-title">
-                <span>Logical failure at p = 5%</span>
+                <span>Code-capacity failure at p = 5%</span>
                 <InfoTooltip
-                  ariaLabel="About p = 5% logical failure rate bars"
-                  content="Per-logical error rate under identical depolarizing BP-OSD decoding (10,000 shots). Bar lengths are strictly linear relative to Surface-121 (1.80×10⁻³ = 100%)."
+                  ariaLabel="About p = 5% code-capacity failure rate bars"
+                  content="Observed block failure counts (out of 10,000 shots) and transformed per-logical error estimates p_L = 1 − (1 − P_block)^(1/k) under single-round code-capacity depolarizing BP-OSD decoding. Bar lengths scale linearly with p_L relative to Surface-121 (1.80×10⁻³ = 100%)."
                 />
               </h3>
-              <span className="plate-meta mono">Lower is better</span>
+              <span className="plate-meta mono">Code-capacity · Lower is better</span>
             </div>
 
             <div className="ler-bar-list">
@@ -138,15 +144,15 @@ export function LiteratureComparison() {
             </div>
           </div>
 
-          {/* Right Card: 2026 Frontier Summary (2x2 hairline grid) */}
+          {/* Right Card: 2026 Two-Tier Reconciliation Summary (2x2 hairline grid) */}
           <div className="plate">
             <div className="bench-card-header">
               <h3 className="bench-card-title">
-                <span>2026 Frontier Summary</span>
+                <span>2026 Two-Tier Summary</span>
                 <InfoTooltip
                   align="right"
-                  ariaLabel="About the 2026 Frontier Summary metrics"
-                  content="Summary across all 20 mutually Pareto-optimal exact-distance-certified codes compared against both exact-proven and heuristic upper-bound published tables."
+                  ariaLabel="About the 2026 two-tier summary metrics"
+                  content="Honest two-tier reconciliation across all 20 mutually Pareto-optimal exact-distance-certified codes against (1) 20 primary published/arXiv papers alone and (2) the full Dec 2026 public corpus including unitaryfoundation/qldpc-challenge (qecchallenge.com)."
                 />
               </h3>
               <span className="plate-meta mono">2021–2026 corpus</span>
@@ -154,36 +160,36 @@ export function LiteratureComparison() {
 
             <div className="frontier-summary-grid">
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono pine-val">9 / 20</div>
+                <div className="frontier-stat-num mono pine-val">4 / 20</div>
                 <div className="frontier-stat-label">
-                  <span>Novel exact frontier</span>
+                  <span>Undominated vs. arXiv</span>
                   <InfoTooltip
-                    ariaLabel="About Novel exact frontier status"
-                    content="8 of 20 codes are strictly undominated and untied across all 572 curated 2021–2026 CSS baselines (exact proofs + heuristic upper bounds; 22,546+ published codes), plus exact-certified [[196,12,14]] — led by our weight-6 girth-8 high-rate Lifted Product LP(1×2, 2×1) family."
+                    ariaLabel="About published and arXiv paper comparison"
+                    content="4 of 20 codes (w=6 [[126,14,8]], [[160,36,6]], [[252,20,10]], and w=7 [[150,33,6]]) are strictly undominated against all 584 published/arXiv CSS entries across 20 primary papers (drawn from 22,546+ surveyed codes), plus 2 isomorphic frontier ties ([[72,6,9]], [[240,16,14]]) and 14 dominated benchmarks."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">8 vs. all bounds · 1 vs. exact proofs</div>
+                <div className="frontier-stat-meta mono">+ 2 equiv. · 14 superseded</div>
               </div>
 
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono">11 / 20</div>
+                <div className="frontier-stat-num mono">4 / 20</div>
                 <div className="frontier-stat-label">
-                  <span>On exact 2026 frontier</span>
+                  <span>On full public frontier</span>
                   <InfoTooltip
                     align="right"
-                    ariaLabel="About On exact 2026 frontier status"
-                    content="Includes 9 novel frontier codes plus 2 alternative algebraic constructions verified permutation-isomorphic to published 2026 codes: [[240,16,14]] (Abelian Lifted Product equivalent to Lee 2026 Two-Block Group Algebra) and [[72,6,9]] (Coset-2BGA equivalent to Khesin–Lu 2026 mirror code). All 20/20 are mutually Pareto-optimal."
+                    ariaLabel="About full public corpus comparison including qecchallenge.com"
+                    content="Including Oct–Nov 2026 exact-certified community submissions on unitaryfoundation/qldpc-challenge (qecchallenge.com, 4,158 public codes): 0/20 are strictly undominated, 1/20 is a pynauty-verified non-isomorphic frontier tie (w=7 [[150,33,6]]), 3/20 are isomorphic frontier ties ([[72,6,9]], [[160,36,6]], [[240,16,14]]), and 16/20 are exact-certified benchmarks."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">9 novel + 2 known equiv.</div>
+                <div className="frontier-stat-meta mono">1 distinct tie · 3 equiv. (0 solo)</div>
               </div>
 
               <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono">572</div>
+                <div className="frontier-stat-num mono">826</div>
                 <div className="frontier-stat-label">
-                  <span>Curated CSS baselines</span>
+                  <span>Public CSS baselines</span>
                 </div>
-                <div className="frontier-stat-meta mono">19 papers (22,546+ surveyed)</div>
+                <div className="frontier-stat-meta mono">20 papers (22,546+) + qecchallenge</div>
               </div>
 
               <div className="frontier-stat-cell">
@@ -193,7 +199,7 @@ export function LiteratureComparison() {
                   <InfoTooltip
                     align="right"
                     ariaLabel="About exact distance proofs"
-                    content="Every code's minimum distance is proven exact (0% MILP optimality gap) independently by SciPy HiGHS MILP and a zero-symmetry C++20 branch-and-bound solver."
+                    content="Every code's minimum distance is proven exact (0% MILP optimality gap) by two independent solver implementations (distinct from external peer review): SciPy HiGHS MILP and a zero-symmetry C++20 branch-and-bound prover."
                   />
                 </div>
                 <div className="frontier-stat-meta mono">HiGHS MILP + C++20 branch-and-bound</div>

@@ -156,7 +156,7 @@ export function HeroQldpcSvgDesktop() {
       width="100%"
       style={{ display: 'block' }}
       role="img"
-      aria-label="Visual comparison between a standard surface code using 121 physical qubits to protect 1 logical qubit and a certified weight-6 qLDPC code using a sparse Tanner lattice to protect 16 logical qubits with 9.9 times lower logical failure rate"
+      aria-label="Visual comparison between a standard surface code using 121 physical qubits to protect 1 logical qubit and a certified weight-6 qLDPC code using a sparse Tanner lattice to protect 16 logical qubits with 10/10,000 vs 74/10,000 code-capacity block errors at 5 percent depolarizing noise relative to IBM Gross"
     >
       {/* Panel 01: Surface Code */}
       <rect x="0.5" y="0.5" width="298" height="247" rx="3" fill="#FAF9F6" stroke="#DFDDD5" />
@@ -447,7 +447,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        16 logical qubits · 9.9× lower failure
+        10/10k block errs at 5% (7.4× vs Gross)
       </text>
     </svg>
   );
@@ -473,7 +473,7 @@ export function HeroQldpcSvgMobile() {
       width="100%"
       style={{ display: 'block' }}
       role="img"
-      aria-label="Surface code protecting 1 logical qubit versus certified qLDPC code protecting 16 logical qubits with 9.9 times lower error"
+      aria-label="Surface code protecting 1 logical qubit versus certified qLDPC code protecting 16 logical qubits with 10/10,000 code-capacity block errors at 5 percent depolarizing noise"
     >
       {/* Left: 01 · SURFACE CODE */}
       <rect x="0.5" y="0.5" width="161" height="145" rx="3" fill="#FAF9F6" stroke="#DFDDD5" />
@@ -610,7 +610,7 @@ export function HeroQldpcSvgMobile() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        16 logical · 9.9× lower error
+        16 logical · 10/10k errs (5%)
       </text>
     </svg>
   );

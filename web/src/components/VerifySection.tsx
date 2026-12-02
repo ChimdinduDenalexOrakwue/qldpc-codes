@@ -11,11 +11,11 @@ interface VerifySectionProps {
 }
 
 const VERIFICATION_LOG_LINES = [
-  '[PASS] 20/20 GF(2) CSS orthogonality (H_X · H_Z^T = 0 mod 2) & exact rank k',
-  '[PASS] 20/20 connected Tanner graphs, exact girth & >=2 planar routing layers',
-  '[PASS] 20/20 SciPy HiGHS MILP proven exact distance (0% MILP optimality gap)',
-  '[PASS] 20/20 independent C++20 branch-and-bound exact distance (all 2k logical cosets)',
-  '[PASS] 20/20 independent 2-solver agreement — 0 DISCREPANCIES',
+  '[PASS] Structural GF(2): 20/20 CSS orthogonality (H_X · H_Z^T = 0 mod 2), exact rank k & witnesses',
+  '[PASS] Structural GF(2): 20/20 connected Tanner graphs, exact girths & two-tier 826-baseline Pareto check',
+  '[PASS] Exact Distance:   20/20 SciPy HiGHS MILP proven exact distance (0% MILP optimality gap)',
+  '[PASS] Exact Distance:   20/20 standalone C++20 branch-and-bound exact distance (all 1,304 cosets)',
+  '[PASS] Two-Solver Parity: 20/20 exact distance agreement — 0 DISCREPANCIES',
 ];
 
 export function VerifySection({ selectedCode }: VerifySectionProps) {
@@ -43,10 +43,10 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
       {
         id: 'uv',
         label: 'uv',
-        cmd: 'uv run python verify_qldpc_certificates.py',
+        cmd: 'uv run --with numpy --with scipy python3 verify_qldpc_certificates.py',
         renderCmd: () => (
           <>
-            uv run python <span className="tok-str">verify_qldpc_certificates.py</span>
+            uv run --with numpy --with scipy python3 <span className="tok-str">verify_qldpc_certificates.py</span>
           </>
         ),
       },

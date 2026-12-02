@@ -2375,14 +2375,48 @@
     "planar_2layer_coverage": 0.8955
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
-    "strictly_dominating_published_exact_count": 0,
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "pareto_status_vs_published_arxiv_2026": "strictly_undominated_vs_published_arxiv_2026",
+    "dominating_published_arxiv_exact_count": 0,
+    "strictly_dominating_published_arxiv_exact_count": 0,
+    "published_arxiv_exact_tie_count": 0,
+    "dominating_published_exact_count": 3,
+    "strictly_dominating_published_exact_count": 3,
     "exact_parameter_tie_count": 0,
-    "dominating_published_all_count": 0,
-    "dominating_exact_entries": [],
+    "dominating_published_all_count": 3,
+    "dominating_published_arxiv_exact_entries": [],
+    "dominating_exact_entries": [
+      {
+        "code": "[[196,28,10]]",
+        "w": 6,
+        "kd2_over_n": 14.2857,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/196-28-10.json (2026-11-21, @metaspartan, Carsen Klock); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[228,38,10]]",
+        "w": 6,
+        "kd2_over_n": 16.6667,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/228-38-10.json (2026-11-30, @sanjog-p); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      },
+      {
+        "code": "[[240,40,10]]",
+        "w": 6,
+        "kd2_over_n": 16.6667,
+        "citation": "UnitaryQLDPC2026",
+        "source_tier": "community_leaderboard",
+        "family": "qecchallenge.com (pair-partition-cpm)",
+        "note": "codes/240-40-10.json (2026-11-30, @sanjog-p); exact-certified in unitaryfoundation/qldpc-challenge @ 719d99facf6f"
+      }
+    ],
     "dominating_heuristic_entries": [],
     "isomorphic_published_reference": null,
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
       {

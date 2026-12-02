@@ -6,30 +6,37 @@
 // HiGHS MILP so every certified code has dual, independent exact proofs.
 //
 // Usage:
-//   ./exact_dist_bnb <input_matrix_file> [threads] [max_target_d]
+//   ./exact_dist_bnb <matrix_file.txt | certificate.json> [threads]
+//   ./exact_dist_bnb --json <certificate.json> [threads]
 //
-// Input format (plain text):
-//   n m_x m_z
-//   <m_x lines, each: weight c_0 c_1 ...>
-//   <m_z lines, each: weight c_0 c_1 ...>
+// Supported input formats:
+//   1. Certificate JSON: contains parity_check_matrices.{n, H_X_rows, H_Z_rows}
+//      (or CSS schema {n, checks: {X, Z}}).
+//   2. Plain-text sparse matrix file:
+//        n m_x m_z
+//        <m_x lines, each: weight c_0 c_1 ...>
+//        <m_z lines, each: weight c_0 c_1 ...>
 //
 // Output: JSON summary on stdout with exact k, d_X, d_Z, d, witnesses, nodes, time.
 
 #include <algorithm>
 #include <atomic>
 #include <cassert>
+#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <map>
 #include <mutex>
 #include <numeric>
 #include <random>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <variant>
 #include <vector>
 
 static constexpr int MAX_WORDS = 6; // supports n <= 384
@@ -634,30 +641,408 @@ static void print_vec_json(const Bits& b, int n) {
     std::cout << "]";
 }
 
+// Minimal strict RFC 8259 JSON parser (C++20 stdlib only) for certificate input.
+struct JsonVal {
+    using Array = std::vector<JsonVal>;
+    using Object = std::map<std::string, JsonVal>;
+    std::variant<std::nullptr_t, bool, int64_t, double, std::string, Array, Object> v = nullptr;
+
+    bool is_int() const { return std::holds_alternative<int64_t>(v); }
+    bool is_array() const { return std::holds_alternative<Array>(v); }
+    bool is_object() const { return std::holds_alternative<Object>(v); }
+    int64_t as_int() const { return std::get<int64_t>(v); }
+    const Array& as_array() const { return std::get<Array>(v); }
+    const Object& as_object() const { return std::get<Object>(v); }
+};
+
+struct JsonParser {
+    const std::string& s;
+    size_t pos = 0;
+    std::string err;
+
+    void skip_ws() {
+        while (pos < s.size() && (s[pos] == ' ' || s[pos] == '\t' || s[pos] == '\n' || s[pos] == '\r')) ++pos;
+    }
+
+    bool fail(const std::string& msg) {
+        if (err.empty()) err = msg + " at byte " + std::to_string(pos);
+        return false;
+    }
+
+    bool parse_string(std::string& out) {
+        if (pos >= s.size() || s[pos] != '"') return fail("Expected '\"'");
+        ++pos;
+        out.clear();
+        while (pos < s.size()) {
+            char ch = s[pos++];
+            if (ch == '"') return true;
+            if ((unsigned char)ch < 0x20) return fail("Unescaped control char in JSON string");
+            if (ch == '\\') {
+                if (pos >= s.size()) return fail("Unterminated escape in JSON string");
+                char esc = s[pos++];
+                switch (esc) {
+                    case '"': out.push_back('"'); break;
+                    case '\\': out.push_back('\\'); break;
+                    case '/': out.push_back('/'); break;
+                    case 'b': out.push_back('\b'); break;
+                    case 'f': out.push_back('\f'); break;
+                    case 'n': out.push_back('\n'); break;
+                    case 'r': out.push_back('\r'); break;
+                    case 't': out.push_back('\t'); break;
+                    case 'u': {
+                        if (pos + 4 > s.size()) return fail("Incomplete \\u escape");
+                        for (int i = 0; i < 4; ++i) {
+                            if (!std::isxdigit((unsigned char)s[pos + i])) return fail("Invalid hex in \\u escape");
+                        }
+                        out.push_back('?');
+                        pos += 4;
+                        break;
+                    }
+                    default: return fail("Invalid escape sequence");
+                }
+            } else {
+                out.push_back(ch);
+            }
+        }
+        return fail("Unterminated JSON string");
+    }
+
+    bool parse_number(JsonVal& out) {
+        size_t start = pos;
+        if (pos < s.size() && s[pos] == '-') ++pos;
+        if (pos >= s.size() || !std::isdigit((unsigned char)s[pos])) return fail("Invalid JSON number");
+        if (s[pos] == '0') {
+            ++pos;
+        } else {
+            while (pos < s.size() && std::isdigit((unsigned char)s[pos])) ++pos;
+        }
+        bool is_float = false;
+        if (pos < s.size() && s[pos] == '.') {
+            is_float = true;
+            ++pos;
+            if (pos >= s.size() || !std::isdigit((unsigned char)s[pos])) return fail("Invalid fraction in JSON number");
+            while (pos < s.size() && std::isdigit((unsigned char)s[pos])) ++pos;
+        }
+        if (pos < s.size() && (s[pos] == 'e' || s[pos] == 'E')) {
+            is_float = true;
+            ++pos;
+            if (pos < s.size() && (s[pos] == '+' || s[pos] == '-')) ++pos;
+            if (pos >= s.size() || !std::isdigit((unsigned char)s[pos])) return fail("Invalid exponent in JSON number");
+            while (pos < s.size() && std::isdigit((unsigned char)s[pos])) ++pos;
+        }
+        std::string tok = s.substr(start, pos - start);
+        try {
+            if (!is_float) {
+                size_t idx = 0;
+                int64_t val = std::stoll(tok, &idx, 10);
+                if (idx == tok.size()) { out.v = val; return true; }
+            }
+            size_t idx = 0;
+            double dval = std::stod(tok, &idx);
+            if (idx != tok.size()) return fail("Malformed number token");
+            out.v = dval;
+            return true;
+        } catch (...) {
+            return fail("Out-of-range JSON number");
+        }
+    }
+
+    bool parse_value(JsonVal& out, int depth = 0) {
+        if (depth > 64) return fail("JSON nesting depth exceeded");
+        skip_ws();
+        if (pos >= s.size()) return fail("Unexpected end of JSON input");
+        char ch = s[pos];
+        if (ch == '"') {
+            std::string str;
+            if (!parse_string(str)) return false;
+            out.v = std::move(str);
+            return true;
+        }
+        if (ch == '{') {
+            ++pos;
+            JsonVal::Object obj;
+            skip_ws();
+            if (pos < s.size() && s[pos] == '}') { ++pos; out.v = std::move(obj); return true; }
+            while (true) {
+                skip_ws();
+                std::string key;
+                if (!parse_string(key)) return false;
+                skip_ws();
+                if (pos >= s.size() || s[pos] != ':') return fail("Expected ':' in JSON object");
+                ++pos;
+                JsonVal val;
+                if (!parse_value(val, depth + 1)) return false;
+                obj[std::move(key)] = std::move(val);
+                skip_ws();
+                if (pos >= s.size()) return fail("Unterminated JSON object");
+                if (s[pos] == '}') { ++pos; out.v = std::move(obj); return true; }
+                if (s[pos] != ',') return fail("Expected ',' or '}' in JSON object");
+                ++pos;
+            }
+        }
+        if (ch == '[') {
+            ++pos;
+            JsonVal::Array arr;
+            skip_ws();
+            if (pos < s.size() && s[pos] == ']') { ++pos; out.v = std::move(arr); return true; }
+            while (true) {
+                JsonVal elem;
+                if (!parse_value(elem, depth + 1)) return false;
+                arr.push_back(std::move(elem));
+                skip_ws();
+                if (pos >= s.size()) return fail("Unterminated JSON array");
+                if (s[pos] == ']') { ++pos; out.v = std::move(arr); return true; }
+                if (s[pos] != ',') return fail("Expected ',' or ']' in JSON array");
+                ++pos;
+            }
+        }
+        if (ch == 't' && s.compare(pos, 4, "true") == 0) { pos += 4; out.v = true; return true; }
+        if (ch == 'f' && s.compare(pos, 5, "false") == 0) { pos += 5; out.v = false; return true; }
+        if (ch == 'n' && s.compare(pos, 4, "null") == 0) { pos += 4; out.v = nullptr; return true; }
+        if (ch == '-' || std::isdigit((unsigned char)ch)) return parse_number(out);
+        return fail("Unexpected token in JSON");
+    }
+
+    bool parse_root(JsonVal& out) {
+        if (!parse_value(out, 0)) return false;
+        skip_ws();
+        if (pos != s.size()) return fail("Trailing characters after JSON document");
+        return true;
+    }
+};
+
+static bool extract_sparse_rows_json(const JsonVal& arr_val, int n, const char* field_name,
+                                     std::vector<Bits>& out_rows, std::string& err) {
+    if (!arr_val.is_array()) {
+        err = std::string("JSON field '") + field_name + "' must be an array of integer index lists";
+        return false;
+    }
+    const auto& rows = arr_val.as_array();
+    if (rows.empty()) {
+        err = std::string("JSON field '") + field_name + "' must be non-empty";
+        return false;
+    }
+    out_rows.assign(rows.size(), Bits{});
+    for (size_t i = 0; i < rows.size(); ++i) {
+        if (!rows[i].is_array()) {
+            err = std::string("Row ") + std::to_string(i) + " of '" + field_name + "' is not an array";
+            return false;
+        }
+        const auto& supp = rows[i].as_array();
+        if (supp.empty()) {
+            err = std::string("Row ") + std::to_string(i) + " of '" + field_name + "' has zero weight";
+            return false;
+        }
+        for (const auto& elem : supp) {
+            if (!elem.is_int()) {
+                err = std::string("Non-integer column index in '") + field_name + "' row " + std::to_string(i);
+                return false;
+            }
+            int64_t c = elem.as_int();
+            if (c < 0 || c >= n) {
+                err = std::string("Column index ") + std::to_string(c) + " out of range [0, " + std::to_string(n) + ") in '" + field_name + "'";
+                return false;
+            }
+            out_rows[i].flip((int)c);
+        }
+    }
+    return true;
+}
+
+static bool load_json_input(const std::string& content, int& n_out,
+                            std::vector<Bits>& HX, std::vector<Bits>& HZ, std::string& err) {
+    JsonParser parser{content, 0, ""};
+    JsonVal root;
+    if (!parser.parse_root(root)) {
+        err = "Invalid JSON: " + parser.err;
+        return false;
+    }
+    if (!root.is_object()) {
+        err = "JSON root must be an object";
+        return false;
+    }
+    const auto& robj = root.as_object();
+    const JsonVal* hx_val = nullptr;
+    const JsonVal* hz_val = nullptr;
+    int64_t n_val = -1;
+
+    auto it_pcm = robj.find("parity_check_matrices");
+    if (it_pcm != robj.end()) {
+        if (!it_pcm->second.is_object()) {
+            err = "JSON field 'parity_check_matrices' must be an object";
+            return false;
+        }
+        const auto& pcm = it_pcm->second.as_object();
+        auto it_n = pcm.find("n");
+        auto it_hx = pcm.find("H_X_rows");
+        auto it_hz = pcm.find("H_Z_rows");
+        if (it_n == pcm.end() || !it_n->second.is_int() || it_hx == pcm.end() || it_hz == pcm.end()) {
+            err = "JSON 'parity_check_matrices' must contain integer 'n', array 'H_X_rows', and array 'H_Z_rows'";
+            return false;
+        }
+        n_val = it_n->second.as_int();
+        hx_val = &it_hx->second;
+        hz_val = &it_hz->second;
+        if (auto it_mx = pcm.find("m_X"); it_mx != pcm.end()) {
+            if (!it_mx->second.is_int() || !hx_val->is_array() || (size_t)it_mx->second.as_int() != hx_val->as_array().size()) {
+                err = "JSON 'parity_check_matrices.m_X' does not match H_X_rows length";
+                return false;
+            }
+        }
+        if (auto it_mz = pcm.find("m_Z"); it_mz != pcm.end()) {
+            if (!it_mz->second.is_int() || !hz_val->is_array() || (size_t)it_mz->second.as_int() != hz_val->as_array().size()) {
+                err = "JSON 'parity_check_matrices.m_Z' does not match H_Z_rows length";
+                return false;
+            }
+        }
+    } else if (auto it_chk = robj.find("checks"); it_chk != robj.end() && it_chk->second.is_object()) {
+        auto it_n = robj.find("n");
+        const auto& chk = it_chk->second.as_object();
+        auto it_x = chk.find("X");
+        auto it_z = chk.find("Z");
+        if (it_n == robj.end() || !it_n->second.is_int() || it_x == chk.end() || it_z == chk.end()) {
+            err = "JSON CSS format requires integer 'n' and 'checks.X' / 'checks.Z' arrays";
+            return false;
+        }
+        n_val = it_n->second.as_int();
+        hx_val = &it_x->second;
+        hz_val = &it_z->second;
+    } else {
+        err = "JSON must contain 'parity_check_matrices.{n,H_X_rows,H_Z_rows}' (certificate schema) or '{n,checks:{X,Z}}'";
+        return false;
+    }
+
+    if (n_val <= 0 || n_val > MAX_WORDS * 64) {
+        err = "Invalid block length n=" + std::to_string(n_val) + " (must satisfy 1 <= n <= " + std::to_string(MAX_WORDS * 64) + ")";
+        return false;
+    }
+    n_out = (int)n_val;
+    if (!extract_sparse_rows_json(*hx_val, n_out, "H_X_rows", HX, err)) return false;
+    if (!extract_sparse_rows_json(*hz_val, n_out, "H_Z_rows", HZ, err)) return false;
+    return true;
+}
+
+static bool load_text_input(const std::string& content, int& n_out,
+                            std::vector<Bits>& HX, std::vector<Bits>& HZ, std::string& err) {
+    std::istringstream fin(content);
+    int n = 0, mx = 0, mz = 0;
+    if (!(fin >> n >> mx >> mz)) {
+        err = "Malformed sparse text header: expected three integers 'n m_x m_z'";
+        return false;
+    }
+    if (n <= 0 || n > MAX_WORDS * 64) {
+        err = "Invalid block length n=" + std::to_string(n) + " (must satisfy 1 <= n <= " + std::to_string(MAX_WORDS * 64) + ")";
+        return false;
+    }
+    if (mx <= 0 || mz <= 0 || mx > 4096 || mz > 4096) {
+        err = "Invalid check counts m_x=" + std::to_string(mx) + ", m_z=" + std::to_string(mz);
+        return false;
+    }
+    HX.assign(mx, Bits{});
+    HZ.assign(mz, Bits{});
+    auto read_block = [&](std::vector<Bits>& H, const char* label) -> bool {
+        for (size_t i = 0; i < H.size(); ++i) {
+            int w = 0;
+            if (!(fin >> w) || w <= 0 || w > n) {
+                err = std::string("Invalid or missing weight in ") + label + " row " + std::to_string(i);
+                return false;
+            }
+            for (int j = 0; j < w; ++j) {
+                int c = -1;
+                if (!(fin >> c) || c < 0 || c >= n) {
+                    err = std::string("Invalid or out-of-range column index in ") + label + " row " + std::to_string(i);
+                    return false;
+                }
+                H[i].flip(c);
+            }
+        }
+        return true;
+    };
+    if (!read_block(HX, "H_X")) return false;
+    if (!read_block(HZ, "H_Z")) return false;
+    std::string extra;
+    if (fin >> extra) {
+        err = "Unexpected trailing token '" + extra + "' after matrix rows";
+        return false;
+    }
+    n_out = n;
+    return true;
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <matrix_file> [threads]\n";
+        std::cerr << "Usage: " << argv[0] << " [--json] <matrix_file.txt | certificate.json> [threads]\n";
         return 1;
     }
-    std::ifstream fin(argv[1]);
-    if (!fin) { std::cerr << "Cannot open " << argv[1] << "\n"; return 1; }
-    int num_threads = (argc >= 3) ? std::stoi(argv[2]) : (int)std::thread::hardware_concurrency();
+    bool force_json = false;
+    int arg_idx = 1;
+    if (std::string(argv[arg_idx]) == "--json") {
+        force_json = true;
+        ++arg_idx;
+        if (arg_idx >= argc) {
+            std::cerr << "ERROR: --json requires a certificate JSON file path\n";
+            return 1;
+        }
+    }
+    std::string filepath = argv[arg_idx++];
+    int num_threads = (int)std::thread::hardware_concurrency();
+    if (arg_idx < argc) {
+        try {
+            size_t parsed = 0;
+            std::string tstr = argv[arg_idx++];
+            num_threads = std::stoi(tstr, &parsed);
+            if (parsed != tstr.size() || num_threads < 1) {
+                std::cerr << "ERROR: Invalid thread count '" << tstr << "' (must be a positive integer)\n";
+                return 1;
+            }
+        } catch (...) {
+            std::cerr << "ERROR: Invalid thread count argument\n";
+            return 1;
+        }
+    }
+    if (arg_idx < argc) {
+        std::cerr << "ERROR: Unexpected extra argument '" << argv[arg_idx] << "'\n";
+        return 1;
+    }
     if (num_threads < 1) num_threads = 1;
 
-    int n, mx, mz;
-    fin >> n >> mx >> mz;
-    assert(n <= MAX_WORDS * 64);
-    int nw = (n + 63) / 64;
+    std::ifstream fin(filepath, std::ios::binary);
+    if (!fin) {
+        std::cerr << "ERROR: Cannot open input file: " << filepath << "\n";
+        return 1;
+    }
+    std::ostringstream ss;
+    ss << fin.rdbuf();
+    std::string content = ss.str();
+    if (content.empty()) {
+        std::cerr << "ERROR: Input file is empty: " << filepath << "\n";
+        return 1;
+    }
 
-    std::vector<Bits> HX(mx), HZ(mz);
-    for (int i = 0; i < mx; ++i) {
-        int w; fin >> w;
-        for (int j = 0; j < w; ++j) { int c; fin >> c; HX[i].set(c); }
+    // Detect JSON via --json flag, .json suffix, or leading '{'
+    size_t first_non_ws = content.find_first_not_of(" \t\r\n");
+    if (first_non_ws == std::string::npos) {
+        std::cerr << "ERROR: Input file contains only whitespace: " << filepath << "\n";
+        return 1;
     }
-    for (int i = 0; i < mz; ++i) {
-        int w; fin >> w;
-        for (int j = 0; j < w; ++j) { int c; fin >> c; HZ[i].set(c); }
+    bool ends_json = filepath.size() >= 5 && filepath.compare(filepath.size() - 5, 5, ".json") == 0;
+    bool is_json = force_json || ends_json || content[first_non_ws] == '{';
+
+    int n = 0;
+    std::vector<Bits> HX, HZ;
+    std::string parse_err;
+    bool loaded = is_json
+        ? load_json_input(content, n, HX, HZ, parse_err)
+        : load_text_input(content, n, HX, HZ, parse_err);
+    if (!loaded) {
+        std::cerr << "ERROR: Failed to parse " << (is_json ? "JSON" : "sparse text")
+                  << " input '" << filepath << "': " << parse_err << "\n";
+        return 1;
     }
+
+    int mx = (int)HX.size();
+    int mz = (int)HZ.size();
+    int nw = (n + 63) / 64;
 
     // Verify commutativity H_X H_Z^T == 0 mod 2
     for (int i = 0; i < mx; ++i) {
@@ -674,6 +1059,10 @@ int main(int argc, char** argv) {
     std::vector<Bits> LX, LZ;
     Bits wit_x, wit_z;
     compute_sparse_logicals(HX, HZ, n, nw, k, LX, LZ, ub_x, wit_x, ub_z, wit_z);
+    if (k <= 0) {
+        std::cerr << "ERROR: Input CSS matrices encode k=0 logical qubits (no nontrivial code distance)\n";
+        return 2;
+    }
 
     auto certify_side = [&](const std::vector<Bits>& H_check,
                             const std::vector<Bits>& L_anti,

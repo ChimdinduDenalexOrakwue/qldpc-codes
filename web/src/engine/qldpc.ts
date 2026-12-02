@@ -23,8 +23,13 @@ export interface CertifiedCode {
   pareto_status:
     | 'strictly_undominated_vs_all_2026'
     | 'strictly_undominated_vs_exact_2026'
+    | 'frontier_nonisomorphic_tie_2026'
     | 'frontier_isomorphic_2026'
     | 'dominated_by_late_2026_exact';
+  pareto_status_published_arxiv:
+    | 'strictly_undominated_vs_published_arxiv_2026'
+    | 'frontier_isomorphic_published_arxiv_2026'
+    | 'dominated_by_published_arxiv_exact_2026';
   isomorphic_note: string | null;
   dominated_by_note: string | null;
   template: string;
@@ -72,6 +77,7 @@ export interface LiteratureEntry {
   k: number;
   d: number;
   exact_distance: boolean;
+  source_tier: 'published_arxiv' | 'community_leaderboard';
   kd2_over_n: number;
   citation: string;
 }
@@ -82,6 +88,7 @@ export interface PaperCitation {
   title: string;
   venue: string;
   arxiv: string;
+  url?: string;
 }
 
 interface QldpcDataset {
@@ -105,16 +112,16 @@ export const DEFAULT_CODE_ID = 'w6_n240_k16_d14_LP22_C6xC10';
 
 export const FEATURED_CODE_IDS: ReadonlyArray<string> = [
   'w6_n240_k16_d14_LP22_C6xC10',
+  'w7_n150_k33_d6_LP12_S3xC5',
   'w6_n160_k36_d6_LP12_Z8rtimesZ4',
-  'w6_n196_k12_d14_LP22_C7xC7',
+  'w6_n126_k14_d8_LP33_Z7rtimesZ3',
   'w6_n252_k20_d10_CosetLP22_Z21x2Z6',
-  'w8_n160_k32_d8_LP12_Z16rtimesZ2',
 ];
 
 export const PLOT_LANDMARK_IDS: ReadonlySet<string> = new Set([
   'w6_n160_k36_d6_LP12_Z8rtimesZ4',
+  'w7_n150_k33_d6_LP12_S3xC5',
   'w6_n196_k12_d14_LP22_C7xC7',
-  'w6_n280_k60_d6_LP12_Q8xC7',
   'w8_n160_k32_d8_LP12_Z16rtimesZ2',
   'w8_n270_k58_d9_LP12_Z9rtimesZ6',
 ]);
@@ -619,19 +626,19 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
       'IBM’s landmark [[144, 12, 12]] weight-6 bivariate bicycle code ("gross" = 144 physical qubits), used throughout this explorer as the primary finite-length benchmark.',
   },
   {
-    term: 'Pareto frontier (2026 corpus)',
+    term: 'Pareto frontier (2026 two-tier corpus)',
     definition:
-      'A code is Pareto-optimal if no published code at the same or lower check weight achieves simultaneously fewer physical qubits (n), at least as many logical qubits (k), and at least as large distance (d).',
+      'A code is Pareto-optimal if no baseline at the same or lower check weight achieves simultaneously fewer physical qubits (n), at least as many logical qubits (k), and at least as large distance (d). We reconcile every code against both 584 published/arXiv entries (20 primary papers, 22,546+ surveyed codes) and 242 exact-certified community frontier entries from unitaryfoundation/qldpc-challenge (qecchallenge.com, 4,158 public codes).',
   },
   {
-    term: 'BP-OSD decoding',
+    term: 'BP-OSD code-capacity decoding',
     definition:
-      'Belief Propagation with Order-2 Ordered Statistics Decoding (50 Normalized Min-Sum BP iterations + order-2 combination sweep) — the standard open-source decoder for benchmarking finite-length quantum LDPC codes under depolarizing noise.',
+      'Belief Propagation with Order-2 Ordered Statistics Decoding (50 Normalized Min-Sum BP iterations + order-2 combination sweep) under single-round code-capacity depolarizing noise (X, Y, Z each p/3; 10,000 shots/point). At 0/10,000 observed failures, the one-sided 95% binomial upper bound is 1 − 0.05^(1/10,000) ≈ 3.0×10⁻⁴. Circuit-level fault tolerance is left to future work.',
   },
   {
-    term: 'Exact-distance certification (MILP + branch-and-bound)',
+    term: 'Exact-distance certification (two independent solver implementations)',
     definition:
-      'Every distance d in this portfolio is proven exact—not estimated by randomized sampling—by two independent solvers: SciPy HiGHS mixed-integer linear programming (0% MILP optimality gap) and a zero-symmetry C++20 branch-and-bound prover.',
+      'Every distance d in this portfolio is proven exact—not estimated by randomized sampling—by two independent solver implementations (distinct from external peer review): SciPy HiGHS mixed-integer linear programming (0% MILP optimality gap) and a zero-symmetry C++20 branch-and-bound prover.',
   },
 ];
 
@@ -640,10 +647,11 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
  */
 export function buildCleanCertificateExcerpt(code: CertifiedCode): string {
   const excerpt = {
-    schema_version: '2.0',
+    schema_version: '3.0',
     code_id: code.code_id,
     pareto_status_vs_all_2026: code.pareto_status,
-    ...(code.isomorphic_note ? { isomorphic_published_reference: code.isomorphic_note } : {}),
+    pareto_status_vs_published_arxiv_2026: code.pareto_status_published_arxiv,
+    ...(code.isomorphic_note ? { external_equivalence_note: code.isomorphic_note } : {}),
     parameters: {
       n: code.n,
       k: code.k,

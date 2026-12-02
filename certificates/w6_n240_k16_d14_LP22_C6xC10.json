@@ -16554,16 +16554,32 @@
   },
   "literature_comparison": {
     "pareto_status_vs_all_2026": "frontier_isomorphic_2026",
+    "pareto_status_vs_published_arxiv_2026": "frontier_isomorphic_published_arxiv_2026",
+    "dominating_published_arxiv_exact_count": 1,
+    "strictly_dominating_published_arxiv_exact_count": 0,
+    "published_arxiv_exact_tie_count": 1,
     "dominating_published_exact_count": 1,
     "strictly_dominating_published_exact_count": 0,
     "exact_parameter_tie_count": 1,
     "dominating_published_all_count": 1,
+    "dominating_published_arxiv_exact_entries": [
+      {
+        "code": "[[240,16,14]]",
+        "w": 6,
+        "kd2_over_n": 13.0667,
+        "citation": "Lee2026BR",
+        "source_tier": "published_arxiv",
+        "family": "Non-Abelian 2BGA (Bicycle Race)",
+        "note": "w6nah_240_16_14_g120_20_b192d5; SG(120,20) C3 x ((C10 x C2) : C2)"
+      }
+    ],
     "dominating_exact_entries": [
       {
         "code": "[[240,16,14]]",
         "w": 6,
         "kd2_over_n": 13.0667,
         "citation": "Lee2026BR",
+        "source_tier": "published_arxiv",
         "family": "Non-Abelian 2BGA (Bicycle Race)",
         "note": "w6nah_240_16_14_g120_20_b192d5; SG(120,20) C3 x ((C10 x C2) : C2)"
       }
@@ -16572,12 +16588,13 @@
     "isomorphic_published_reference": {
       "published_citation": "Lee2026BR",
       "published_arxiv": "2610.13880",
-      "published_code_id": "w6nah_240_16_14_g120_20_b192d5",
+      "published_code_id": "w6nah_240_16_14_g120_20_b192d5 (qldpc-challenge codes/240-16-14.json)",
       "published_construction": "Non-Abelian 2BGA over SG(120,20)",
       "our_construction": "Abelian LP(2x2, 1x1) over index-2 subgroup C_6 x C_10",
       "tanner_automorphism_group_order": 120,
       "verification_method": "Exact canonical Tanner-graph isomorphism via pynauty (preserving X-check, Z-check, and data-qubit partitions)"
     },
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[252,14,12]]",

@@ -4537,50 +4537,112 @@
     "planar_2layer_coverage": 0.974
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_all_2026",
-    "dominating_published_exact_count": 0,
-    "strictly_dominating_published_exact_count": 0,
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    "dominating_published_arxiv_exact_count": 3,
+    "strictly_dominating_published_arxiv_exact_count": 3,
+    "published_arxiv_exact_tie_count": 0,
+    "dominating_published_exact_count": 3,
+    "strictly_dominating_published_exact_count": 3,
     "exact_parameter_tie_count": 0,
-    "dominating_published_all_count": 0,
-    "dominating_exact_entries": [],
+    "dominating_published_all_count": 3,
+    "dominating_published_arxiv_exact_entries": [
+      {
+        "code": "[[186,64,6]]",
+        "w": 6,
+        "kd2_over_n": 12.3871,
+        "citation": "Nourozi2026",
+        "source_tier": "published_arxiv",
+        "family": "Circulant Construction I (girth 12)",
+        "note": "arXiv:2610.19451 Construction I; verified via unitaryfoundation/qldpc-challenge codes/186-64-6.json"
+      },
+      {
+        "code": "[[222,76,6]]",
+        "w": 6,
+        "kd2_over_n": 12.3243,
+        "citation": "Nourozi2026",
+        "source_tier": "published_arxiv",
+        "family": "Circulant Construction I (girth 12)",
+        "note": "arXiv:2610.19451 Construction I; verified via unitaryfoundation/qldpc-challenge codes/222-76-6.json"
+      },
+      {
+        "code": "[[240,82,6]]",
+        "w": 6,
+        "kd2_over_n": 12.3,
+        "citation": "Nourozi2026",
+        "source_tier": "published_arxiv",
+        "family": "Circulant Construction I (girth 12)",
+        "note": "arXiv:2610.19451 Construction I; verified via unitaryfoundation/qldpc-challenge codes/240-82-6.json"
+      }
+    ],
+    "dominating_exact_entries": [
+      {
+        "code": "[[186,64,6]]",
+        "w": 6,
+        "kd2_over_n": 12.3871,
+        "citation": "Nourozi2026",
+        "source_tier": "published_arxiv",
+        "family": "Circulant Construction I (girth 12)",
+        "note": "arXiv:2610.19451 Construction I; verified via unitaryfoundation/qldpc-challenge codes/186-64-6.json"
+      },
+      {
+        "code": "[[222,76,6]]",
+        "w": 6,
+        "kd2_over_n": 12.3243,
+        "citation": "Nourozi2026",
+        "source_tier": "published_arxiv",
+        "family": "Circulant Construction I (girth 12)",
+        "note": "arXiv:2610.19451 Construction I; verified via unitaryfoundation/qldpc-challenge codes/222-76-6.json"
+      },
+      {
+        "code": "[[240,82,6]]",
+        "w": 6,
+        "kd2_over_n": 12.3,
+        "citation": "Nourozi2026",
+        "source_tier": "published_arxiv",
+        "family": "Circulant Construction I (girth 12)",
+        "note": "arXiv:2610.19451 Construction I; verified via unitaryfoundation/qldpc-challenge codes/240-82-6.json"
+      }
+    ],
     "dominating_heuristic_entries": [],
     "isomorphic_published_reference": null,
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [],
     "nearest_exact_benchmarks": [
       {
-        "code": "[[224,18,12]]",
+        "code": "[[240,48,9]]",
         "w": 6,
-        "kd2_over_n": 11.5714,
-        "citation": "Lee2026BR",
-        "family": "Non-Abelian 2BGA (Bicycle Race)"
+        "kd2_over_n": 16.2,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (pair-partition-cpm)"
       },
       {
-        "code": "[[240,16,14]]",
+        "code": "[[240,40,10]]",
         "w": 6,
-        "kd2_over_n": 13.0667,
-        "citation": "Lee2026BR",
-        "family": "Non-Abelian 2BGA (Bicycle Race)"
+        "kd2_over_n": 16.6667,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (pair-partition-cpm)"
       },
       {
-        "code": "[[196,18,8]]",
+        "code": "[[192,48,4]]",
         "w": 6,
-        "kd2_over_n": 5.8776,
-        "citation": "Wang2025",
-        "family": "BB"
+        "kd2_over_n": 4.0,
+        "citation": "Lin2024",
+        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)"
       },
       {
-        "code": "[[252,14,12]]",
+        "code": "[[228,38,10]]",
         "w": 6,
-        "kd2_over_n": 8.0,
-        "citation": "Symons2025",
-        "family": "Covering BB"
+        "kd2_over_n": 16.6667,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (pair-partition-cpm)"
       },
       {
-        "code": "[[162,24,6]]",
+        "code": "[[276,46,10]]",
         "w": 6,
-        "kd2_over_n": 5.3333,
-        "citation": "Eberhardt2024",
-        "family": "BB"
+        "kd2_over_n": 16.6667,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (pair-partition-cpm)"
       }
     ]
   },

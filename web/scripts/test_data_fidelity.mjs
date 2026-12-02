@@ -35,18 +35,26 @@ const lit = JSON.parse(fs.readFileSync(path.join(srcCodesRoot, 'results/literatu
 assert.equal(webData.certified_codes.length, 20, 'Expected 20 certified codes');
 assert.equal(summary.certified_codes.length, 20, 'Expected 20 summary records');
 assert.equal(webData.baselines.length, 6, 'Expected 6 BP-OSD baselines');
-assert.equal(webData.literature.length, 572, 'Expected 572 curated literature baseline codes');
-assert.equal(webData.citations.length, 19, 'Expected 19 primary paper citations');
+assert.equal(webData.literature.length, 826, 'Expected 826 deduplicated public CSS baseline codes');
+assert.equal(webData.citations.length, 21, 'Expected 21 citations (20 primary papers + UnitaryQLDPC2026)');
 const liftedSurgeryCit = webData.citations.find((c) => c.id === 'LiftedSurgery2026');
 assert.ok(liftedSurgeryCit, 'Missing LiftedSurgery2026 citation');
 assert.equal(liftedSurgeryCit.authors, 'Tushar Pandey', 'LiftedSurgery2026 author must be Tushar Pandey');
+assert.ok(webData.citations.find((c) => c.id === 'Nourozi2026'), 'Missing Nourozi2026 citation');
+assert.ok(webData.citations.find((c) => c.id === 'UnitaryQLDPC2026'), 'Missing UnitaryQLDPC2026 citation');
 
 const wCounts = { 6: 0, 7: 0, 8: 0 };
 const statusCounts = {
   strictly_undominated_vs_all_2026: 0,
   strictly_undominated_vs_exact_2026: 0,
+  frontier_nonisomorphic_tie_2026: 0,
   frontier_isomorphic_2026: 0,
   dominated_by_late_2026_exact: 0,
+};
+const pubStatusCounts = {
+  strictly_undominated_vs_published_arxiv_2026: 0,
+  frontier_isomorphic_published_arxiv_2026: 0,
+  dominated_by_published_arxiv_exact_2026: 0,
 };
 let totalCheckedOrthogonalPairs = 0;
 
@@ -99,6 +107,11 @@ for (const rec of summary.certified_codes) {
   wCounts[code.w]++;
   assert.ok(code.pareto_status in statusCounts, `Unknown pareto_status ${code.pareto_status}`);
   statusCounts[code.pareto_status]++;
+  assert.ok(
+    code.pareto_status_published_arxiv in pubStatusCounts,
+    `Unknown pareto_status_published_arxiv ${code.pareto_status_published_arxiv}`,
+  );
+  pubStatusCounts[code.pareto_status_published_arxiv]++;
 
   // Parameter fidelity
   for (const field of ['w', 'n', 'k', 'd', 'd_X', 'd_Z', 'kd2_over_n', 'rate', 'pareto_status']) {
@@ -152,12 +165,22 @@ assert.deepEqual(wCounts, { 6: 9, 7: 5, 8: 6 }, 'Weight counts must be w6=9, w7=
 assert.deepEqual(
   statusCounts,
   {
-    strictly_undominated_vs_all_2026: 8,
-    strictly_undominated_vs_exact_2026: 1,
-    frontier_isomorphic_2026: 2,
-    dominated_by_late_2026_exact: 9,
+    strictly_undominated_vs_all_2026: 0,
+    strictly_undominated_vs_exact_2026: 0,
+    frontier_nonisomorphic_tie_2026: 1,
+    frontier_isomorphic_2026: 3,
+    dominated_by_late_2026_exact: 16,
   },
-  'Expected honest v2 Pareto counts (8 all, 1 exact, 2 iso, 9 dominated-late-2026)',
+  'Expected honest v3 full-public Pareto counts (0 solo, 1 non-iso tie, 3 iso ties, 16 dominated)',
+);
+assert.deepEqual(
+  pubStatusCounts,
+  {
+    strictly_undominated_vs_published_arxiv_2026: 4,
+    frontier_isomorphic_published_arxiv_2026: 2,
+    dominated_by_published_arxiv_exact_2026: 14,
+  },
+  'Expected honest v3 published/arXiv Pareto counts (4 undominated, 2 iso ties, 14 dominated)',
 );
 
 // 3. Exact BP-OSD baseline fidelity & headline ratios
@@ -189,7 +212,10 @@ const ler210 = ptAt(c210.bposd_points, 0.05).per_logical_ler;
 const lerGross = ptAt(gross.points, 0.05).per_logical_ler;
 const lerSurf = ptAt(surf121.points, 0.05).per_logical_ler;
 
-assert.equal((lerGross / ler240).toFixed(1), '9.9', 'Expected 9.9x ratio vs IBM Gross');
+assert.equal(ptAt(c240.bposd_points, 0.05).block_fails, 10, 'Expected 10/10,000 block fails at p=5% for [[240,16,14]]');
+assert.equal(ptAt(gross.points, 0.05).block_fails, 74, 'Expected 74/10,000 block fails at p=5% for IBM Gross');
+assert.equal((74 / 10).toFixed(1), '7.4', 'Expected 7.4x raw block error ratio vs IBM Gross');
+assert.equal((lerGross / ler240).toFixed(1), '9.9', 'Expected 9.9x per-logical ratio vs IBM Gross');
 assert.equal((lerSurf / ler240).toFixed(1), '28.8', 'Expected 28.8x ratio vs Surface-121');
 assert.equal((lerGross / ler192).toFixed(1), '4.3', 'Expected 4.3x ratio for [[192,16,13]] vs IBM Gross');
 assert.ok(Math.abs(ler210 - 0.00110316) < 1e-8, 'Expected exact pL(5%) for [[210,42,9]]');
@@ -236,5 +262,5 @@ for (const fp of srcFiles) {
 }
 
 console.log(
-  `DATA FIDELITY & GF(2) PASSED: 20/20 certified codes (${totalCheckedOrthogonalPairs.toLocaleString()} H_X·H_Z^T pairs = 0 mod 2, 20/20 witnesses verified) | 9/20 novel exact frontier + 2/20 isomorphic realizations | 26/26 BP-OSD curves (9.9x Gross, 28.8x Surface-121, 4.3x w7) | 572 curated literature baselines & 19 citations | 20/20 byte-exact public certificates | 0 PII/timing leaks`,
+  `DATA FIDELITY & GF(2) PASSED: 20/20 certified codes (${totalCheckedOrthogonalPairs.toLocaleString()} H_X·H_Z^T pairs = 0 mod 2, 20/20 witnesses verified) | Tier-1 arXiv: 4 undominated + 2 iso ties + 14 bench | Tier-2 full public: 0 solo + 1 non-iso tie + 3 iso ties + 16 bench | 26/26 BP-OSD curves (10/10k vs 74/10k = 7.4x block / 9.9x per-logical vs Gross) | 826 baselines & 21 citations | 20/20 byte-exact public certificates | 0 PII/timing leaks`,
 );

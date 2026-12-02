@@ -11383,22 +11383,40 @@
     "planar_2layer_coverage": 0.8844
   },
   "literature_comparison": {
-    "pareto_status_vs_all_2026": "strictly_undominated_vs_exact_2026",
-    "dominating_published_exact_count": 0,
-    "strictly_dominating_published_exact_count": 0,
+    "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+    "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    "dominating_published_arxiv_exact_count": 1,
+    "strictly_dominating_published_arxiv_exact_count": 1,
+    "published_arxiv_exact_tie_count": 0,
+    "dominating_published_exact_count": 1,
+    "strictly_dominating_published_exact_count": 1,
     "exact_parameter_tie_count": 0,
     "dominating_published_all_count": 1,
-    "dominating_exact_entries": [],
-    "dominating_heuristic_entries": [
+    "dominating_published_arxiv_exact_entries": [
       {
         "code": "[[192,12,14]]",
         "w": 6,
         "kd2_over_n": 12.25,
         "citation": "Lin2024",
-        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)"
+        "source_tier": "published_arxiv",
+        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)",
+        "note": "QDistRnd upper bound; SG(96,17); Exact distance certified in unitaryfoundation/qldpc-challenge (codes/192-12-14.json)"
       }
     ],
+    "dominating_exact_entries": [
+      {
+        "code": "[[192,12,14]]",
+        "w": 6,
+        "kd2_over_n": 12.25,
+        "citation": "Lin2024",
+        "source_tier": "published_arxiv",
+        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)",
+        "note": "QDistRnd upper bound; SG(96,17); Exact distance certified in unitaryfoundation/qldpc-challenge (codes/192-12-14.json)"
+      }
+    ],
+    "dominating_heuristic_entries": [],
     "isomorphic_published_reference": null,
+    "nonisomorphic_tie_reference": null,
     "strictly_dominates_same_weight_literature": [
       {
         "code": "[[216,12,14]]",
@@ -11418,6 +11436,13 @@
       }
     ],
     "nearest_exact_benchmarks": [
+      {
+        "code": "[[192,12,14]]",
+        "w": 6,
+        "kd2_over_n": 12.25,
+        "citation": "Lin2024",
+        "family": "Non-abelian 2BGA (Lin-Pryadko QDistRnd)"
+      },
       {
         "code": "[[186,10,14]]",
         "w": 6,
@@ -11440,18 +11465,11 @@
         "family": "Twisted BB"
       },
       {
-        "code": "[[192,8,16]]",
+        "code": "[[209,10,15]]",
         "w": 6,
-        "kd2_over_n": 10.6667,
-        "citation": "Liang2025",
-        "family": "Twisted BB / Coset"
-      },
-      {
-        "code": "[[200,16,12]]",
-        "w": 6,
-        "kd2_over_n": 11.52,
-        "citation": "Lee2026BR",
-        "family": "Non-Abelian 2BGA (Bicycle Race)"
+        "kd2_over_n": 10.7656,
+        "citation": "UnitaryQLDPC2026",
+        "family": "qecchallenge.com (other)"
       }
     ]
   },
