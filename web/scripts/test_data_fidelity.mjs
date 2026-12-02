@@ -6,7 +6,7 @@
  *   1. Exact 20-code parameter, girth, witness, automorphism, and H_X/H_Z parity-check match
  *   2. Exact GF(2) orthogonality H_X * H_Z^T = 0 (mod 2) & witness kernel checks across all 20 codes
  *   3. Exact 26-curve BP-OSD error-rate fidelity and headline ratios (9.9x Gross, 28.8x Surface-121, 4.3x w7)
- *   4. Exact 572-entry literature corpus & 19-paper citation parity (8 FRONTIER-ALL, 1 FRONTIER-EXACT, 2 FRONTIER-ISO, 9 DUAL-CERTIFIED)
+ *   4. Exact 826-entry literature corpus & 21-citation parity (n <= 300, w <= 8, k >= 2, d >= 2; 14 d=1 omitted)
  *   5. Byte-for-byte equality of all 20 downloadable public certificates
  *   6. Zero PII / path leak / timing-fluff audit in src/
  */
@@ -228,14 +228,19 @@ const zInc0 = c240.H_Z_rows.map((r, i) => (r.includes(0) ? i : -1)).filter((i) =
 assert.deepEqual(xInc0, [0, 29, 38]);
 assert.deepEqual(zInc0, [0, 60, 97]);
 
-// 4. Literature corpus exact count & spot parity
+// 4. Literature corpus exact count, d >= 2 scope filter & spot parity
 assert.equal(webData.literature.length, lit.codes.length);
+assert.equal(lit.corpus_summary.omitted_trivial_d1_challenge_pareto_tuples, 14);
+assert.equal(lit.corpus_summary.scope_filter.d_min, 2);
+assert.equal(lit.corpus_summary.scope_filter.n_max, 300);
+assert.equal(lit.corpus_summary.scope_filter.w_max, 8);
 for (let i = 0; i < lit.codes.length; i++) {
   assert.equal(webData.literature[i].n, lit.codes[i].n);
   assert.equal(webData.literature[i].k, lit.codes[i].k);
   assert.equal(webData.literature[i].d, lit.codes[i].d);
   assert.equal(webData.literature[i].w, lit.codes[i].w);
   assert.equal(webData.literature[i].kd2_over_n, lit.codes[i].kd2_over_n);
+  assert.ok(lit.codes[i].d >= 2 && lit.codes[i].n <= 300 && lit.codes[i].w <= 8, 'Baseline entry out of scope');
 }
 
 // 5. Hygiene check across src/ and index.html (zero local absolute paths, affiliation boilerplate, or timing fields)

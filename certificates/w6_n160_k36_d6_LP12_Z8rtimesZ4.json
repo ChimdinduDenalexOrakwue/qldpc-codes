@@ -2445,7 +2445,7 @@
       "published_code_id": "unitaryfoundation/qldpc-challenge codes/160-36-6.json (@FarLab, 2026-10-17)",
       "published_construction": "Non-Abelian LP(1x2, 2x1) over Z_8 rtimes_5 Z_4 (ZSZ(8,4,5))",
       "our_construction": "Non-Abelian LP(1x2, 2x1) over Z_8 rtimes_5 Z_4",
-      "tanner_automorphism_group_order": 32,
+      "tanner_automorphism_group_order": 64,
       "verification_method": "Exact canonical Tanner-graph isomorphism via pynauty (direct=True, X/Z swap=True)"
     },
     "nonisomorphic_tie_reference": null,

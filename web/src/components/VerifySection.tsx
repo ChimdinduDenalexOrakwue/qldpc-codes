@@ -12,7 +12,8 @@ interface VerifySectionProps {
 
 const VERIFICATION_LOG_LINES = [
   '[PASS] Structural GF(2): 20/20 CSS orthogonality (H_X · H_Z^T = 0 mod 2), exact rank k & witnesses',
-  '[PASS] Structural GF(2): 20/20 connected Tanner graphs, exact girths & two-tier 826-baseline Pareto check',
+  '[PASS] Structural GF(2): 20/20 connected Tanner graphs, exact girths & 826-baseline Pareto (n≤300, w≤8, d≥2)',
+  '[PASS] Tanner Isom.:     4/4 frontier ties verified (3 isomorphic, 1 non-isomorphic via 3-colored Tanner graph)',
   '[PASS] Exact Distance:   20/20 SciPy HiGHS MILP proven exact distance (0% MILP optimality gap)',
   '[PASS] Exact Distance:   20/20 standalone C++20 branch-and-bound exact distance (all 1,304 cosets)',
   '[PASS] Two-Solver Parity: 20/20 exact distance agreement — 0 DISCREPANCIES',
@@ -100,7 +101,7 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                 <InfoTooltip
                   darkSurface
                   ariaLabel="About local verification runners"
-                  content="make runs both C++20 compilation and independent 2-solver verification. uv runs the Python certificate verifier directly. cpp invokes the standalone C++20 branch-and-bound prover on the selected certificate."
+                  content="make verify-all compiles C++20 solvers and runs full two-solver HiGHS MILP + C++20 BnB + colored Tanner isomorphism (~21–30 min; use make verify-fast for ~5–7 s C++20 BnB). uv runs the Python certificate verifier directly. cpp invokes the standalone C++20 branch-and-bound prover on the selected certificate."
                 />
               </div>
 

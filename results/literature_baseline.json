@@ -1,7 +1,7 @@
 {
   "schema_version": "3.0",
   "compiled_date": "2026-12-02",
-  "scope": "Finite-length binary CSS quantum LDPC codes with stabilizer weight w in {6, 7, 8} and block length n <= 300: 826 deduplicated entries combining 584 published/arXiv codes from 20 primary 2021-2026 papers (22,546+ underlying surveyed codes, incl. Nourozi2026 arXiv:2610.19451 and Okada2026PP arXiv:2607.14091 contributed catalogue) plus 242 exact-certified Pareto-frontier community submissions from unitaryfoundation/qldpc-challenge (qecchallenge.com, commit 719d99facf6f, 4,158 public codes surveyed; 62 previously heuristic paper entries upgraded to exact via challenge certificates, including Lin2024 [[192,12,14]]).",
+  "scope": "Finite-length binary CSS quantum LDPC codes with stabilizer weight w in {6, 7, 8} (w <= 8), block length n <= 300, logical dimension k >= 2, and nontrivial minimum distance d >= 2 (explicitly omitting 14 trivial d = 1 Pareto tuples from unitaryfoundation/qldpc-challenge -- 7 at w=6, 3 at w=7, 4 at w=8 -- so the 242 exact-certified Pareto-frontier community additions and 62 exact-certification backfills reproduce identically from commit 719d99facf6f): 826 deduplicated entries combining 584 published/arXiv codes from 20 primary 2021-2026 papers (22,546+ underlying surveyed codes, incl. Nourozi2026 arXiv:2610.19451 and Okada2026PP arXiv:2607.14091 contributed catalogue) plus 242 exact-certified Pareto-frontier community submissions from unitaryfoundation/qldpc-challenge (qecchallenge.com, commit 719d99facf6f, 4,158 public codes surveyed; 62 previously heuristic paper entries upgraded to exact via challenge certificates, including Lin2024 [[192,12,14]]).",
   "corpus_summary": {
     "deduplicated_codes": 826,
     "exact_distance_codes": 748,
@@ -34,6 +34,23 @@
       "6": 260,
       "7": 192,
       "8": 374
+    },
+    "scope_filter": {
+      "w_allowed": [
+        6,
+        7,
+        8
+      ],
+      "w_max": 8,
+      "n_max": 300,
+      "k_min": 2,
+      "d_min": 2
+    },
+    "omitted_trivial_d1_challenge_pareto_tuples": 14,
+    "omitted_trivial_d1_by_weight": {
+      "6": 7,
+      "7": 3,
+      "8": 4
     }
   },
   "citations": {

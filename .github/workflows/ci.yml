@@ -44,7 +44,7 @@ jobs:
           rm -f build_warnings.log
           ls -lh src/exact_dist_bnb src/qldpc_search src/bposd_bench
 
-      - name: Run automated pytest suite (13/13)
+      - name: Run automated pytest suite (14/14)
         run: pytest -v tests/test_qldpc.py
 
       - name: Live-verify all 20/20 certificates via C++20 Exact BnB

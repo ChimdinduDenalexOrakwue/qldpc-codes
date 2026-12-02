@@ -13,8 +13,12 @@ strictly separating Structural GF(2) Checks from Exact Distance Proofs:
          - |witness_X| == d_X, H_Z witness_X == 0 (mod 2), witness_X not in rs(H_X).
          - |witness_Z| == d_Z, H_X witness_Z == 0 (mod 2), witness_Z not in rs(H_Z).
     5. Two-tier Pareto reconciliation against `results/literature_baseline.json`
-       (both published/arXiv papers alone and the full public corpus including
-       unitaryfoundation/qldpc-challenge).
+       (scope: n <= 300, w in {6,7,8}, k >= 2, d >= 2; both published/arXiv papers
+       alone and the full public corpus including unitaryfoundation/qldpc-challenge),
+       including exact 3-colored Tanner-graph isomorphism verification on all
+       exact-frontier parameter ties against `results/frontier_tie_comparators.json`
+       via `src/tanner_isomorphism.py` (`pynauty` when installed, or zero-dependency
+       exact 1-WL Individualization-Refinement fallback).
 
   Part B — Independent Exact Distance Proofs:
     6a. SciPy HiGHS MILP (mip_rel_gap=0.0, order-1 parity cuts, matrix-verified
@@ -48,6 +52,21 @@ sys.path.insert(0, os.path.join(REPO_DIR, "src"))
 
 from milp_certifier import gf2_rref, css_logical_bases, certify_css_distance_milp
 from hardware_analysis import analyze_tanner_graph
+from tanner_isomorphism import check_colored_tanner_isomorphism, load_frontier_tie_comparators
+
+
+def _find_bnb_binary(explicit_path: str | None = None) -> str:
+    """Resolve C++20 exact_dist_bnb binary in src/exact_dist_bnb or sibling exact_dist_bnb."""
+    if explicit_path is not None:
+        return explicit_path
+    candidates = [
+        os.path.join(REPO_DIR, "src", "exact_dist_bnb"),
+        os.path.join(REPO_DIR, "exact_dist_bnb"),
+    ]
+    for cand in candidates:
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return candidates[0]
 
 
 def rows_to_dense(rows: list[list[int]], n: int) -> np.ndarray:
@@ -76,10 +95,14 @@ def _check_pareto_tier(
     n: int,
     k: int,
     d: int,
+    hx_rows: list[list[int]],
+    hz_rows: list[list[int]],
     pool: list[dict],
     claimed_status: str,
     tier_label: str,
-) -> None:
+    comparator_map: dict[tuple[int, int, int, int], list[dict]],
+    source_tier_filter: str | None = None,
+) -> dict | None:
     dom_all = [
         e for e in pool
         if e["w"] <= w and e["n"] <= n and e["k"] >= k and e["d"] >= d
@@ -101,6 +124,7 @@ def _check_pareto_tier(
         assert len(dom_all) == 0, (
             f"{cid} [{tier_label}]: Claimed {claimed_status}, but dominated by {dom_all}!"
         )
+        return None
     elif claimed_status in (
         "strictly_undominated_vs_exact_2026",
         "strictly_undominated_vs_published_arxiv_exact_2026",
@@ -108,14 +132,53 @@ def _check_pareto_tier(
         assert len(dom_exact) == 0 and len(dom_all) > 0, (
             f"{cid} [{tier_label}]: Claimed {claimed_status}, but dom_exact={dom_exact}, dom_all={dom_all}!"
         )
+        return None
     elif claimed_status in (
         "frontier_isomorphic_2026",
         "frontier_isomorphic_published_arxiv_2026",
         "frontier_nonisomorphic_tie_2026",
+        "frontier_nonisomorphic_tie_published_arxiv_2026",
     ):
         assert len(strict_dom_exact) == 0 and len(exact_ties) > 0, (
             f"{cid} [{tier_label}]: Claimed {claimed_status}, but strict_dom_exact={strict_dom_exact}, exact_ties={exact_ties}!"
         )
+        comps = comparator_map.get((w, n, k, d), [])
+        if source_tier_filter is not None:
+            comps = [c for c in comps if c.get("source_tier") == source_tier_filter]
+        assert len(comps) > 0, (
+            f"{cid} [{tier_label}]: Claimed tied status {claimed_status}, but no external comparator "
+            f"matrix found in results/frontier_tie_comparators.json for {(w, n, k, d)}!"
+        )
+        iso_results = [
+            {
+                "external_code_id": comp["external_code_id"],
+                **check_colored_tanner_isomorphism(
+                    n, hx_rows, hz_rows, int(comp["n"]), comp["H_X_rows"], comp["H_Z_rows"]
+                ),
+            }
+            for comp in comps
+        ]
+        is_any_iso = any(r["isomorphic"] for r in iso_results)
+        if claimed_status in (
+            "frontier_isomorphic_2026",
+            "frontier_isomorphic_published_arxiv_2026",
+        ):
+            assert is_any_iso, (
+                f"{cid} [{tier_label}]: Claimed {claimed_status}, but colored Tanner-graph isomorphism "
+                f"check against bundled comparator(s) returned isomorphic=False ({iso_results})!"
+            )
+        else:
+            assert not is_any_iso, (
+                f"{cid} [{tier_label}]: Claimed {claimed_status}, but colored Tanner-graph isomorphism "
+                f"check found an isomorphic external comparator ({iso_results})!"
+            )
+        return {
+            "tier": tier_label,
+            "claimed_status": claimed_status,
+            "isomorphic": is_any_iso,
+            "engine": iso_results[0]["engine"],
+            "comparators": [r["external_code_id"] for r in iso_results],
+        }
     elif claimed_status in (
         "dominated_by_late_2026_exact",
         "dominated_by_published_arxiv_exact_2026",
@@ -123,6 +186,7 @@ def _check_pareto_tier(
         assert len(strict_dom_exact) > 0, (
             f"{cid} [{tier_label}]: Claimed {claimed_status}, but no strictly dominating exact code found!"
         )
+        return None
     else:
         raise AssertionError(f"{cid} [{tier_label}]: Unknown status {claimed_status!r}")
 
@@ -135,6 +199,7 @@ def verify_single_certificate(
     run_milp: bool = True,
     run_bnb: bool = True,
     bnb_bin: str | None = None,
+    comparator_map: dict[tuple[int, int, int, int], list[dict]] | None = None,
 ) -> dict:
     t0 = time.perf_counter()
     cert = json.load(open(cert_path))
@@ -185,15 +250,44 @@ def verify_single_certificate(
     assert not in_rowspace_gf2(vx, HX), f"{cid}: witness_X is a trivial stabilizer in rs(H_X)!"
     assert not in_rowspace_gf2(vz, HZ), f"{cid}: witness_Z is a trivial stabilizer in rs(H_Z)!"
 
-    # 5. Independent two-tier Pareto audit against literature_baseline.json
+    # 5. Independent two-tier Pareto + colored Tanner-graph isomorphism audit
+    if comparator_map is None:
+        comparator_map = load_frontier_tie_comparators(REPO_DIR)
     lc = cert["literature_comparison"]
     claimed_all = lc["pareto_status_vs_all_2026"]
-    _check_pareto_tier(cid, w_claimed, n, k_claimed, d_claimed, baseline_codes, claimed_all, "full_public_2026")
+    iso_all = _check_pareto_tier(
+        cid,
+        w_claimed,
+        n,
+        k_claimed,
+        d_claimed,
+        mats["H_X_rows"],
+        mats["H_Z_rows"],
+        baseline_codes,
+        claimed_all,
+        "full_public_2026",
+        comparator_map,
+        source_tier_filter=None,
+    )
 
     claimed_pub = lc.get("pareto_status_vs_published_arxiv_2026")
+    iso_pub = None
     if claimed_pub is not None:
         pub_pool = [e for e in baseline_codes if e.get("source_tier", "published_arxiv") == "published_arxiv"]
-        _check_pareto_tier(cid, w_claimed, n, k_claimed, d_claimed, pub_pool, claimed_pub, "published_arxiv_2026")
+        iso_pub = _check_pareto_tier(
+            cid,
+            w_claimed,
+            n,
+            k_claimed,
+            d_claimed,
+            mats["H_X_rows"],
+            mats["H_Z_rows"],
+            pub_pool,
+            claimed_pub,
+            "published_arxiv_2026",
+            comparator_map,
+            source_tier_filter="published_arxiv",
+        )
 
     # 6a. Exact HiGHS MILP re-certification (with matrix-verified automorphisms)
     milp_sec = None
@@ -215,12 +309,12 @@ def verify_single_certificate(
     # 6b. Independent C++20 Exact Branch-and-Bound cross-verification
     bnb_sec = None
     bnb_proven = False
-    resolved_bnb = bnb_bin if bnb_bin is not None else os.path.join(REPO_DIR, "src", "exact_dist_bnb")
+    resolved_bnb = _find_bnb_binary(bnb_bin)
     if run_bnb:
         if not (os.path.isfile(resolved_bnb) and os.access(resolved_bnb, os.X_OK)):
             raise FileNotFoundError(
                 f"C++20 exact_dist_bnb binary not found or not executable at '{resolved_bnb}'. "
-                "Compile it with `make` (or `c++ -std=c++20 -O3 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`)."
+                "Compile it with `make` (or `g++ -O3 -std=c++20 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`)."
             )
         out = subprocess.check_output([resolved_bnb, "--json", cert_path, str(workers)], text=True)
         bres = json.loads(out)
@@ -244,6 +338,8 @@ def verify_single_certificate(
         "Q": round(k_claimed * d_claimed * d_claimed / n, 3),
         "pareto_status": claimed_all,
         "pareto_status_published_arxiv": claimed_pub,
+        "isomorphism_audit_all": iso_all,
+        "isomorphism_audit_published_arxiv": iso_pub,
         "structural_passed": True,
         "milp_proven": milp_proven,
         "bnb_proven": bnb_proven,
@@ -256,7 +352,7 @@ def verify_single_certificate(
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Standalone verifier for finite-length CSS qLDPC certificates (structural GF(2) checks + exact distance proofs)"
+        description="Standalone verifier for finite-length CSS qLDPC certificates (structural GF(2) checks + colored Tanner-graph isomorphism + exact distance proofs)"
     )
     ap.add_argument("--workers", type=int, default=4, help="Parallel workers for HiGHS/BnB cosets")
     ap.add_argument("--time-limit", type=float, default=300.0, help="MILP per-coset time limit (s)")
@@ -268,11 +364,11 @@ def main() -> int:
     run_milp = not args.skip_milp
     run_bnb = not args.skip_bnb
 
-    bnb_bin = os.path.join(REPO_DIR, "src", "exact_dist_bnb")
+    bnb_bin = _find_bnb_binary()
     if run_bnb and not (os.path.isfile(bnb_bin) and os.access(bnb_bin, os.X_OK)):
         print(
             f"ERROR: Requested C++20 exact distance prover binary is missing at '{bnb_bin}'.\n"
-            "Build it first with `make` (or `c++ -std=c++20 -O3 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`), "
+            "Build it first with `make` (or `g++ -O3 -std=c++20 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`), "
             "or pass `--skip-bnb` to run HiGHS MILP only.",
             file=sys.stderr,
         )
@@ -280,6 +376,7 @@ def main() -> int:
 
     base_path = os.path.join(REPO_DIR, "results", "literature_baseline.json")
     baseline_codes = json.load(open(base_path))["codes"]
+    comparator_map = load_frontier_tie_comparators(REPO_DIR)
     cert_paths = sorted(glob.glob(os.path.join(REPO_DIR, "certificates", "*.json")))
     if args.code:
         cert_paths = [p for p in cert_paths if args.code in os.path.basename(p)]
@@ -288,7 +385,7 @@ def main() -> int:
         print("ERROR: No certificate files found in certificates/", file=sys.stderr)
         return 1
 
-    print(f"Verifying {len(cert_paths)} qLDPC certificates against {len(baseline_codes)} public baseline entries...")
+    print(f"Verifying {len(cert_paths)} qLDPC certificates against {len(baseline_codes)} public baseline entries (scope: n<=300, w in {{6,7,8}}, k>=2, d>=2)...")
     print(f"{'Code ID':42s} {'w':>2s} {'[[n,k,d]]':>14s} {'Q':>7s} {'GF(2)':>6s} {'MILP(s)':>9s} {'BnB(s)':>8s} {'Tier-2 / Tier-1 Status'}")
     print("-" * 120)
     t_all = time.perf_counter()
@@ -303,6 +400,7 @@ def main() -> int:
                 run_milp=run_milp,
                 run_bnb=run_bnb,
                 bnb_bin=bnb_bin,
+                comparator_map=comparator_map,
             )
         except Exception as exc:
             print(f"ERROR verifying {os.path.basename(cp)}: {exc}", file=sys.stderr)
@@ -332,10 +430,19 @@ def main() -> int:
     n_struct = sum(1 for r in results if r["structural_passed"])
     n_milp = sum(1 for r in results if r["milp_proven"])
     n_bnb = sum(1 for r in results if r["bnb_proven"])
+    iso_audits = [r["isomorphism_audit_all"] for r in results if r["isomorphism_audit_all"] is not None]
+    n_iso_true = sum(1 for a in iso_audits if a["isomorphic"])
+    n_iso_false = sum(1 for a in iso_audits if not a["isomorphic"])
+    iso_engines = sorted({a["engine"] for a in iso_audits})
     elapsed = time.perf_counter() - t_all
 
     print("-" * 120)
     print(f"Structural GF(2) Checks:  {n_struct}/{total_n} PASSED (CSS orthogonality, weights, connectedness, k, witnesses, two-tier Pareto)")
+    if iso_audits:
+        print(
+            f"Colored Tanner Isom.:     {len(iso_audits)}/{len(iso_audits)} FRONTIER TIES VERIFIED "
+            f"({n_iso_true} isomorphic, {n_iso_false} non-isomorphic; engine={','.join(iso_engines)})"
+        )
     milp_label = f"{n_milp}/{total_n} PROVEN" if run_milp else "SKIPPED (--skip-milp)"
     bnb_label = f"{n_bnb}/{total_n} PROVEN" if run_bnb else "SKIPPED (--skip-bnb)"
     print(f"Exact Distance Proofs:    HiGHS MILP {milp_label} | C++20 BnB {bnb_label} (elapsed {elapsed:.2f}s)")

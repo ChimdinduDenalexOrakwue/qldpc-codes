@@ -16,7 +16,7 @@ This repository provides a **two-solver exact minimum-distance verification suit
 
 ### Honest Two-Tier 2026 Corpus Reconciliation (`results/literature_baseline.json`, v3.0)
 
-Every code is deterministically audited across `(w, n, k, d)` against **`826` deduplicated public CSS baselines** (`w in {6, 7, 8}`, `n <= 300`):
+Every code is deterministically audited across `(w, n, k, d)` against **`826` deduplicated public CSS baselines** (exact scope filter: **`n <= 300`, `w <= 8` (`w in {6, 7, 8}`), `k >= 2`, `d >= 2`**, explicitly omitting `14` trivial `d = 1` Pareto tuples in `unitaryfoundation/qldpc-challenge` — `7` at `w = 6`, `3` at `w = 7`, `4` at `w = 8` — so all `242/242` exact-certified community Pareto-frontier additions and `62` exact-certification backfills reproduce identically from commit `719d99facf6f`):
 - **Tier 1 — Published & arXiv Preprints (`584` curated entries across `20` primary 2021–2026 papers, drawn from `22,546+` surveyed codes, including `Nourozi2026` `arXiv:2610.19451`, `Okada2026PP` `arXiv:2607.14091` contributed catalogue, `Lee2026BR` `arXiv:2610.13880`, and exact-certified `Lin2024` `[[192,12,14]]`):**
   - **`4 / 20` strictly undominated vs. published/arXiv papers:** `w = 6` `[[126, 14, 8]]` (`LP33` over `Z_7 ⋊_2 Z_3`), `w = 6` `[[160, 36, 6]]` (`LP12` over `Z_8 ⋊_5 Z_4`, exact girth `(8, 8)`), `w = 6` `[[252, 20, 10]]` (`Coset-LP22` over `(Z_21 ⋊_2 Z_6)/H_2`), and `w = 7` `[[150, 33, 6]]` (`LP12` over `S_3 × C_5`).
   - **`2 / 20` Tanner-graph isomorphic frontier ties (`pynauty`):** `w = 6` `[[240, 16, 14]]` (Abelian `LP(2x2, 1x1)` over `C_6 × C_10` ≡ `Lee2026BR` non-Abelian 2BGA over `SG(120,20)`) and `w = 6` `[[72, 6, 9]]` (`Coset-2BGA` over `(D_4 × C_18)/H_4_11` ≡ `Khesin2026`/`Lin2024` `[[72, 6, 9]]`).
@@ -146,7 +146,7 @@ All 20 codes have **connected** Tanner graphs (`num_components == 1`) and pass t
 | 8 | 270 | 78 (28.9%) | 104 | 374 | 324 | 50 (13.4%) |
 | **Total** | **584** | **140 (24.0%)** | **242** | **826** | **748** | **78 (9.4%)** |
 
-*(In the original 19-paper 572-entry corpus prior to adding 6 exact `Nourozi2026` entries and 6 exact `Okada2026PP` contributed entries, weight-8 heuristic-only entries stood at `78 / 264 = 29.5%`. Sixty-two originally heuristic paper entries — including `Lin2024 [[192, 12, 14]]` — have since been certified exact in `unitaryfoundation/qldpc-challenge`.)*
+*(Exact scope filter: `n <= 300`, `w <= 8` (`w in {6, 7, 8}`), `k >= 2`, `d >= 2`, explicitly omitting `14` trivial `d = 1` Pareto tuples in `unitaryfoundation/qldpc-challenge` so all `242` community Pareto-frontier additions and `62` exact-certification backfills reproduce identically from commit `719d99facf6f`. In the original 19-paper 572-entry corpus prior to adding 6 exact `Nourozi2026` entries and 6 exact `Okada2026PP` contributed entries, weight-8 heuristic-only entries stood at `78 / 264 = 29.5%`. Sixty-two originally heuristic paper entries — including `Lin2024 [[192, 12, 14]]` — have since been certified exact in `unitaryfoundation/qldpc-challenge`.)*
 
 <details>
 <summary>20 primary 2021–2026 CSS baseline papers + Unitary Foundation qLDPC Challenge indexed in <code>results/literature_baseline.json</code></summary>
@@ -192,7 +192,7 @@ All 20 codes have **connected** Tanner graphs (`num_components == 1`) and pass t
 
 ## Verify & Run Locally
 
-Build all three C++20 binaries with zero compiler warnings, run the 13-test automated suite, and verify all 20 certificates from scratch via exact C++20 Branch-and-Bound (`~5s` on 8 threads):
+Build all three C++20 binaries with zero compiler warnings, run the 14-test automated suite, and verify all 20 certificates from scratch via exact C++20 Branch-and-Bound + structural GF(2) + 3-colored Tanner-graph isomorphism (`~5–7s` on 4–8 threads):
 
 ```bash
 pip install -r requirements.txt
@@ -202,8 +202,11 @@ make clean && make all && make test && make verify-fast
 Additional verification and standalone solver commands:
 
 ```bash
-# Full independent two-solver verification (HiGHS MILP + C++20 BnB, all 20 codes):
+# Full independent two-solver verification (HiGHS MILP + C++20 BnB + colored Tanner isomorphism, all 20 codes, ~21–30 min):
 make verify-all
+
+# Standalone 3-colored Tanner-graph isomorphism audit on all 4 exact-frontier ties (pynauty or zero-dependency 1-WL IR):
+make verify-iso
 
 # Direct standalone C++20 exact distance proof on any JSON certificate (auto-detect or --json):
 ./src/exact_dist_bnb certificates/w6_n126_k14_d8_LP33_Z7rtimesZ3.json
@@ -211,7 +214,7 @@ make verify-all
 # Exact HiGHS MILP + C++20 BnB spot-check on a single code:
 python3 verify_qldpc_certificates.py --workers 4 --code w6_n160_k36_d6
 
-# Note: passing BOTH --skip-milp and --skip-bnb runs structural GF(2) checks only and exits non-zero (code 2).
+# Note: passing BOTH --skip-milp and --skip-bnb runs structural GF(2) + isomorphism checks only and exits non-zero (code 2).
 # Missing the compiled C++20 binary when BnB is requested also exits non-zero (code 1).
 
 # Re-run all 26-code code-capacity BP-OSD depolarizing curves (10,000 shots/point):
@@ -223,10 +226,10 @@ python3 src/run_bposd_benchmarks.py 10000 8
 ```text
 qldpc-codes/
 ├── LICENSE                            # MIT License
-├── Makefile                           # Zero-warning C++20 build, test, verify-all, and verify-fast targets
+├── Makefile                           # Zero-warning C++20 build, test, verify-all, verify-fast, and verify-iso targets
 ├── README.md                          # Documentation & two-tier 2026 benchmark reference
 ├── requirements.txt                   # Python dependencies (numpy, scipy, pytest, networkx)
-├── verify_qldpc_certificates.py       # Standalone verifier (structural GF(2) checks + HiGHS MILP + C++20 BnB + two-tier Pareto)
+├── verify_qldpc_certificates.py       # Standalone verifier (GF(2) checks + colored Tanner isomorphism + HiGHS MILP + C++20 BnB)
 ├── .github/workflows/ci.yml           # Cross-platform CI (Ubuntu & macOS: C++20 build, pytest, BnB 20/20, HiGHS MILP spot-check, web)
 ├── docs/figures/
 │   └── qldpc_pareto_hero.svg          # 2-panel hero figure: 2026 corpus (826 baselines vs. 20 certified) & code-capacity BP-OSD curves
@@ -236,16 +239,18 @@ qldpc-codes/
 │   ├── exact_dist_bnb.cpp             # Standalone C++20 exact branch-and-bound prover (direct JSON + sparse text, strict parser)
 │   ├── milp_certifier.py              # Exact SciPy HiGHS MILP certifier (order-1 cuts + Level-1/2 root branching + verified Aut orbits)
 │   ├── hardware_analysis.py           # Exact Tanner-graph weights, degrees, girth, 4-cycles, Euler bound & Brandes 2-layer packing
+│   ├── tanner_isomorphism.py          # Exact 3-colored Tanner-graph isomorphism verifier (pynauty + zero-dependency 1-WL IR fallback)
 │   ├── build_certificates.py          # Dual-certification pipeline & certificate JSON builder
 │   ├── bposd_bench.cpp                # C++20 Normalized Min-Sum BP + OSD-CS2 code-capacity depolarizing simulator
 │   └── run_bposd_benchmarks.py        # Benchmark driver comparing certified codes vs. Bravyi2024 & Surface codes
 ├── certificates/                      # 20 self-contained machine-certifiable JSON certificates (two-tier reconciled)
 ├── results/
-│   ├── literature_baseline.json       # Verified 826-entry 2021–2026 CSS corpus (20 primary papers + unitaryfoundation/qldpc-challenge)
+│   ├── literature_baseline.json       # Verified 826-entry 2021–2026 CSS corpus (n<=300, w<=8, k>=2, d>=2; 14 d=1 tuples omitted)
+│   ├── frontier_tie_comparators.json  # Bundled external comparator parity-check matrices for all 4 exact-frontier ties
 │   ├── certified_records_summary.json # Machine-readable summary of all 20 certified codes & two-tier 2026 classification
 │   └── bposd_benchmarks.json          # Full 14-point code-capacity depolarizing BP-OSD curves with Wilson 95% CIs (26 codes)
 ├── tests/
-│   └── test_qldpc.py                  # 13-test automated pytest suite (dual solver parity, JSON/malformed parser & verifier guards)
+│   └── test_qldpc.py                  # 14-test automated pytest suite (dual solver parity, Tanner isomorphism, parser & verifier guards)
 └── web/                               # Static React/Vite Explorer deployed to https://qldpc-codes.pages.dev
 ```
 

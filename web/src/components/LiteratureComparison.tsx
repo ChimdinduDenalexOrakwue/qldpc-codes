@@ -77,7 +77,7 @@ export function LiteratureComparison() {
             <h2 className="section-title">Reconciled against 2026 public corpus</h2>
             <InfoTooltip
               ariaLabel="About the 2021 to 2026 public corpus comparison"
-              content="Every certified code is audited for two-tier Pareto status across n, k, d, and check weight w against 584 published/arXiv CSS baselines from 20 primary 2021–2026 papers (drawn from 22,546+ surveyed codes) plus 242 exact-certified Pareto-frontier submissions from unitaryfoundation/qldpc-challenge (qecchallenge.com, 4,158 public codes)."
+              content="Every certified code is audited for two-tier Pareto status (and exact 3-colored Tanner-graph isomorphism on all frontier ties) across n ≤ 300, w ≤ 8 (w ∈ {6, 7, 8}), k ≥ 2, and d ≥ 2 (explicitly omitting 14 trivial d = 1 Pareto tuples in unitaryfoundation/qldpc-challenge) against 584 published/arXiv CSS baselines from 20 primary 2021–2026 papers (22,546+ surveyed codes) plus 242 exact-certified Pareto-frontier submissions and 62 exact backfills from qecchallenge.com (4,158 public codes)."
             />
           </div>
 
@@ -188,8 +188,12 @@ export function LiteratureComparison() {
                 <div className="frontier-stat-num mono">826</div>
                 <div className="frontier-stat-label">
                   <span>Public CSS baselines</span>
+                  <InfoTooltip
+                    ariaLabel="About the 826 baseline scope filter"
+                    content="Exact corpus filter: n ≤ 300, w ≤ 8 (w ∈ {6, 7, 8}), k ≥ 2, and d ≥ 2 — explicitly omitting 14 trivial d = 1 Pareto tuples from unitaryfoundation/qldpc-challenge (commit 719d99facf6f) so all 242 community frontier additions and 62 exact backfills reproduce identically."
+                  />
                 </div>
-                <div className="frontier-stat-meta mono">20 papers (22,546+) + qecchallenge</div>
+                <div className="frontier-stat-meta mono">n ≤ 300 · w ≤ 8 · d ≥ 2 (14 d=1 omitted)</div>
               </div>
 
               <div className="frontier-stat-cell">

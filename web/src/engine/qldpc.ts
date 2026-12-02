@@ -628,7 +628,7 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: 'Pareto frontier (2026 two-tier corpus)',
     definition:
-      'A code is Pareto-optimal if no baseline at the same or lower check weight achieves simultaneously fewer physical qubits (n), at least as many logical qubits (k), and at least as large distance (d). We reconcile every code against both 584 published/arXiv entries (20 primary papers, 22,546+ surveyed codes) and 242 exact-certified community frontier entries from unitaryfoundation/qldpc-challenge (qecchallenge.com, 4,158 public codes).',
+      'A code is Pareto-optimal if no baseline at the same or lower check weight achieves simultaneously fewer physical qubits (n), at least as many logical qubits (k), and at least as large distance (d). Scope filter: n ≤ 300, w ≤ 8 (w ∈ {6, 7, 8}), k ≥ 2, and d ≥ 2 (explicitly omitting 14 trivial d = 1 Pareto tuples from unitaryfoundation/qldpc-challenge). We reconcile every code against both 584 published/arXiv entries (20 primary papers, 22,546+ surveyed codes) and 242 exact-certified community frontier entries (+ 62 exact backfills) from qecchallenge.com (4,158 public codes).',
   },
   {
     term: 'BP-OSD code-capacity decoding',

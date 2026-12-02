@@ -226,6 +226,10 @@ def test_literature_baseline_integrity():
     assert len(data["codes"]) == 826
     assert data["corpus_summary"]["published_arxiv_codes"] == 584
     assert data["corpus_summary"]["community_leaderboard_codes"] == 242
+    assert data["corpus_summary"]["omitted_trivial_d1_challenge_pareto_tuples"] == 14
+    sf = data["corpus_summary"]["scope_filter"]
+    assert sf["n_max"] == 300 and sf["w_max"] == 8 and sf["k_min"] == 2 and sf["d_min"] == 2
+    assert "d >= 2" in data["scope"] and "14 trivial d = 1" in data["scope"]
     seen = set()
     for c in data["codes"]:
         assert c["citation"] in data["citations"]
@@ -241,7 +245,7 @@ def test_literature_baseline_integrity():
 
 
 def test_adversarial_overclaimed_pareto_status_rejected():
-    """Overclaiming Pareto frontier status for a dominated code MUST fail."""
+    """Overclaiming Pareto frontier status or flipping Tanner-graph isomorphism status MUST fail."""
     base_codes = json.load(open(os.path.join(REPO_DIR, "results", "literature_baseline.json")))["codes"]
     dom_cert_path = os.path.join(REPO_DIR, "certificates", "w6_n196_k12_d14_LP22_C7xC7.json")
     cert = json.load(open(dom_cert_path))
@@ -253,6 +257,66 @@ def test_adversarial_overclaimed_pareto_status_rejected():
         tf.flush()
         with pytest.raises(AssertionError):
             verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+
+    # Flipping non-isomorphic frontier tie w7 [[150,33,6]] -> frontier_isomorphic_2026 MUST fail
+    noniso_cert = json.load(open(os.path.join(REPO_DIR, "certificates", "w7_n150_k33_d6_LP12_S3xC5.json")))
+    noniso_cert["literature_comparison"]["pareto_status_vs_all_2026"] = "frontier_isomorphic_2026"
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
+        json.dump(noniso_cert, tf)
+        tf.flush()
+        with pytest.raises(AssertionError):
+            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+
+    # Flipping isomorphic frontier tie w6 [[160,36,6]] -> frontier_nonisomorphic_tie_2026 MUST fail
+    iso_cert = json.load(open(os.path.join(REPO_DIR, "certificates", "w6_n160_k36_d6_LP12_Z8rtimesZ4.json")))
+    iso_cert["literature_comparison"]["pareto_status_vs_all_2026"] = "frontier_nonisomorphic_tie_2026"
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
+        json.dump(iso_cert, tf)
+        tf.flush()
+        with pytest.raises(AssertionError):
+            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+
+
+def test_colored_tanner_isomorphism_frontier_ties():
+    """Verify exact 3-colored Tanner-graph isomorphism on all 4 frontier ties (3 iso, 1 non-iso)."""
+    from tanner_isomorphism import check_colored_tanner_isomorphism, load_frontier_tie_comparators
+
+    comp_map = load_frontier_tie_comparators(REPO_DIR)
+    expected = {
+        "w6_n72_k6_d9_Coset2BGA_D4xC18.json": True,
+        "w6_n160_k36_d6_LP12_Z8rtimesZ4.json": True,
+        "w6_n240_k16_d14_LP22_C6xC10.json": True,
+        "w7_n150_k33_d6_LP12_S3xC5.json": False,
+    }
+    for fn, exp_iso in expected.items():
+        cert = json.load(open(os.path.join(REPO_DIR, "certificates", fn)))
+        p = cert["parameters"]
+        mats = cert["parity_check_matrices"]
+        comps = comp_map[(int(p["w"]), int(p["n"]), int(p["k"]), int(p["d"]))]
+        assert len(comps) == 1
+        comp = comps[0]
+        res_ir = check_colored_tanner_isomorphism(
+            int(p["n"]),
+            mats["H_X_rows"],
+            mats["H_Z_rows"],
+            int(comp["n"]),
+            comp["H_X_rows"],
+            comp["H_Z_rows"],
+            prefer_pynauty=False,
+        )
+        assert res_ir["engine"] == "exact_1wl_ir"
+        assert res_ir["isomorphic"] is exp_iso
+        assert res_ir["verified_qubit_bijection"] is exp_iso
+        res_auto = check_colored_tanner_isomorphism(
+            int(p["n"]),
+            mats["H_X_rows"],
+            mats["H_Z_rows"],
+            int(comp["n"]),
+            comp["H_X_rows"],
+            comp["H_Z_rows"],
+            prefer_pynauty=True,
+        )
+        assert res_auto["isomorphic"] is exp_iso
 
 
 def test_all_certificates_algebraic_and_bnb():

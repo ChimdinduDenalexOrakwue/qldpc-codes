@@ -4,7 +4,7 @@ CXXFLAGS ?= -std=c++20 -O3 -march=native -pthread -Wall -Wextra -Wno-unused-func
 
 BINARIES := src/exact_dist_bnb src/qldpc_search src/bposd_bench
 
-.PHONY: all clean test verify verify-all verify-fast
+.PHONY: all clean test verify verify-all verify-fast verify-iso
 
 all: $(BINARIES)
 
@@ -27,6 +27,9 @@ verify-all: verify
 
 verify-fast: all
 	$(PYTHON) verify_qldpc_certificates.py --skip-milp --workers 4
+
+verify-iso:
+	$(PYTHON) src/tanner_isomorphism.py
 
 clean:
 	rm -f $(BINARIES)
