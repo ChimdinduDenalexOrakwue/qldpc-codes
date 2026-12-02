@@ -1,6 +1,6 @@
 CXX ?= c++
 PYTHON ?= python3
-CXXFLAGS ?= -std=c++20 -O3 -march=native -pthread -Wall -Wextra -Wno-unused-function -ffile-prefix-map=$(CURDIR)=.
+CXXFLAGS ?= -std=c++20 -O3 -pthread -Wall -Wextra -Wno-unused-function -ffile-prefix-map=$(CURDIR)=.
 
 BINARIES := src/exact_dist_bnb src/qldpc_search src/bposd_bench
 
