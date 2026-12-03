@@ -250,7 +250,7 @@ qldpc-codes/
 │   ├── certified_records_summary.json # Machine-readable summary of all 20 certified codes & two-tier 2026 classification
 │   └── bposd_benchmarks.json          # Full 14-point code-capacity depolarizing BP-OSD curves with Wilson 95% CIs (26 codes)
 ├── tests/
-│   └── test_qldpc.py                  # 16-test automated pytest suite (dual solver parity, Tanner isomorphism, -OB & spawn guards)
+│   └── test_qldpc.py                  # 19-test automated pytest suite (dual solver parity, Tanner isomorphism, strict-int, -OB & spawn guards)
 └── web/                               # Static React/Vite Explorer deployed to https://qldpc-codes.pages.dev
 ```
 

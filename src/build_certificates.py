@@ -54,7 +54,8 @@ def load_action_perms(action_files: list[str]) -> dict[str, tuple[int, list[list
 
 def find_verified_automorphisms(HX: np.ndarray, HZ: np.ndarray, m: int, Ls: list[list[int]], Rs: list[list[int]]) -> list[list[int]]:
     n = HX.shape[1]
-    assert n % m == 0
+    if n % m != 0:
+        raise ValueError(f"Block length n={n} is not divisible by orbit size m={m}")
     nb = n // m
     hx_set = {tuple(np.flatnonzero(r).tolist()) for r in HX}
     hz_set = {tuple(np.flatnonzero(r).tolist()) for r in HZ}
@@ -237,7 +238,8 @@ def main():
             [os.path.join(REPO_DIR, "src", "exact_dist_bnb"), mf, str(workers)], text=True
         )
         bnb = json.loads(bnb_out)
-        assert bnb["exact_proven"] and bnb["n"] == tn and bnb["k"] == tk and bnb["d"] == td, f"BnB mismatch: {bnb}"
+        if not (bnb["exact_proven"] is True and bnb["n"] == tn and bnb["k"] == tk and bnb["d"] == td):
+            raise ValueError(f"BnB mismatch: {bnb}")
         print(f"    C++20 BnB EXACT (all {tk} X + {tk} Z cosets): d_X={bnb['d_X']}, d_Z={bnb['d_Z']}, d={bnb['d']} in {bnb['elapsed_sec']:.3f}s", flush=True)
 
         # 2. Extract exact verified qubit permutation automorphisms
@@ -262,9 +264,10 @@ def main():
         if not mres["exact_proven"]:
             print(f"    [MILP TIMEOUT] {cid} timed out at {milp_timeout}s/task (total {mres['total_elapsed_sec']}s) — skipping from MILP-certified set", flush=True)
             continue
-        assert mres["d_X"] == bnb["d_X"] and mres["d_Z"] == bnb["d_Z"] and mres["d"] == bnb["d"], (
-            f"SOLVER DISAGREEMENT on {cid}: MILP={mres['d_X']},{mres['d_Z']} vs BnB={bnb['d_X']},{bnb['d_Z']}"
-        )
+        if not (mres["d_X"] == bnb["d_X"] and mres["d_Z"] == bnb["d_Z"] and mres["d"] == bnb["d"]):
+            raise ValueError(
+                f"SOLVER DISAGREEMENT on {cid}: MILP={mres['d_X']},{mres['d_Z']} vs BnB={bnb['d_X']},{bnb['d_Z']}"
+            )
         print(
             f"    HiGHS MILP EXACT ({mres['orbit_reps_X']}/{tk} X-orbits, {mres['orbit_reps_Z']}/{tk} Z-orbits): "
             f"d_X={mres['d_X']}, d_Z={mres['d_Z']}, d={mres['d']} in {mres['total_elapsed_sec']:.2f}s  [100% DUAL-CERTIFIED!]",
@@ -280,7 +283,8 @@ def main():
 
         # 5. Literature Pareto comparison
         lit = compute_lit_comparison(tw, tn, tk, bnb["d"], base_codes)
-        assert lit["pareto_status_vs_all_2026"] != "dominated", f"{cid} is dominated!"
+        if lit["pareto_status_vs_all_2026"] == "dominated":
+            raise ValueError(f"{cid} is dominated!")
 
         cert = {
             "schema_version": "1.1",

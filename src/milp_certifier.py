@@ -128,19 +128,43 @@ def css_logical_bases(H_X: np.ndarray, H_Z: np.ndarray) -> tuple[int, np.ndarray
     return k, LX, LZ
 
 
+def _require_strict_int(val: object, name: str) -> int:
+    """Strictly validate that val is a Python int (reject bool, float, str, None, etc.)."""
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"{name}: expected strict integer, got {type(val).__name__} ({val!r})"
+        )
+    return val
+
+
 def verify_automorphisms(H_X: np.ndarray, H_Z: np.ndarray, perms: list[list[int]]) -> list[list[int]]:
     """
     Matrix-level verification of qubit permutation automorphisms pi in S_n.
     Every returned permutation is proven to be a bijection preserving the exact
     row sets of BOTH H_X and H_Z.
     """
+    if not isinstance(perms, (list, tuple)):
+        raise ValueError(
+            f"verified_automorphisms must be a list of permutations, got {type(perms).__name__}"
+        )
     n = H_X.shape[1]
     hx_set = {tuple(np.flatnonzero(r).tolist()) for r in H_X}
     hz_set = {tuple(np.flatnonzero(r).tolist()) for r in H_Z}
     verified = []
     ident = list(range(n))
     seen = set()
-    for p in [ident] + list(perms):
+    clean_perms: list[list[int]] = [ident]
+    for p_idx, p in enumerate(perms):
+        if not isinstance(p, (list, tuple)):
+            raise ValueError(
+                f"verified_automorphisms[{p_idx}] must be a list of integers, got {type(p).__name__}"
+            )
+        p_clean = [
+            _require_strict_int(val, f"verified_automorphisms[{p_idx}][{pos}]")
+            for pos, val in enumerate(p)
+        ]
+        clean_perms.append(p_clean)
+    for p in clean_perms:
         if len(p) != n or sorted(p) != ident:
             raise ValueError("Invalid permutation: not a bijection on 0..n-1")
         pt = tuple(p)

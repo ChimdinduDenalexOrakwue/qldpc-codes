@@ -38,8 +38,48 @@ import sys
 import time
 
 
-def _normalize_rows(rows: list[list[int]]) -> list[list[int]]:
-    return [sorted({int(q) for q in r}) for r in rows]
+def _require_strict_int(val: object, name: str) -> int:
+    """Strictly validate that val is a Python int (reject bool, float, str, None, etc.)."""
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"{name}: expected strict integer, got {type(val).__name__} ({val!r})"
+        )
+    return val
+
+
+def _require_strict_pos_int(val: object, name: str) -> int:
+    v = _require_strict_int(val, name)
+    if v <= 0:
+        raise ValueError(f"{name}: expected positive integer, got {v}")
+    return v
+
+
+def _normalize_rows(
+    rows: list[list[int]],
+    n: int | None = None,
+    name: str = "rows",
+) -> list[list[int]]:
+    if not isinstance(rows, list):
+        raise ValueError(f"{name}: expected list of stabilizer rows, got {type(rows).__name__}")
+    if n is not None:
+        n = _require_strict_pos_int(n, f"{name}.n")
+    out: list[list[int]] = []
+    for i, r in enumerate(rows):
+        if not isinstance(r, list):
+            raise ValueError(f"{name}[{i}]: expected list of integer indices, got {type(r).__name__}")
+        seen: set[int] = set()
+        clean: list[int] = []
+        for j, q in enumerate(r):
+            qi = _require_strict_int(q, f"{name}[{i}][{j}]")
+            if n is not None and not (0 <= qi < n):
+                raise ValueError(f"{name}[{i}][{j}]: column index {qi} out of range [0, {n})")
+            if qi in seen:
+                raise ValueError(f"{name}[{i}]: duplicate column index {qi}")
+            seen.add(qi)
+            clean.append(qi)
+        clean.sort()
+        out.append(clean)
+    return out
 
 
 def _build_colored_adj(
@@ -79,9 +119,11 @@ def verify_explicit_tanner_bijection(
     swap_xz: bool = False,
 ) -> bool:
     """Independently verify that perm[:n] is a qubit bijection mapping H_X, H_Z row-sets identically."""
-    if len(perm) < n:
+    if not isinstance(perm, list) or len(perm) < n:
         return False
     qperm = perm[:n]
+    if any(isinstance(x, bool) or not isinstance(x, int) for x in qperm):
+        return False
     if sorted(qperm) != list(range(n)):
         return False
     mapped_x = sorted(tuple(sorted(qperm[q] for q in r)) for r in hx1)
@@ -212,10 +254,12 @@ def check_colored_tanner_isomorphism(
     exact zero-dependency 1-WL Individualization-Refinement solver (`exact_1wl_ir`).
     """
     t0 = time.perf_counter()
-    hx1 = _normalize_rows(hx1_rows)
-    hz1 = _normalize_rows(hz1_rows)
-    hx2 = _normalize_rows(hx2_rows)
-    hz2 = _normalize_rows(hz2_rows)
+    n1 = _require_strict_pos_int(n1, "n1")
+    n2 = _require_strict_pos_int(n2, "n2")
+    hx1 = _normalize_rows(hx1_rows, n=n1, name="hx1_rows")
+    hz1 = _normalize_rows(hz1_rows, n=n1, name="hz1_rows")
+    hx2 = _normalize_rows(hx2_rows, n=n2, name="hx2_rows")
+    hz2 = _normalize_rows(hz2_rows, n=n2, name="hz2_rows")
 
     if prefer_pynauty:
         try:
@@ -301,10 +345,32 @@ def load_frontier_tie_comparators(repo_dir: str) -> dict[tuple[int, int, int, in
             f"Missing frontier-tie comparator matrices file at '{comp_path}'. "
             "Required to verify colored Tanner-graph isomorphism on exact-frontier ties."
         )
-    data = json.load(open(comp_path))
+    with open(comp_path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, dict):
+        raise ValueError(f"Comparator file '{comp_path}' root must be a JSON object")
+    comparators = data.get("comparators", [])
+    if not isinstance(comparators, list):
+        raise ValueError(f"Comparator file '{comp_path}' field 'comparators' must be a list")
     by_tuple: dict[tuple[int, int, int, int], list[dict]] = defaultdict(list)
-    for entry in data.get("comparators", []):
-        key = (int(entry["w"]), int(entry["n"]), int(entry["k"]), int(entry["d"]))
+    for idx, entry in enumerate(comparators):
+        if not isinstance(entry, dict):
+            raise ValueError(f"comparators[{idx}] must be a JSON object")
+        w = _require_strict_pos_int(entry["w"], f"comparators[{idx}].w")
+        n = _require_strict_pos_int(entry["n"], f"comparators[{idx}].n")
+        k = _require_strict_pos_int(entry["k"], f"comparators[{idx}].k")
+        d = _require_strict_pos_int(entry["d"], f"comparators[{idx}].d")
+        hx_clean = _normalize_rows(entry["H_X_rows"], n=n, name=f"comparators[{idx}].H_X_rows")
+        hz_clean = _normalize_rows(entry["H_Z_rows"], n=n, name=f"comparators[{idx}].H_Z_rows")
+        if "m_X" in entry:
+            m_x = _require_strict_pos_int(entry["m_X"], f"comparators[{idx}].m_X")
+            if len(hx_clean) != m_x:
+                raise ValueError(f"comparators[{idx}]: len(H_X_rows)={len(hx_clean)} != m_X={m_x}")
+        if "m_Z" in entry:
+            m_z = _require_strict_pos_int(entry["m_Z"], f"comparators[{idx}].m_Z")
+            if len(hz_clean) != m_z:
+                raise ValueError(f"comparators[{idx}]: len(H_Z_rows)={len(hz_clean)} != m_Z={m_z}")
+        key = (w, n, k, d)
         by_tuple[key].append(entry)
     return dict(by_tuple)
 
@@ -326,9 +392,14 @@ def main() -> int:
 
     checked = 0
     for cp in cert_paths:
-        cert = json.load(open(cp))
+        with open(cp, encoding="utf-8") as fh:
+            cert = json.load(fh)
         p = cert["parameters"]
-        key = (int(p["w"]), int(p["n"]), int(p["k"]), int(p["d"]))
+        w = _require_strict_pos_int(p["w"], f"{os.path.basename(cp)}: parameters.w")
+        n = _require_strict_pos_int(p["n"], f"{os.path.basename(cp)}: parameters.n")
+        k = _require_strict_pos_int(p["k"], f"{os.path.basename(cp)}: parameters.k")
+        d = _require_strict_pos_int(p["d"], f"{os.path.basename(cp)}: parameters.d")
+        key = (w, n, k, d)
         if key not in comp_map:
             continue
         cid = cert["code_id"]
@@ -336,11 +407,12 @@ def main() -> int:
         lc = cert["literature_comparison"]
         status_all = lc["pareto_status_vs_all_2026"]
         for comp in comp_map[key]:
+            comp_n = _require_strict_pos_int(comp["n"], f"{cid}: comparator.n")
             res = check_colored_tanner_isomorphism(
-                int(p["n"]),
+                n,
                 mats["H_X_rows"],
                 mats["H_Z_rows"],
-                int(comp["n"]),
+                comp_n,
                 comp["H_X_rows"],
                 comp["H_Z_rows"],
                 prefer_pynauty=not args.no_pynauty,

@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import math
 import os
 import subprocess
 import sys
@@ -50,9 +51,89 @@ import numpy as np
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(REPO_DIR, "src"))
 
-from milp_certifier import gf2_rref, css_logical_bases, certify_css_distance_milp
+from milp_certifier import (
+    gf2_rref,
+    css_logical_bases,
+    certify_css_distance_milp,
+    verify_automorphisms,
+)
 from hardware_analysis import analyze_tanner_graph
 from tanner_isomorphism import check_colored_tanner_isomorphism, load_frontier_tie_comparators
+
+
+def _reject_json_constant(const: str) -> None:
+    raise ValueError(f"Non-standard JSON numeric constant {const!r} is forbidden")
+
+
+def _load_json_strict(path: str) -> object:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh, parse_constant=_reject_json_constant)
+
+
+def _require_strict_int(val: object, name: str) -> int:
+    """Strictly require a Python int (reject bool, float, str, None, etc.)."""
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"{name}: expected strict integer, got {type(val).__name__} ({val!r})"
+        )
+    return val
+
+
+def _require_strict_pos_int(val: object, name: str) -> int:
+    v = _require_strict_int(val, name)
+    if v <= 0:
+        raise ValueError(f"{name}: expected positive integer, got {v}")
+    return v
+
+
+def _require_strict_nonneg_int(val: object, name: str) -> int:
+    v = _require_strict_int(val, name)
+    if v < 0:
+        raise ValueError(f"{name}: expected non-negative integer, got {v}")
+    return v
+
+
+def _require_strict_bool(val: object, name: str) -> bool:
+    if not isinstance(val, bool):
+        raise ValueError(
+            f"{name}: expected strict boolean, got {type(val).__name__} ({val!r})"
+        )
+    return val
+
+
+def _require_strict_number(val: object, name: str) -> float:
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError(
+            f"{name}: expected finite number, got {type(val).__name__} ({val!r})"
+        )
+    fval = float(val)
+    if not math.isfinite(fval):
+        raise ValueError(f"{name}: expected finite number, got {val!r}")
+    return fval
+
+
+def _require_dict(val: object, name: str) -> dict:
+    if not isinstance(val, dict):
+        raise ValueError(
+            f"{name}: expected JSON object, got {type(val).__name__}"
+        )
+    return val
+
+
+def _require_list(val: object, name: str) -> list:
+    if not isinstance(val, list):
+        raise ValueError(
+            f"{name}: expected JSON array, got {type(val).__name__}"
+        )
+    return val
+
+
+def _require_strict_str(val: object, name: str) -> str:
+    if not isinstance(val, str) or not val:
+        raise ValueError(
+            f"{name}: expected non-empty string, got {type(val).__name__} ({val!r})"
+        )
+    return val
 
 
 def _find_bnb_binary(explicit_path: str | None = None) -> str:
@@ -69,14 +150,48 @@ def _find_bnb_binary(explicit_path: str | None = None) -> str:
     return candidates[0]
 
 
-def rows_to_dense(rows: list[list[int]], n: int) -> np.ndarray:
-    H = np.zeros((len(rows), n), dtype=np.uint8)
-    for i, supp in enumerate(rows):
-        for c in supp:
-            if not (0 <= c < n):
-                raise ValueError(f"Column index {c} out of range [0, {n})")
-            H[i, c] ^= 1
+def rows_to_dense(rows: list[list[int]], n: int, name: str = "matrix") -> np.ndarray:
+    n_int = _require_strict_pos_int(n, f"{name}.n")
+    row_list = _require_list(rows, name)
+    H = np.zeros((len(row_list), n_int), dtype=np.uint8)
+    for i, supp in enumerate(row_list):
+        supp_list = _require_list(supp, f"{name}[{i}]")
+        seen: set[int] = set()
+        for j, c in enumerate(supp_list):
+            ci = _require_strict_int(c, f"{name}[{i}][{j}]")
+            if not (0 <= ci < n_int):
+                raise ValueError(f"{name}[{i}][{j}]: column index {ci} out of range [0, {n_int})")
+            if ci in seen:
+                raise ValueError(f"{name}[{i}]: duplicate column index {ci}")
+            seen.add(ci)
+            H[i, ci] = 1
     return H
+
+
+def _parse_witness_support(raw: object, n: int, name: str) -> np.ndarray:
+    n_int = _require_strict_pos_int(n, f"{name}.n")
+    supp_list = _require_list(raw, name)
+    vec = np.zeros(n_int, dtype=np.uint8)
+    seen: set[int] = set()
+    for idx, c in enumerate(supp_list):
+        ci = _require_strict_int(c, f"{name}[{idx}]")
+        if not (0 <= ci < n_int):
+            raise ValueError(f"{name}[{idx}]: witness index {ci} out of range [0, {n_int})")
+        if ci in seen:
+            raise ValueError(f"{name}[{idx}]: duplicate witness index {ci}")
+        seen.add(ci)
+        vec[ci] = 1
+    return vec
+
+
+def _validate_baseline_entry(entry: object, idx: int) -> tuple[int, int, int, int, bool]:
+    d_entry = _require_dict(entry, f"baseline_codes[{idx}]")
+    ew = _require_strict_pos_int(d_entry["w"], f"baseline_codes[{idx}].w")
+    en = _require_strict_pos_int(d_entry["n"], f"baseline_codes[{idx}].n")
+    ek = _require_strict_pos_int(d_entry["k"], f"baseline_codes[{idx}].k")
+    ed = _require_strict_pos_int(d_entry["d"], f"baseline_codes[{idx}].d")
+    eexact = _require_strict_bool(d_entry["exact_distance"], f"baseline_codes[{idx}].exact_distance")
+    return ew, en, ek, ed, eexact
 
 
 def in_rowspace_gf2(vec: np.ndarray, H: np.ndarray) -> bool:
@@ -103,18 +218,26 @@ def _check_pareto_tier(
     comparator_map: dict[tuple[int, int, int, int], list[dict]],
     source_tier_filter: str | None = None,
 ) -> dict | None:
+    parsed_pool = []
+    for idx, e in enumerate(_require_list(pool, f"{cid} [{tier_label}]: baseline pool")):
+        ew, en, ek, ed, eexact = _validate_baseline_entry(e, idx)
+        parsed_pool.append((ew, en, ek, ed, eexact, e))
+
     dom_all = [
-        e for e in pool
-        if e["w"] <= w and e["n"] <= n and e["k"] >= k and e["d"] >= d
+        e for ew, en, ek, ed, _eexact, e in parsed_pool
+        if ew <= w and en <= n and ek >= k and ed >= d
     ]
-    dom_exact = [e for e in dom_all if e["exact_distance"]]
+    dom_exact = [
+        e for ew, en, ek, ed, eexact, e in parsed_pool
+        if eexact and ew <= w and en <= n and ek >= k and ed >= d
+    ]
     strict_dom_exact = [
-        e for e in dom_exact
-        if (e["w"], e["n"], e["k"], e["d"]) != (w, n, k, d)
+        e for ew, en, ek, ed, eexact, e in parsed_pool
+        if eexact and ew <= w and en <= n and ek >= k and ed >= d and (ew, en, ek, ed) != (w, n, k, d)
     ]
     exact_ties = [
-        e for e in dom_exact
-        if (e["w"], e["n"], e["k"], e["d"]) == (w, n, k, d)
+        e for ew, en, ek, ed, eexact, e in parsed_pool
+        if eexact and (ew, en, ek, ed) == (w, n, k, d)
     ]
 
     if claimed_status in (
@@ -153,15 +276,45 @@ def _check_pareto_tier(
                 f"{cid} [{tier_label}]: Claimed tied status {claimed_status}, but no external comparator "
                 f"matrix found in results/frontier_tie_comparators.json for {(w, n, k, d)}!"
             )
-        iso_results = [
-            {
-                "external_code_id": comp["external_code_id"],
-                **check_colored_tanner_isomorphism(
-                    n, hx_rows, hz_rows, int(comp["n"]), comp["H_X_rows"], comp["H_Z_rows"]
-                ),
-            }
-            for comp in comps
-        ]
+        iso_results = []
+        for comp_idx, comp in enumerate(comps):
+            comp_d = _require_dict(comp, f"{cid} [{tier_label}]: comparator[{comp_idx}]")
+            comp_id = _require_strict_str(
+                comp_d["external_code_id"], f"{cid} [{tier_label}]: comparator[{comp_idx}].external_code_id"
+            )
+            comp_n = _require_strict_pos_int(
+                comp_d["n"], f"{cid} [{tier_label}]: comparator[{comp_idx}].n"
+            )
+            comp_hx = rows_to_dense(
+                comp_d["H_X_rows"], comp_n, name=f"{cid} [{tier_label}]: comparator[{comp_idx}].H_X_rows"
+            )
+            comp_hz = rows_to_dense(
+                comp_d["H_Z_rows"], comp_n, name=f"{cid} [{tier_label}]: comparator[{comp_idx}].H_Z_rows"
+            )
+            if "m_X" in comp_d:
+                comp_mx = _require_strict_pos_int(
+                    comp_d["m_X"], f"{cid} [{tier_label}]: comparator[{comp_idx}].m_X"
+                )
+                if comp_hx.shape[0] != comp_mx:
+                    raise ValueError(
+                        f"{cid} [{tier_label}]: comparator[{comp_idx}].H_X_rows length {comp_hx.shape[0]} != m_X={comp_mx}"
+                    )
+            if "m_Z" in comp_d:
+                comp_mz = _require_strict_pos_int(
+                    comp_d["m_Z"], f"{cid} [{tier_label}]: comparator[{comp_idx}].m_Z"
+                )
+                if comp_hz.shape[0] != comp_mz:
+                    raise ValueError(
+                        f"{cid} [{tier_label}]: comparator[{comp_idx}].H_Z_rows length {comp_hz.shape[0]} != m_Z={comp_mz}"
+                    )
+            iso_results.append(
+                {
+                    "external_code_id": comp_id,
+                    **check_colored_tanner_isomorphism(
+                        n, hx_rows, hz_rows, comp_n, comp_d["H_X_rows"], comp_d["H_Z_rows"]
+                    ),
+                }
+            )
         is_any_iso = any(r["isomorphic"] for r in iso_results)
         if claimed_status in (
             "frontier_isomorphic_2026",
@@ -209,63 +362,117 @@ def verify_single_certificate(
     comparator_map: dict[tuple[int, int, int, int], list[dict]] | None = None,
 ) -> dict:
     t0 = time.perf_counter()
-    with open(cert_path, encoding="utf-8") as fh:
-        cert = json.load(fh)
-    cid = cert["code_id"]
-    params = cert["parameters"]
-    n = int(params["n"])
-    k_claimed = int(params["k"])
-    d_claimed = int(params["d"])
-    dX_claimed = int(params["d_X"])
-    dZ_claimed = int(params["d_Z"])
-    w_claimed = int(params["w"])
+    cert = _require_dict(_load_json_strict(cert_path), os.path.basename(cert_path))
+    cid = _require_strict_str(cert["code_id"], f"{os.path.basename(cert_path)}: code_id")
+    params = _require_dict(cert["parameters"], f"{cid}: parameters")
+    n = _require_strict_pos_int(params["n"], f"{cid}: parameters.n")
+    k_claimed = _require_strict_pos_int(params["k"], f"{cid}: parameters.k")
+    d_claimed = _require_strict_pos_int(params["d"], f"{cid}: parameters.d")
+    dX_claimed = _require_strict_pos_int(params["d_X"], f"{cid}: parameters.d_X")
+    dZ_claimed = _require_strict_pos_int(params["d_Z"], f"{cid}: parameters.d_Z")
+    w_claimed = _require_strict_pos_int(params["w"], f"{cid}: parameters.w")
 
-    mats = cert["parity_check_matrices"]
-    if int(mats["n"]) != n:
-        raise ValueError(f"{cid}: parity_check_matrices.n={mats['n']} != {n}")
-    HX = rows_to_dense(mats["H_X_rows"], n)
-    HZ = rows_to_dense(mats["H_Z_rows"], n)
-    if HX.shape != (int(mats["m_X"]), n):
-        raise ValueError(f"{cid}: HX.shape={HX.shape} != ({int(mats['m_X'])}, {n})")
-    if HZ.shape != (int(mats["m_Z"]), n):
-        raise ValueError(f"{cid}: HZ.shape={HZ.shape} != ({int(mats['m_Z'])}, {n})")
+    for opt_int_key in ("row_weight", "col_weight", "tanner_automorphism_group_order"):
+        if opt_int_key in params:
+            _require_strict_pos_int(params[opt_int_key], f"{cid}: parameters.{opt_int_key}")
+        if opt_int_key in cert:
+            _require_strict_pos_int(cert[opt_int_key], f"{cid}: {opt_int_key}")
+    for opt_num_key in ("rate", "kd2_over_n"):
+        if opt_num_key in params:
+            _require_strict_number(params[opt_num_key], f"{cid}: parameters.{opt_num_key}")
+
+    mats = _require_dict(cert["parity_check_matrices"], f"{cid}: parity_check_matrices")
+    mats_n = _require_strict_pos_int(mats["n"], f"{cid}: parity_check_matrices.n")
+    if mats_n != n:
+        raise ValueError(f"{cid}: parity_check_matrices.n={mats_n} != {n}")
+    m_x = _require_strict_pos_int(mats["m_X"], f"{cid}: parity_check_matrices.m_X")
+    m_z = _require_strict_pos_int(mats["m_Z"], f"{cid}: parity_check_matrices.m_Z")
+    HX = rows_to_dense(mats["H_X_rows"], n, name=f"{cid}: parity_check_matrices.H_X_rows")
+    HZ = rows_to_dense(mats["H_Z_rows"], n, name=f"{cid}: parity_check_matrices.H_Z_rows")
+    if HX.shape != (m_x, n):
+        raise ValueError(f"{cid}: HX.shape={HX.shape} != ({m_x}, {n})")
+    if HZ.shape != (m_z, n):
+        raise ValueError(f"{cid}: HZ.shape={HZ.shape} != ({m_z}, {n})")
 
     # 1. Exact CSS commutativity
     comm = (HX.astype(np.int64) @ HZ.T.astype(np.int64)) & 1
     if np.any(comm):
         raise ValueError(f"{cid}: H_X H_Z^T != 0 (mod 2)!")
 
-    # 2. Exact row weights & connectedness
+    # 2. Exact row weights, connectedness & optional hardware_metrics strict validation
     hw = analyze_tanner_graph(HX, HZ, check_biplanar=False)
     if hw["max_check_weight"] != w_claimed:
         raise ValueError(f"{cid}: max_w={hw['max_check_weight']} != {w_claimed}")
     if not hw["connected"]:
         raise ValueError(f"{cid}: Tanner graph is NOT connected (components={hw['num_components']})!")
 
-    # 3. Exact GF(2) ranks & k
+    if "hardware_metrics" in cert and cert["hardware_metrics"] is not None:
+        hm = _require_dict(cert["hardware_metrics"], f"{cid}: hardware_metrics")
+        hw_int_keys = (
+            "n",
+            "m_X",
+            "m_Z",
+            "max_check_weight",
+            "min_check_weight",
+            "max_X_check_weight",
+            "max_Z_check_weight",
+            "max_qubit_degree",
+            "min_qubit_degree",
+            "num_components",
+            "girth_X",
+            "girth_Z",
+            "four_cycles_X",
+            "four_cycles_Z",
+            "four_cycles_combined",
+            "tanner_vertices",
+            "tanner_edges",
+            "euler_thickness_lower_bound",
+            "row_weight",
+            "col_weight",
+            "tanner_automorphism_group_order",
+        )
+        for hk in hw_int_keys:
+            if hk in hm:
+                hval = _require_strict_nonneg_int(hm[hk], f"{cid}: hardware_metrics.{hk}")
+                if hk in hw and hval != hw[hk]:
+                    raise ValueError(f"{cid}: hardware_metrics.{hk}={hval} != recomputed {hw[hk]}")
+        for bk in ("connected", "biplanar_verified"):
+            if bk in hm:
+                bval = _require_strict_bool(hm[bk], f"{cid}: hardware_metrics.{bk}")
+                if bk == "connected" and bval != hw["connected"]:
+                    raise ValueError(f"{cid}: hardware_metrics.connected={bval} != recomputed {hw['connected']}")
+        for fk in ("mean_check_weight", "mean_qubit_degree", "planar_2layer_coverage"):
+            if fk in hm:
+                _require_strict_number(hm[fk], f"{cid}: hardware_metrics.{fk}")
+
+    # 3. Exact GF(2) ranks & k, plus strict automorphism validation (even under --skip-milp)
     k_exact, LX, LZ = css_logical_bases(HX, HZ)
     if k_exact != k_claimed:
         raise ValueError(f"{cid}: k={k_exact} != {k_claimed}")
 
-    # 4. Exact witness verification
-    wit_x_supp = cert["exact_witnesses"]["witness_X"]
-    wit_z_supp = cert["exact_witnesses"]["witness_Z"]
-    vx = np.zeros(n, dtype=np.uint8)
-    vz = np.zeros(n, dtype=np.uint8)
-    for c in wit_x_supp:
-        ci = int(c)
-        if not (0 <= ci < n):
-            raise ValueError(f"{cid}: witness_X index {ci} out of range [0, {n})")
-        vx[ci] = 1
-    for c in wit_z_supp:
-        ci = int(c)
-        if not (0 <= ci < n):
-            raise ValueError(f"{cid}: witness_Z index {ci} out of range [0, {n})")
-        vz[ci] = 1
+    auts = cert.get("verified_automorphisms", None)
+    if auts is not None:
+        aut_list = _require_list(auts, f"{cid}: verified_automorphisms")
+        for a_idx, perm in enumerate(aut_list):
+            perm_list = _require_list(perm, f"{cid}: verified_automorphisms[{a_idx}]")
+            for p_idx, entry in enumerate(perm_list):
+                ei = _require_strict_int(entry, f"{cid}: verified_automorphisms[{a_idx}][{p_idx}]")
+                if not (0 <= ei < n):
+                    raise ValueError(
+                        f"{cid}: verified_automorphisms[{a_idx}][{p_idx}]={ei} out of range [0, {n})"
+                    )
+        verify_automorphisms(HX, HZ, aut_list)
 
-    if int(vx.sum()) != dX_claimed:
+    # 4. Exact witness verification (strict integers, bounds, no duplicates)
+    exact_wit = _require_dict(cert["exact_witnesses"], f"{cid}: exact_witnesses")
+    wit_x_supp = _require_list(exact_wit["witness_X"], f"{cid}: exact_witnesses.witness_X")
+    wit_z_supp = _require_list(exact_wit["witness_Z"], f"{cid}: exact_witnesses.witness_Z")
+    vx = _parse_witness_support(wit_x_supp, n, f"{cid}: exact_witnesses.witness_X")
+    vz = _parse_witness_support(wit_z_supp, n, f"{cid}: exact_witnesses.witness_Z")
+
+    if len(wit_x_supp) != dX_claimed or int(vx.sum()) != dX_claimed:
         raise ValueError(f"{cid}: |witness_X|={int(vx.sum())} != {dX_claimed}")
-    if int(vz.sum()) != dZ_claimed:
+    if len(wit_z_supp) != dZ_claimed or int(vz.sum()) != dZ_claimed:
         raise ValueError(f"{cid}: |witness_Z|={int(vz.sum())} != {dZ_claimed}")
     if min(dX_claimed, dZ_claimed) != d_claimed:
         raise ValueError(f"{cid}: d={d_claimed} != min(d_X={dX_claimed}, d_Z={dZ_claimed})")
@@ -278,11 +485,64 @@ def verify_single_certificate(
     if in_rowspace_gf2(vz, HZ):
         raise ValueError(f"{cid}: witness_Z is a trivial stabilizer in rs(H_Z)!")
 
+    # Optional metadata sections: strict integer/boolean validation when present
+    if "dual_certification" in cert and cert["dual_certification"] is not None:
+        dc = _require_dict(cert["dual_certification"], f"{cid}: dual_certification")
+        for solver_key, int_keys, num_keys in (
+            (
+                "highs_milp",
+                ("d", "d_X", "d_Z", "verified_automorphisms_count", "orbit_reps_X", "orbit_reps_Z", "tanner_automorphism_group_order"),
+                ("total_elapsed_sec",),
+            ),
+            (
+                "cpp_bnb",
+                ("d", "d_X", "d_Z", "nodes_X", "nodes_Z"),
+                ("elapsed_sec",),
+            ),
+        ):
+            if solver_key in dc and dc[solver_key] is not None:
+                sec = _require_dict(dc[solver_key], f"{cid}: dual_certification.{solver_key}")
+                if "exact_proven" in sec:
+                    _require_strict_bool(sec["exact_proven"], f"{cid}: dual_certification.{solver_key}.exact_proven")
+                for ik in int_keys:
+                    if ik in sec and sec[ik] is not None:
+                        _require_strict_nonneg_int(sec[ik], f"{cid}: dual_certification.{solver_key}.{ik}")
+                for nk in num_keys:
+                    if nk in sec and sec[nk] is not None:
+                        _require_strict_number(sec[nk], f"{cid}: dual_certification.{solver_key}.{nk}")
+
+    if "bposd_benchmark" in cert and cert["bposd_benchmark"] is not None:
+        bp = _require_dict(cert["bposd_benchmark"], f"{cid}: bposd_benchmark")
+        if "shots_per_p" in bp and bp["shots_per_p"] is not None:
+            _require_strict_pos_int(bp["shots_per_p"], f"{cid}: bposd_benchmark.shots_per_p")
+        if "pseudo_threshold_p0" in bp and bp["pseudo_threshold_p0"] is not None:
+            _require_strict_number(bp["pseudo_threshold_p0"], f"{cid}: bposd_benchmark.pseudo_threshold_p0")
+        if "points" in bp and bp["points"] is not None:
+            pts = _require_list(bp["points"], f"{cid}: bposd_benchmark.points")
+            for pi, pt in enumerate(pts):
+                pt_d = _require_dict(pt, f"{cid}: bposd_benchmark.points[{pi}]")
+                for ik in ("block_fails", "x_fails", "z_fails"):
+                    if ik in pt_d and pt_d[ik] is not None:
+                        _require_strict_nonneg_int(pt_d[ik], f"{cid}: bposd_benchmark.points[{pi}].{ik}")
+
     # 5. Independent two-tier Pareto + colored Tanner-graph isomorphism audit
     if comparator_map is None:
         comparator_map = load_frontier_tie_comparators(REPO_DIR)
-    lc = cert["literature_comparison"]
-    claimed_all = lc["pareto_status_vs_all_2026"]
+    lc = _require_dict(cert["literature_comparison"], f"{cid}: literature_comparison")
+    for count_key in (
+        "dominating_published_arxiv_exact_count",
+        "strictly_dominating_published_arxiv_exact_count",
+        "published_arxiv_exact_tie_count",
+        "dominating_published_exact_count",
+        "strictly_dominating_published_exact_count",
+        "exact_parameter_tie_count",
+        "dominating_published_all_count",
+    ):
+        if count_key in lc and lc[count_key] is not None:
+            _require_strict_nonneg_int(lc[count_key], f"{cid}: literature_comparison.{count_key}")
+    claimed_all = _require_strict_str(
+        lc["pareto_status_vs_all_2026"], f"{cid}: literature_comparison.pareto_status_vs_all_2026"
+    )
     iso_all = _check_pareto_tier(
         cid,
         w_claimed,
@@ -301,6 +561,9 @@ def verify_single_certificate(
     claimed_pub = lc.get("pareto_status_vs_published_arxiv_2026")
     iso_pub = None
     if claimed_pub is not None:
+        claimed_pub = _require_strict_str(
+            claimed_pub, f"{cid}: literature_comparison.pareto_status_vs_published_arxiv_2026"
+        )
         pub_pool = [e for e in baseline_codes if e.get("source_tier", "published_arxiv") == "published_arxiv"]
         iso_pub = _check_pareto_tier(
             cid,
@@ -321,21 +584,23 @@ def verify_single_certificate(
     milp_sec = None
     milp_proven = False
     if run_milp:
-        auts = cert.get("verified_automorphisms", None)
         mres = certify_css_distance_milp(
             HX, HZ, witness_x=vx, witness_z=vz,
             automorphisms=auts,
             time_limit_per_task=time_limit, max_workers=workers, sparsify=True, verbose=False,
         )
-        if not mres["exact_proven"]:
+        if mres.get("exact_proven") is not True:
             raise ValueError(f"{cid}: HiGHS MILP did NOT prove exact optimality!")
-        if mres["d_X"] != dX_claimed:
-            raise ValueError(f"{cid}: HiGHS d_X={mres['d_X']} != {dX_claimed}")
-        if mres["d_Z"] != dZ_claimed:
-            raise ValueError(f"{cid}: HiGHS d_Z={mres['d_Z']} != {dZ_claimed}")
-        if mres["d"] != d_claimed:
-            raise ValueError(f"{cid}: HiGHS d={mres['d']} != {d_claimed}")
-        milp_sec = float(mres["total_elapsed_sec"])
+        m_dx = _require_strict_pos_int(mres["d_X"], f"{cid}: HiGHS d_X")
+        m_dz = _require_strict_pos_int(mres["d_Z"], f"{cid}: HiGHS d_Z")
+        m_d = _require_strict_pos_int(mres["d"], f"{cid}: HiGHS d")
+        if m_dx != dX_claimed:
+            raise ValueError(f"{cid}: HiGHS d_X={m_dx} != {dX_claimed}")
+        if m_dz != dZ_claimed:
+            raise ValueError(f"{cid}: HiGHS d_Z={m_dz} != {dZ_claimed}")
+        if m_d != d_claimed:
+            raise ValueError(f"{cid}: HiGHS d={m_d} != {d_claimed}")
+        milp_sec = _require_strict_number(mres["total_elapsed_sec"], f"{cid}: HiGHS total_elapsed_sec")
         milp_proven = True
 
     # 6b. Independent C++20 Exact Branch-and-Bound cross-verification
@@ -349,20 +614,25 @@ def verify_single_certificate(
                 "Compile it with `make` (or `g++ -O3 -std=c++20 -pthread src/exact_dist_bnb.cpp -o src/exact_dist_bnb`)."
             )
         out = subprocess.check_output([resolved_bnb, "--json", cert_path, str(workers)], text=True)
-        bres = json.loads(out)
-        if bres["exact_proven"] is not True:
+        bres = _require_dict(json.loads(out, parse_constant=_reject_json_constant), f"{cid}: C++ BnB output")
+        if bres.get("exact_proven") is not True:
             raise ValueError(f"{cid}: C++ BnB did not prove exact optimality!")
-        if bres["n"] != n:
-            raise ValueError(f"{cid}: BnB n={bres['n']} != {n}")
-        if bres["k"] != k_claimed:
-            raise ValueError(f"{cid}: BnB k={bres['k']} != {k_claimed}")
-        if bres["d_X"] != dX_claimed:
-            raise ValueError(f"{cid}: BnB d_X={bres['d_X']} != {dX_claimed}")
-        if bres["d_Z"] != dZ_claimed:
-            raise ValueError(f"{cid}: BnB d_Z={bres['d_Z']} != {dZ_claimed}")
-        if bres["d"] != d_claimed:
-            raise ValueError(f"{cid}: BnB d={bres['d']} != {d_claimed}")
-        bnb_sec = float(bres["elapsed_sec"])
+        b_n = _require_strict_pos_int(bres["n"], f"{cid}: BnB n")
+        b_k = _require_strict_pos_int(bres["k"], f"{cid}: BnB k")
+        b_dx = _require_strict_pos_int(bres["d_X"], f"{cid}: BnB d_X")
+        b_dz = _require_strict_pos_int(bres["d_Z"], f"{cid}: BnB d_Z")
+        b_d = _require_strict_pos_int(bres["d"], f"{cid}: BnB d")
+        if b_n != n:
+            raise ValueError(f"{cid}: BnB n={b_n} != {n}")
+        if b_k != k_claimed:
+            raise ValueError(f"{cid}: BnB k={b_k} != {k_claimed}")
+        if b_dx != dX_claimed:
+            raise ValueError(f"{cid}: BnB d_X={b_dx} != {dX_claimed}")
+        if b_dz != dZ_claimed:
+            raise ValueError(f"{cid}: BnB d_Z={b_dz} != {dZ_claimed}")
+        if b_d != d_claimed:
+            raise ValueError(f"{cid}: BnB d={b_d} != {d_claimed}")
+        bnb_sec = _require_strict_number(bres["elapsed_sec"], f"{cid}: BnB elapsed_sec")
         bnb_proven = True
 
     return {
@@ -399,6 +669,13 @@ def main() -> int:
     ap.add_argument("--code", type=str, default=None, help="Verify only certificates matching substring")
     args = ap.parse_args()
 
+    if args.workers < 1:
+        print(f"ERROR: --workers must be >= 1, got {args.workers}", file=sys.stderr)
+        return 1
+    if not math.isfinite(args.time_limit) or args.time_limit <= 0:
+        print(f"ERROR: --time-limit must be finite and > 0, got {args.time_limit}", file=sys.stderr)
+        return 1
+
     run_milp = not args.skip_milp
     run_bnb = not args.skip_bnb
 
@@ -413,9 +690,15 @@ def main() -> int:
         return 1
 
     base_path = os.path.join(REPO_DIR, "results", "literature_baseline.json")
-    with open(base_path, encoding="utf-8") as fh:
-        baseline_codes = json.load(fh)["codes"]
-    comparator_map = load_frontier_tie_comparators(REPO_DIR)
+    try:
+        base_doc = _require_dict(_load_json_strict(base_path), os.path.basename(base_path))
+        baseline_codes = _require_list(base_doc["codes"], "literature_baseline.json: codes")
+        for idx, entry in enumerate(baseline_codes):
+            _validate_baseline_entry(entry, idx)
+        comparator_map = load_frontier_tie_comparators(REPO_DIR)
+    except Exception as exc:
+        print(f"ERROR loading reference baseline/comparator data: {exc}", file=sys.stderr)
+        return 1
     cert_paths = sorted(glob.glob(os.path.join(REPO_DIR, "certificates", "*.json")))
     if args.code:
         cert_paths = [p for p in cert_paths if args.code in os.path.basename(p)]

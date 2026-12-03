@@ -51,7 +51,8 @@ def make_rotated_surface_code(d: int) -> tuple[np.ndarray, np.ndarray]:
     Interior plaquettes at (r, c) in {0..d-2}^2 alternate X (r+c even) and Z (r+c odd).
     Boundary weight-2 checks complete the checkerboard on top/bottom (X) and left/right (Z).
     """
-    assert d >= 3 and d % 2 == 1
+    if not (d >= 3 and d % 2 == 1):
+        raise ValueError(f"Rotated surface code distance d must be odd >= 3, got {d}")
     n = d * d
     def q(r, c):
         return r * d + c
@@ -95,8 +96,10 @@ def make_rotated_surface_code(d: int) -> tuple[np.ndarray, np.ndarray]:
     for i, supp in enumerate(hz_rows):
         for j in supp:
             HZ[i, j] = 1
-    assert not np.any((HX.astype(np.int64) @ HZ.T.astype(np.int64)) & 1), "Surface code commutativity failed!"
-    assert HX.shape[0] + HZ.shape[0] == n - 1, f"Surface code check count {HX.shape[0]}+{HZ.shape[0]} != {n-1}"
+    if np.any((HX.astype(np.int64) @ HZ.T.astype(np.int64)) & 1):
+        raise ValueError("Surface code commutativity failed!")
+    if HX.shape[0] + HZ.shape[0] != n - 1:
+        raise ValueError(f"Surface code check count {HX.shape[0]}+{HZ.shape[0]} != {n-1}")
     return HX, HZ
 
 

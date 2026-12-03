@@ -354,6 +354,206 @@ def test_verifier_python_OB_rejects_tie_swaps_and_tampering():
         assert proc.returncode == 1, f"Overclaimed d unexpectedly passed under -OB: {proc.stdout}"
 
 
+def test_verifier_python_OB_rejects_non_integer_and_invalid_witnesses():
+    """
+    Running the standalone verifier under `python -OB` MUST reject non-integer
+    (float/bool/string), out-of-range, and duplicate witness support coordinates
+    (including the external audit case `w6_n126` witness coordinate `13 -> 13.5`).
+    """
+    import shutil
+
+    fname = "w6_n126_k14_d8_LP33_Z7rtimesZ3.json"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        shutil.copy2(
+            os.path.join(REPO_DIR, "verify_qldpc_certificates.py"),
+            os.path.join(tmpdir, "verify_qldpc_certificates.py"),
+        )
+        shutil.copytree(os.path.join(REPO_DIR, "src"), os.path.join(tmpdir, "src"))
+        shutil.copytree(os.path.join(REPO_DIR, "results"), os.path.join(tmpdir, "results"))
+        cert_dir = os.path.join(tmpdir, "certificates")
+        os.makedirs(cert_dir)
+        cpath = os.path.join(cert_dir, fname)
+        shutil.copy2(os.path.join(REPO_DIR, "certificates", fname), cpath)
+        verifier = os.path.join(tmpdir, "verify_qldpc_certificates.py")
+
+        with open(cpath, encoding="utf-8") as fh:
+            orig = json.load(fh)
+        assert orig["exact_witnesses"]["witness_X"][0] == 13
+
+        # Baseline valid w6_n126 MUST pass under python -OB
+        proc_ok = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", "w6_n126"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_ok.returncode == 0, f"Valid w6_n126 failed under -OB: {proc_ok.stderr}"
+
+        def mut_wit_x(new_list):
+            d = json.loads(json.dumps(orig))
+            d["exact_witnesses"]["witness_X"] = new_list
+            return d
+
+        def mut_wit_z(new_list):
+            d = json.loads(json.dumps(orig))
+            d["exact_witnesses"]["witness_Z"] = new_list
+            return d
+
+        wx = list(orig["exact_witnesses"]["witness_X"])
+        wz = list(orig["exact_witnesses"]["witness_Z"])
+        bad_cases = [
+            ("float_13_5", mut_wit_x([13.5] + wx[1:])),
+            ("float_13_0", mut_wit_x([13.0] + wx[1:])),
+            ("bool_True", mut_wit_x([True] + wx[1:])),
+            ("bool_False", mut_wit_x([False] + wx[1:])),
+            ("str_13", mut_wit_x(["13"] + wx[1:])),
+            ("none_entry", mut_wit_x([None] + wx[1:])),
+            ("neg_index", mut_wit_x([-1] + wx[1:])),
+            ("oob_index_n", mut_wit_x([126] + wx[1:])),
+            ("dup_witness_same_len", mut_wit_x([13, 13] + wx[2:])),
+            ("dup_witness_appended", mut_wit_x([13] + wx)),
+            ("wit_z_float_15_5", mut_wit_z([15.5] + wz[1:])),
+            ("wit_x_not_list", mut_wit_x("13")),
+        ]
+        for label, payload in bad_cases:
+            with open(cpath, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+            proc = subprocess.run(
+                [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", "w6_n126"],
+                capture_output=True,
+                text=True,
+            )
+            assert proc.returncode == 1, (
+                f"Adversarial witness case {label!r} unexpectedly exited {proc.returncode} under -OB!\n"
+                f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
+            )
+            assert "ERROR verifying" in proc.stderr
+
+
+def test_verifier_python_OB_rejects_non_integer_params_matrices_and_automorphisms():
+    """
+    Strict integer validation under `python -OB` MUST reject floats, booleans,
+    strings, out-of-range indices, and duplicate matrix entries across parameters,
+    parity-check matrices, hardware metrics, and automorphisms.
+    """
+    import shutil
+
+    fname = "w6_n126_k14_d8_LP33_Z7rtimesZ3.json"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        shutil.copy2(
+            os.path.join(REPO_DIR, "verify_qldpc_certificates.py"),
+            os.path.join(tmpdir, "verify_qldpc_certificates.py"),
+        )
+        shutil.copytree(os.path.join(REPO_DIR, "src"), os.path.join(tmpdir, "src"))
+        shutil.copytree(os.path.join(REPO_DIR, "results"), os.path.join(tmpdir, "results"))
+        cert_dir = os.path.join(tmpdir, "certificates")
+        os.makedirs(cert_dir)
+        cpath = os.path.join(cert_dir, fname)
+        shutil.copy2(os.path.join(REPO_DIR, "certificates", fname), cpath)
+        verifier = os.path.join(tmpdir, "verify_qldpc_certificates.py")
+
+        with open(cpath, encoding="utf-8") as fh:
+            orig = json.load(fh)
+
+        def clone():
+            return json.loads(json.dumps(orig))
+
+        cases = []
+        for field, bad_val in [
+            ("n", 126.0),
+            ("k", "14"),
+            ("d", 8.5),
+            ("d_X", True),
+            ("d_Z", "8"),
+            ("w", 6.0),
+            ("row_weight", 6.5),
+            ("col_weight", True),
+            ("tanner_automorphism_group_order", "1"),
+        ]:
+            d = clone()
+            d["parameters"][field] = bad_val
+            cases.append((f"param_{field}_{bad_val!r}", d))
+
+        d = clone()
+        d["parity_check_matrices"]["n"] = 126.0
+        cases.append(("pcm_n_float", d))
+
+        d = clone()
+        d["parity_check_matrices"]["m_X"] = "63"
+        cases.append(("pcm_mX_str", d))
+
+        d = clone()
+        d["parity_check_matrices"]["H_X_rows"][0][2] = 13.5
+        cases.append(("hx_float_entry", d))
+
+        d = clone()
+        d["parity_check_matrices"]["H_X_rows"][0][0] = False
+        cases.append(("hx_bool_entry", d))
+
+        d = clone()
+        d["parity_check_matrices"]["H_Z_rows"][0][0] = "0"
+        cases.append(("hz_str_entry", d))
+
+        d = clone()
+        d["parity_check_matrices"]["H_X_rows"][0].append(d["parity_check_matrices"]["H_X_rows"][0][0])
+        cases.append(("hx_duplicate_entry", d))
+
+        d = clone()
+        d["verified_automorphisms"][0][0] = False
+        cases.append(("aut_bool_entry", d))
+
+        d = clone()
+        d["verified_automorphisms"][0][1] = 1.0
+        cases.append(("aut_float_entry", d))
+
+        d = clone()
+        d["hardware_metrics"]["max_check_weight"] = 6.0
+        cases.append(("hw_float_weight", d))
+
+        d = clone()
+        d["hardware_metrics"]["girth_X"] = True
+        cases.append(("hw_bool_girth", d))
+
+        for label, payload in cases:
+            with open(cpath, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+            proc = subprocess.run(
+                [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", "w6_n126"],
+                capture_output=True,
+                text=True,
+            )
+            assert proc.returncode == 1, (
+                f"Adversarial case {label!r} unexpectedly exited {proc.returncode} under -OB!\n"
+                f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
+            )
+            assert "ERROR verifying" in proc.stderr
+
+
+def test_strict_int_helpers_in_verifier_and_src():
+    """Unit-check strict int guards in rows_to_dense, verify_automorphisms, and tanner_isomorphism."""
+    from tanner_isomorphism import check_colored_tanner_isomorphism
+    from verify_qldpc_certificates import _require_strict_int
+
+    for bad in (13.5, 13.0, True, False, "13", None):
+        with pytest.raises(ValueError):
+            _require_strict_int(bad, "test_val")
+        with pytest.raises(ValueError):
+            rows_to_dense([[bad, 1]], 4)
+    with pytest.raises(ValueError, match="duplicate"):
+        rows_to_dense([[0, 0, 1]], 4)
+
+    HX, HZ = make_steane_7_1_3()
+    for bad_perm in ([False, 1, 2, 3, 4, 5, 6], [0.0, 1, 2, 3, 4, 5, 6], ["0", 1, 2, 3, 4, 5, 6]):
+        with pytest.raises(ValueError):
+            verify_automorphisms(HX, HZ, [bad_perm])
+
+    with pytest.raises(ValueError):
+        check_colored_tanner_isomorphism(4, [[0.5, 1]], [[2, 3]], 4, [[0, 1]], [[2, 3]])
+    with pytest.raises(ValueError):
+        check_colored_tanner_isomorphism(4, [[True, 1]], [[2, 3]], 4, [[0, 1]], [[2, 3]])
+    with pytest.raises(ValueError, match="duplicate"):
+        check_colored_tanner_isomorphism(4, [[0, 0, 1]], [[2, 3]], 4, [[0, 1]], [[2, 3]])
+
+
 def test_milp_certifier_uses_spawn_context():
     """Ensure parallel HiGHS MILP explicitly uses 'spawn' to avoid Linux fork deadlock."""
     import inspect
