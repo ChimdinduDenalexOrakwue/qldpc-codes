@@ -6,6 +6,12 @@ Deterministically re-verifies every certificate in `certificates/*.json` from sc
 strictly separating Structural GF(2) Checks from Exact Distance Proofs:
 
   Part A — Structural GF(2) & Metadata Checks:
+    0. Canonical portfolio completeness & filename-to-spec binding:
+         - Every certificate enforces cert["code_id"] == Path(cert_path).stem
+           and, for canonical portfolio filenames, exact (n, k, d, d_X, d_Z, w)
+           and two-tier Pareto status match against EXPECTED_PORTFOLIO_SPECS.
+         - Unfiltered runs (no --code) require the exact 20-code canonical
+           filename set (zero missing, extra, substituted, or duplicate code_ids).
     1. Matrix integrity & CSS commutativity: H_X H_Z^T == 0 (mod 2).
     2. Exact stabilizer weights (max_w == w), qubit degrees, and Tanner connectedness.
     3. Exact GF(2) ranks and code dimension k == n - rank(H_X) - rank(H_Z).
@@ -43,6 +49,7 @@ import glob
 import json
 import math
 import os
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -59,6 +66,256 @@ from milp_certifier import (
 )
 from hardware_analysis import analyze_tanner_graph
 from tanner_isomorphism import check_colored_tanner_isomorphism, load_frontier_tie_comparators
+
+
+# Canonical 20-code certified portfolio specification: binds every canonical
+# certificate filename stem to its exact code_id, CSS parameters, and two-tier
+# 2021--2026 Pareto status so file substitution, renaming, duplication, or
+# silent omission cannot pass verification.
+EXPECTED_PORTFOLIO_SPECS: dict[str, dict[str, object]] = {
+    "w6_n126_k14_d8_LP33_Z7rtimesZ3": {
+        "code_id": "w6_n126_k14_d8_LP33_Z7rtimesZ3",
+        "n": 126,
+        "k": 14,
+        "d": 8,
+        "d_X": 8,
+        "d_Z": 8,
+        "w": 6,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "strictly_undominated_vs_published_arxiv_2026",
+    },
+    "w6_n160_k36_d6_LP12_Z8rtimesZ4": {
+        "code_id": "w6_n160_k36_d6_LP12_Z8rtimesZ4",
+        "n": 160,
+        "k": 36,
+        "d": 6,
+        "d_X": 6,
+        "d_Z": 6,
+        "w": 6,
+        "pareto_status_vs_all_2026": "frontier_isomorphic_2026",
+        "pareto_status_vs_published_arxiv_2026": "strictly_undominated_vs_published_arxiv_2026",
+    },
+    "w6_n196_k12_d14_LP22_C7xC7": {
+        "code_id": "w6_n196_k12_d14_LP22_C7xC7",
+        "n": 196,
+        "k": 12,
+        "d": 14,
+        "d_X": 14,
+        "d_Z": 14,
+        "w": 6,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w6_n200_k44_d6_LP12_D4xC5": {
+        "code_id": "w6_n200_k44_d6_LP12_D4xC5",
+        "n": 200,
+        "k": 44,
+        "d": 6,
+        "d_X": 6,
+        "d_Z": 6,
+        "w": 6,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w6_n240_k16_d14_LP22_C6xC10": {
+        "code_id": "w6_n240_k16_d14_LP22_C6xC10",
+        "n": 240,
+        "k": 16,
+        "d": 14,
+        "d_X": 14,
+        "d_Z": 14,
+        "w": 6,
+        "pareto_status_vs_all_2026": "frontier_isomorphic_2026",
+        "pareto_status_vs_published_arxiv_2026": "frontier_isomorphic_published_arxiv_2026",
+    },
+    "w6_n240_k52_d6_LP12_Z12rtimesZ4": {
+        "code_id": "w6_n240_k52_d6_LP12_Z12rtimesZ4",
+        "n": 240,
+        "k": 52,
+        "d": 6,
+        "d_X": 6,
+        "d_Z": 6,
+        "w": 6,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w6_n252_k20_d10_CosetLP22_Z21x2Z6": {
+        "code_id": "w6_n252_k20_d10_CosetLP22_Z21x2Z6",
+        "n": 252,
+        "k": 20,
+        "d": 10,
+        "d_X": 10,
+        "d_Z": 10,
+        "w": 6,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "strictly_undominated_vs_published_arxiv_2026",
+    },
+    "w6_n280_k60_d6_LP12_Q8xC7": {
+        "code_id": "w6_n280_k60_d6_LP12_Q8xC7",
+        "n": 280,
+        "k": 60,
+        "d": 6,
+        "d_X": 6,
+        "d_Z": 6,
+        "w": 6,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w6_n72_k6_d9_Coset2BGA_D4xC18": {
+        "code_id": "w6_n72_k6_d9_Coset2BGA_D4xC18",
+        "n": 72,
+        "k": 6,
+        "d": 9,
+        "d_X": 9,
+        "d_Z": 9,
+        "w": 6,
+        "pareto_status_vs_all_2026": "frontier_isomorphic_2026",
+        "pareto_status_vs_published_arxiv_2026": "frontier_isomorphic_published_arxiv_2026",
+    },
+    "w7_n150_k33_d6_LP12_S3xC5": {
+        "code_id": "w7_n150_k33_d6_LP12_S3xC5",
+        "n": 150,
+        "k": 33,
+        "d": 6,
+        "d_X": 6,
+        "d_Z": 6,
+        "w": 7,
+        "pareto_status_vs_all_2026": "frontier_nonisomorphic_tie_2026",
+        "pareto_status_vs_published_arxiv_2026": "strictly_undominated_vs_published_arxiv_2026",
+    },
+    "w7_n192_k16_d13_2BGA_D4xC12": {
+        "code_id": "w7_n192_k16_d13_2BGA_D4xC12",
+        "n": 192,
+        "k": 16,
+        "d": 13,
+        "d_X": 13,
+        "d_Z": 13,
+        "w": 7,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w7_n192_k22_d8_LP33_C4wrC2": {
+        "code_id": "w7_n192_k22_d8_LP33_C4wrC2",
+        "n": 192,
+        "k": 22,
+        "d": 8,
+        "d_X": 8,
+        "d_Z": 8,
+        "w": 7,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w7_n240_k20_d12_LP22_Z15rtimesZ4": {
+        "code_id": "w7_n240_k20_d12_LP22_Z15rtimesZ4",
+        "n": 240,
+        "k": 20,
+        "d": 12,
+        "d_X": 12,
+        "d_Z": 12,
+        "w": 7,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w7_n240_k31_d8_LP23_S3xC5": {
+        "code_id": "w7_n240_k31_d8_LP23_S3xC5",
+        "n": 240,
+        "k": 31,
+        "d": 8,
+        "d_X": 8,
+        "d_Z": 8,
+        "w": 7,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w8_n160_k32_d8_LP12_Z16rtimesZ2": {
+        "code_id": "w8_n160_k32_d8_LP12_Z16rtimesZ2",
+        "n": 160,
+        "k": 32,
+        "d": 8,
+        "d_X": 8,
+        "d_Z": 8,
+        "w": 8,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w8_n200_k40_d8_LP12_Q8xC5": {
+        "code_id": "w8_n200_k40_d8_LP12_Q8xC5",
+        "n": 200,
+        "k": 40,
+        "d": 8,
+        "d_X": 8,
+        "d_Z": 8,
+        "w": 8,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w8_n210_k42_d9_LP12_Z21rtimesZ2": {
+        "code_id": "w8_n210_k42_d9_LP12_Z21rtimesZ2",
+        "n": 210,
+        "k": 42,
+        "d": 9,
+        "d_X": 9,
+        "d_Z": 9,
+        "w": 8,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w8_n240_k48_d9_LP12_Z24rtimesZ2": {
+        "code_id": "w8_n240_k48_d9_LP12_Z24rtimesZ2",
+        "n": 240,
+        "k": 48,
+        "d": 9,
+        "d_X": 9,
+        "d_Z": 9,
+        "w": 8,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w8_n240_k50_d8_LP12_GL23": {
+        "code_id": "w8_n240_k50_d8_LP12_GL23",
+        "n": 240,
+        "k": 50,
+        "d": 8,
+        "d_X": 8,
+        "d_Z": 8,
+        "w": 8,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+    "w8_n270_k58_d9_LP12_Z9rtimesZ6": {
+        "code_id": "w8_n270_k58_d9_LP12_Z9rtimesZ6",
+        "n": 270,
+        "k": 58,
+        "d": 9,
+        "d_X": 9,
+        "d_Z": 9,
+        "w": 8,
+        "pareto_status_vs_all_2026": "dominated_by_late_2026_exact",
+        "pareto_status_vs_published_arxiv_2026": "dominated_by_published_arxiv_exact_2026",
+    },
+}
+
+
+def validate_portfolio_completeness(cert_paths: list[str]) -> None:
+    """Require exact 20-code canonical certificate filename set on unfiltered runs."""
+    stems = [Path(p).stem for p in cert_paths]
+    expected_stems = set(EXPECTED_PORTFOLIO_SPECS.keys())
+    if len(stems) != len(set(stems)):
+        dups = sorted({s for s in stems if stems.count(s) > 1})
+        raise ValueError(f"Duplicate certificate filenames detected: {dups}")
+    stem_set = set(stems)
+    missing = sorted(expected_stems - stem_set)
+    extra = sorted(stem_set - expected_stems)
+    if missing or extra or len(stems) != len(expected_stems):
+        details: list[str] = []
+        if missing:
+            details.append(f"missing {len(missing)} canonical certificate(s): {missing}")
+        if extra:
+            details.append(f"unexpected {len(extra)} extra certificate(s): {extra}")
+        raise ValueError(
+            f"Portfolio completeness check failed (found {len(stems)}/{len(expected_stems)}): "
+            + "; ".join(details)
+        )
 
 
 def _reject_json_constant(const: str) -> None:
@@ -362,8 +619,15 @@ def verify_single_certificate(
     comparator_map: dict[tuple[int, int, int, int], list[dict]] | None = None,
 ) -> dict:
     t0 = time.perf_counter()
-    cert = _require_dict(_load_json_strict(cert_path), os.path.basename(cert_path))
-    cid = _require_strict_str(cert["code_id"], f"{os.path.basename(cert_path)}: code_id")
+    cert_path_obj = Path(cert_path)
+    file_stem = cert_path_obj.stem
+    cert = _require_dict(_load_json_strict(cert_path), cert_path_obj.name)
+    cid = _require_strict_str(cert["code_id"], f"{cert_path_obj.name}: code_id")
+    if cid != file_stem:
+        raise ValueError(
+            f"{cert_path_obj.name}: filename stem {file_stem!r} does not match "
+            f"certificate code_id {cid!r} (possible file substitution or rename)"
+        )
     params = _require_dict(cert["parameters"], f"{cid}: parameters")
     n = _require_strict_pos_int(params["n"], f"{cid}: parameters.n")
     k_claimed = _require_strict_pos_int(params["k"], f"{cid}: parameters.k")
@@ -371,6 +635,27 @@ def verify_single_certificate(
     dX_claimed = _require_strict_pos_int(params["d_X"], f"{cid}: parameters.d_X")
     dZ_claimed = _require_strict_pos_int(params["d_Z"], f"{cid}: parameters.d_Z")
     w_claimed = _require_strict_pos_int(params["w"], f"{cid}: parameters.w")
+
+    canonical_spec = EXPECTED_PORTFOLIO_SPECS.get(file_stem)
+    if canonical_spec is not None:
+        if cid != canonical_spec["code_id"]:
+            raise ValueError(
+                f"{cid}: code_id {cid!r} does not match canonical spec {canonical_spec['code_id']!r}"
+            )
+        actual_params = (n, k_claimed, d_claimed, dX_claimed, dZ_claimed, w_claimed)
+        expected_params = (
+            canonical_spec["n"],
+            canonical_spec["k"],
+            canonical_spec["d"],
+            canonical_spec["d_X"],
+            canonical_spec["d_Z"],
+            canonical_spec["w"],
+        )
+        if actual_params != expected_params:
+            raise ValueError(
+                f"{cid}: parameters (n, k, d, d_X, d_Z, w)={actual_params} do not match "
+                f"canonical portfolio spec {expected_params} for {file_stem!r}"
+            )
 
     for opt_int_key in ("row_weight", "col_weight", "tanner_automorphism_group_order"):
         if opt_int_key in params:
@@ -580,6 +865,20 @@ def verify_single_certificate(
             source_tier_filter="published_arxiv",
         )
 
+    if canonical_spec is not None:
+        exp_all = canonical_spec["pareto_status_vs_all_2026"]
+        if claimed_all != exp_all:
+            raise ValueError(
+                f"{cid}: pareto_status_vs_all_2026={claimed_all!r} does not match "
+                f"canonical portfolio spec {exp_all!r}"
+            )
+        exp_pub = canonical_spec["pareto_status_vs_published_arxiv_2026"]
+        if claimed_pub != exp_pub:
+            raise ValueError(
+                f"{cid}: pareto_status_vs_published_arxiv_2026={claimed_pub!r} does not match "
+                f"canonical portfolio spec {exp_pub!r}"
+            )
+
     # 6a. Exact HiGHS MILP re-certification (with matrix-verified automorphisms)
     milp_sec = None
     milp_proven = False
@@ -699,19 +998,29 @@ def main() -> int:
     except Exception as exc:
         print(f"ERROR loading reference baseline/comparator data: {exc}", file=sys.stderr)
         return 1
-    cert_paths = sorted(glob.glob(os.path.join(REPO_DIR, "certificates", "*.json")))
-    if args.code:
-        cert_paths = [p for p in cert_paths if args.code in os.path.basename(p)]
-
-    if not cert_paths:
-        print("ERROR: No certificate files found in certificates/", file=sys.stderr)
+    if args.code is not None and not args.code.strip():
+        print("ERROR: --code must be a non-empty string when provided.", file=sys.stderr)
         return 1
+
+    cert_paths = sorted(glob.glob(os.path.join(REPO_DIR, "certificates", "*.json")))
+    if args.code is not None:
+        cert_paths = [p for p in cert_paths if args.code in os.path.basename(p)]
+        if not cert_paths:
+            print(f"ERROR: No certificate files matching --code {args.code!r} found in certificates/", file=sys.stderr)
+            return 1
+    else:
+        try:
+            validate_portfolio_completeness(cert_paths)
+        except Exception as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
 
     print(f"Verifying {len(cert_paths)} qLDPC certificates against {len(baseline_codes)} public baseline entries (scope: n<=300, w in {{6,7,8}}, k>=2, d>=2)...")
     print(f"{'Code ID':42s} {'w':>2s} {'[[n,k,d]]':>14s} {'Q':>7s} {'GF(2)':>6s} {'MILP(s)':>9s} {'BnB(s)':>8s} {'Tier-2 / Tier-1 Status'}")
     print("-" * 120)
     t_all = time.perf_counter()
     results = []
+    seen_code_ids: dict[str, str] = {}
     for cp in cert_paths:
         try:
             r = verify_single_certificate(
@@ -727,6 +1036,15 @@ def main() -> int:
         except Exception as exc:
             print(f"ERROR verifying {os.path.basename(cp)}: {exc}", file=sys.stderr)
             return 1
+        cid = r["code_id"]
+        if cid in seen_code_ids:
+            print(
+                f"ERROR verifying {os.path.basename(cp)}: duplicate code_id {cid!r} "
+                f"(already loaded from {seen_code_ids[cid]})",
+                file=sys.stderr,
+            )
+            return 1
+        seen_code_ids[cid] = os.path.basename(cp)
         results.append(r)
         ms = f"{r['milp_sec']:.2f}" if r["milp_proven"] else "skip"
         bs = f"{r['bnb_sec']:.3f}" if r["bnb_proven"] else "skip"
@@ -777,6 +1095,16 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.code is None:
+        expected_ids = set(EXPECTED_PORTFOLIO_SPECS.keys())
+        if len(results) != len(expected_ids) or set(seen_code_ids.keys()) != expected_ids:
+            print(
+                f"ERROR: Portfolio verification incomplete: verified {len(results)}/{len(expected_ids)} "
+                f"distinct canonical codes.",
+                file=sys.stderr,
+            )
+            return 1
 
     if (run_milp and n_milp != total_n) or (run_bnb and n_bnb != total_n):
         print("ERROR: One or more requested exact distance proofs did not complete.", file=sys.stderr)

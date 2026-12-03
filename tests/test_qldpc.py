@@ -36,7 +36,13 @@ sys.path.insert(0, REPO_DIR)
 
 from milp_certifier import gf2_rref, css_logical_bases, certify_css_distance_milp, verify_automorphisms
 from hardware_analysis import analyze_tanner_graph
-from verify_qldpc_certificates import rows_to_dense, in_rowspace_gf2, verify_single_certificate
+from verify_qldpc_certificates import (
+    EXPECTED_PORTFOLIO_SPECS,
+    rows_to_dense,
+    in_rowspace_gf2,
+    validate_portfolio_completeness,
+    verify_single_certificate,
+)
 
 
 def make_steane_7_1_3():
@@ -185,11 +191,22 @@ def test_adversarial_overclaimed_distance_rejected():
     cert = json.load(open(cert_paths[0]))
     cert["parameters"]["d"] += 1
     cert["parameters"]["d_X"] += 1
-    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
-        json.dump(cert, tf)
-        tf.flush()
-        with pytest.raises(ValueError):
-            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=True)
+    with tempfile.TemporaryDirectory() as td:
+        # Canonical filename rejects via canonical spec binding
+        cpath = os.path.join(td, f"{cert['code_id']}.json")
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(cert, fh)
+        with pytest.raises(ValueError, match="canonical portfolio spec"):
+            verify_single_certificate(cpath, base_codes, workers=2, run_milp=False, run_bnb=True)
+
+        # Non-canonical custom code_id matching filename still rejects via witness/BnB check
+        custom = json.loads(json.dumps(cert))
+        custom["code_id"] = "custom_overclaimed_d_test"
+        custom_path = os.path.join(td, "custom_overclaimed_d_test.json")
+        with open(custom_path, "w", encoding="utf-8") as fh:
+            json.dump(custom, fh)
+        with pytest.raises(ValueError, match="witness_X"):
+            verify_single_certificate(custom_path, base_codes, workers=2, run_milp=False, run_bnb=True)
 
 
 def test_hardware_analyzer_surface_code():
@@ -252,29 +269,32 @@ def test_adversarial_overclaimed_pareto_status_rejected():
     assert cert["literature_comparison"]["pareto_status_vs_all_2026"] == "dominated_by_late_2026_exact"
     assert cert["literature_comparison"]["pareto_status_vs_published_arxiv_2026"] == "dominated_by_published_arxiv_exact_2026"
     cert["literature_comparison"]["pareto_status_vs_all_2026"] = "strictly_undominated_vs_all_2026"
-    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
-        json.dump(cert, tf)
-        tf.flush()
-        with pytest.raises(ValueError):
-            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+    with tempfile.TemporaryDirectory() as td:
+        cpath = os.path.join(td, f"{cert['code_id']}.json")
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(cert, fh)
+        with pytest.raises(ValueError, match="dominated"):
+            verify_single_certificate(cpath, base_codes, workers=2, run_milp=False, run_bnb=False)
 
     # Flipping non-isomorphic frontier tie w7 [[150,33,6]] -> frontier_isomorphic_2026 MUST fail
     noniso_cert = json.load(open(os.path.join(REPO_DIR, "certificates", "w7_n150_k33_d6_LP12_S3xC5.json")))
     noniso_cert["literature_comparison"]["pareto_status_vs_all_2026"] = "frontier_isomorphic_2026"
-    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
-        json.dump(noniso_cert, tf)
-        tf.flush()
-        with pytest.raises(ValueError):
-            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+    with tempfile.TemporaryDirectory() as td:
+        cpath = os.path.join(td, f"{noniso_cert['code_id']}.json")
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(noniso_cert, fh)
+        with pytest.raises(ValueError, match="isomorphic=False"):
+            verify_single_certificate(cpath, base_codes, workers=2, run_milp=False, run_bnb=False)
 
     # Flipping isomorphic frontier tie w6 [[160,36,6]] -> frontier_nonisomorphic_tie_2026 MUST fail
     iso_cert = json.load(open(os.path.join(REPO_DIR, "certificates", "w6_n160_k36_d6_LP12_Z8rtimesZ4.json")))
     iso_cert["literature_comparison"]["pareto_status_vs_all_2026"] = "frontier_nonisomorphic_tie_2026"
-    with tempfile.NamedTemporaryFile("w", suffix=".json") as tf:
-        json.dump(iso_cert, tf)
-        tf.flush()
-        with pytest.raises(ValueError):
-            verify_single_certificate(tf.name, base_codes, workers=2, run_milp=False, run_bnb=False)
+    with tempfile.TemporaryDirectory() as td:
+        cpath = os.path.join(td, f"{iso_cert['code_id']}.json")
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(iso_cert, fh)
+        with pytest.raises(ValueError, match="isomorphic external comparator"):
+            verify_single_certificate(cpath, base_codes, workers=2, run_milp=False, run_bnb=False)
 
 
 def test_verifier_python_OB_rejects_tie_swaps_and_tampering():
@@ -643,3 +663,194 @@ def test_portfolio_mutual_pareto_optimality():
                 and pb["d"] >= pa["d"]
             )
             assert not dominated, f"{a['code_id']} is dominated by {b['code_id']}!"
+
+
+def test_expected_portfolio_specs_matches_all_20_certificates():
+    """Verify EXPECTED_PORTFOLIO_SPECS binds all 20 canonical filenames to exact specs."""
+    from pathlib import Path
+
+    cert_paths = sorted(glob.glob(os.path.join(REPO_DIR, "certificates", "*.json")))
+    assert len(EXPECTED_PORTFOLIO_SPECS) == 20
+    assert len(cert_paths) == 20
+    validate_portfolio_completeness(cert_paths)
+
+    for cp in cert_paths:
+        stem = Path(cp).stem
+        assert stem in EXPECTED_PORTFOLIO_SPECS
+        spec = EXPECTED_PORTFOLIO_SPECS[stem]
+        cert = json.load(open(cp, encoding="utf-8"))
+        p = cert["parameters"]
+        lc = cert["literature_comparison"]
+        assert cert["code_id"] == stem == spec["code_id"]
+        assert (p["n"], p["k"], p["d"], p["d_X"], p["d_Z"], p["w"]) == (
+            spec["n"],
+            spec["k"],
+            spec["d"],
+            spec["d_X"],
+            spec["d_Z"],
+            spec["w"],
+        )
+        assert lc["pareto_status_vs_all_2026"] == spec["pareto_status_vs_all_2026"]
+        assert lc["pareto_status_vs_published_arxiv_2026"] == spec["pareto_status_vs_published_arxiv_2026"]
+
+    with pytest.raises(ValueError, match="missing 1"):
+        validate_portfolio_completeness(cert_paths[:-1])
+    with pytest.raises(ValueError, match="missing 20"):
+        validate_portfolio_completeness([])
+    with pytest.raises(ValueError, match="Duplicate"):
+        validate_portfolio_completeness(cert_paths + [cert_paths[0]])
+    with pytest.raises(ValueError, match="unexpected 1"):
+        validate_portfolio_completeness(cert_paths + ["/tmp/extra_noncanonical_code.json"])
+
+
+def test_verifier_python_OB_rejects_file_substitution_and_spec_mismatch():
+    """
+    Replacing w6_n126_k14_d8_LP33_Z7rtimesZ3.json with w6_n200_k44_d6_LP12_D4xC5.json
+    MUST exit 1 under `python3 -OB` on BOTH unfiltered portfolio runs AND `--code w6_n126`,
+    even if an attacker also rewrites `code_id` inside the substituted file.
+    """
+    import shutil
+
+    src_200 = "w6_n200_k44_d6_LP12_D4xC5.json"
+    dst_126 = "w6_n126_k14_d8_LP33_Z7rtimesZ3.json"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        shutil.copy2(
+            os.path.join(REPO_DIR, "verify_qldpc_certificates.py"),
+            os.path.join(tmpdir, "verify_qldpc_certificates.py"),
+        )
+        shutil.copytree(os.path.join(REPO_DIR, "src"), os.path.join(tmpdir, "src"))
+        shutil.copytree(os.path.join(REPO_DIR, "results"), os.path.join(tmpdir, "results"))
+        cert_dir = os.path.join(tmpdir, "certificates")
+        shutil.copytree(os.path.join(REPO_DIR, "certificates"), cert_dir)
+        verifier = os.path.join(tmpdir, "verify_qldpc_certificates.py")
+
+        # Baseline: valid unfiltered 20/20 portfolio passes under python3 -OB
+        proc_valid = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "4"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_valid.returncode == 0, f"Valid 20/20 failed under -OB: {proc_valid.stderr}"
+        assert "20/20 PASSED" in proc_valid.stdout
+        assert "4/4 FRONTIER TIES VERIFIED" in proc_valid.stdout
+
+        # 1. Direct file substitution: cp w6_n200...json w6_n126...json
+        shutil.copy2(os.path.join(cert_dir, src_200), os.path.join(cert_dir, dst_126))
+
+        proc_unfiltered = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "4"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_unfiltered.returncode == 1, (
+            f"Substituted file unexpectedly exited {proc_unfiltered.returncode} unfiltered under -OB!\n"
+            f"stdout:\n{proc_unfiltered.stdout}\nstderr:\n{proc_unfiltered.stderr}"
+        )
+        assert "does not match certificate code_id" in proc_unfiltered.stderr
+
+        proc_filtered = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "4", "--code", "w6_n126"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_filtered.returncode == 1, (
+            f"Substituted file unexpectedly exited {proc_filtered.returncode} with --code w6_n126 under -OB!\n"
+            f"stdout:\n{proc_filtered.stdout}\nstderr:\n{proc_filtered.stderr}"
+        )
+        assert "does not match certificate code_id" in proc_filtered.stderr
+
+        # 2. Forged code_id substitution: overwrite code_id inside copied w6_n200 to match w6_n126 stem
+        forged = json.load(open(os.path.join(cert_dir, src_200), encoding="utf-8"))
+        forged["code_id"] = "w6_n126_k14_d8_LP33_Z7rtimesZ3"
+        with open(os.path.join(cert_dir, dst_126), "w", encoding="utf-8") as fh:
+            json.dump(forged, fh)
+
+        for extra_args in ([], ["--code", "w6_n126"]):
+            proc_forged = subprocess.run(
+                [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "4", *extra_args],
+                capture_output=True,
+                text=True,
+            )
+            assert proc_forged.returncode == 1, (
+                f"Forged code_id substitution ({extra_args}) unexpectedly exited {proc_forged.returncode}!\n"
+                f"stdout:\n{proc_forged.stdout}\nstderr:\n{proc_forged.stderr}"
+            )
+            assert "canonical portfolio spec" in proc_forged.stderr
+
+        # 3. Non-canonical renamed file with mismatched code_id under --code MUST also exit 1
+        renamed_path = os.path.join(cert_dir, "w6_custom_renamed.json")
+        shutil.copy2(os.path.join(cert_dir, src_200), renamed_path)
+        proc_renamed = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", "w6_custom_renamed"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_renamed.returncode == 1
+        assert "does not match certificate code_id" in proc_renamed.stderr
+
+
+def test_verifier_python_OB_rejects_incomplete_empty_and_extra_portfolio():
+    """
+    Unfiltered verifier runs under `python3 -OB` MUST reject:
+      - 19-of-20 missing certificate directory (RC=1),
+      - 21-of-20 extra certificate directory (RC=1),
+      - 0-of-20 empty certificate directory (RC=1),
+      - empty `--code ""` bypass attempt (RC=1).
+    """
+    import shutil
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        shutil.copy2(
+            os.path.join(REPO_DIR, "verify_qldpc_certificates.py"),
+            os.path.join(tmpdir, "verify_qldpc_certificates.py"),
+        )
+        shutil.copytree(os.path.join(REPO_DIR, "src"), os.path.join(tmpdir, "src"))
+        shutil.copytree(os.path.join(REPO_DIR, "results"), os.path.join(tmpdir, "results"))
+        cert_dir = os.path.join(tmpdir, "certificates")
+        shutil.copytree(os.path.join(REPO_DIR, "certificates"), cert_dir)
+        verifier = os.path.join(tmpdir, "verify_qldpc_certificates.py")
+
+        # 1. Missing 19-of-20 portfolio MUST exit 1 under python3 -OB
+        missing_target = os.path.join(cert_dir, "w6_n126_k14_d8_LP33_Z7rtimesZ3.json")
+        os.remove(missing_target)
+        proc_19 = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_19.returncode == 1, f"19/20 portfolio unexpectedly exited {proc_19.returncode}: {proc_19.stdout}"
+        assert "found 19/20" in proc_19.stderr
+        assert "w6_n126_k14_d8_LP33_Z7rtimesZ3" in proc_19.stderr
+
+        # Empty --code "" MUST NOT bypass portfolio completeness
+        proc_empty_flag = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2", "--code", ""],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_empty_flag.returncode == 1
+        assert "non-empty" in proc_empty_flag.stderr
+
+        # 2. Extra 21-of-20 portfolio MUST exit 1 under python3 -OB
+        shutil.copy2(os.path.join(REPO_DIR, "certificates", "w6_n126_k14_d8_LP33_Z7rtimesZ3.json"), missing_target)
+        extra_path = os.path.join(cert_dir, "w6_extra_unlisted.json")
+        shutil.copy2(os.path.join(cert_dir, "w6_n200_k44_d6_LP12_D4xC5.json"), extra_path)
+        proc_21 = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_21.returncode == 1, f"21/20 portfolio unexpectedly exited {proc_21.returncode}: {proc_21.stdout}"
+        assert "found 21/20" in proc_21.stderr
+        assert "w6_extra_unlisted" in proc_21.stderr
+
+        # 3. Empty 0-of-20 certificate directory MUST exit 1 under python3 -OB
+        for fp in glob.glob(os.path.join(cert_dir, "*.json")):
+            os.remove(fp)
+        proc_0 = subprocess.run(
+            [sys.executable, "-OB", verifier, "--skip-milp", "--workers", "2"],
+            capture_output=True,
+            text=True,
+        )
+        assert proc_0.returncode == 1, f"Empty cert dir unexpectedly exited {proc_0.returncode}: {proc_0.stdout}"
+        assert "found 0/20" in proc_0.stderr
