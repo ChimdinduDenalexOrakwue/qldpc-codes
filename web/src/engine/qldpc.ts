@@ -611,9 +611,9 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
       'Blends how many logical qubits fit (k/n) with error strength (d²). Surface codes score near Q = 1. Our proven qLDPC codes reach Q = 13 to 17.4.',
   },
   {
-    term: 'CSS checks (bit-flip and phase-flip)',
+    term: 'CSS checks (X checks and Z checks)',
     definition:
-      'Quantum data has two error types: X (bit flips) and Z (phase flips). Every X check and Z check share an even number of qubits so measuring one never breaks the other.',
+      'Quantum data has two error types: X (bit flips) and Z (phase flips). X checks detect Z (phase-flip) errors, and Z checks detect X (bit-flip) errors. Every X check and Z check share an even number of qubits so measuring one never breaks the other.',
   },
   {
     term: 'Lifted Product & 2BGA code families',
@@ -628,7 +628,7 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: 'Pareto frontier (two-tier check)',
     definition:
-      'A code sits on the frontier when no rival at the same or lower weight uses fewer qubits (n) with at least as many logical qubits (k) and distance (d). We check against 584 codes in 20 papers and 826 total public codes.',
+      'A code sits on the frontier if no rival is as good or better on weight (w), qubits (n), logical qubits (k), and distance (d), and better on one. We check against 584 codes in 20 papers and 826 total public codes.',
   },
   {
     term: 'Code-capacity noise & BP-OSD decoding',

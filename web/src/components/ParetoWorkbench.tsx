@@ -69,13 +69,13 @@ function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; to
       label: 'DISTINCT TIE',
       cls: 'all-2026',
       tooltip:
-        'Beats all 584 codes from 20 research papers. On qecchallenge.com, it ties a public code with the same [[150, 33, 6]] numbers, but graph tests (pynauty) prove it is a distinct check graph.',
+        'No code from the 20 papers matches or beats it on every metric (n, k, d, and w). So it is undominated across all 584 paper baselines. It strictly dominates 7 of them. On qecchallenge.com it ties a public [[150, 33, 6]] code, but graph tests (pynauty) prove its check graph is distinct.',
     };
   }
   if (code.pareto_status === 'frontier_isomorphic_2026') {
     const arxivSuffix =
       code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026'
-        ? ' Strictly undominated across the 20 research papers alone.'
+        ? ' No paper code matches or beats it on every metric, so it is undominated across all 584 paper baselines.'
         : '';
     return {
       label: 'KNOWN EQUIV.',
@@ -88,16 +88,16 @@ function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; to
       label: 'PAPER FRONTIER',
       cls: 'exact-2026',
       tooltip: code.dominated_by_note
-        ? `Beats all 584 codes from 20 published and arXiv papers. Later beaten on the Nov 2026 qecchallenge.com leaderboard by ${code.dominated_by_note}.`
-        : 'Beats all 584 codes from 20 published and arXiv papers. Later beaten on qecchallenge.com.',
+        ? `No code from the 20 papers matches or beats it on every metric. So it is undominated across all 584 paper baselines. Later beaten on the Nov 2026 qecchallenge.com board by ${code.dominated_by_note}.`
+        : 'No code from the 20 papers matches or beats it on every metric. So it is undominated across all 584 paper baselines. Later beaten on qecchallenge.com.',
     };
   }
   return {
     label: 'BENCHMARK',
     cls: 'certified-2026',
     tooltip: code.dominated_by_note
-      ? `Proven-distance benchmark code. Newer 2026 exact codes beat it on the frontier (${code.dominated_by_note}).`
-      : 'Proven-distance benchmark code beaten by newer 2026 exact codes.',
+      ? `Proven-distance benchmark code. Exact codes in the 2026 corpus beat it on the frontier (${code.dominated_by_note}).`
+      : 'Proven-distance benchmark code beaten by exact codes in the 2026 corpus.',
   };
 }
 
@@ -343,7 +343,7 @@ export function ParetoWorkbench({
           </>
         )}
 
-        {/* 572-code 2021–2026 Literature Cloud (clipped cleanly to [40,300] x [0,qMax]) */}
+        {/* 826-code 2021–2026 Literature Cloud (clipped cleanly to [40,300] x [0,qMax]) */}
         <g clipPath={`url(#${clipId})`}>
           {LITERATURE_CODES.map((entry, idx) => {
             if (entry.n < N_MIN || entry.n > N_MAX || entry.kd2_over_n < Q_MIN || entry.kd2_over_n > qMax) {
@@ -906,7 +906,7 @@ export function ParetoWorkbench({
                   <span className="plot-axis-label mono">Efficiency (Q = k·d²/n) vs. physical qubits (n)</span>
                   <InfoTooltip
                     ariaLabel="What is Efficiency Q?"
-                    content="Higher Q means more logical qubits (k) and stronger distance (d) per physical qubit (n). A code sits on the Pareto frontier if no rival at the same or lower check weight uses fewer qubits with at least as many logical qubits and distance."
+                    content="Higher Q means more logical qubits (k) and stronger distance (d) per physical qubit (n). A code sits on the Pareto frontier if no rival is as good or better on check weight (w), qubits (n), logical qubits (k), and distance (d), and better on one."
                   />
                 </span>
                 <span className="selected-pill-tag mono">

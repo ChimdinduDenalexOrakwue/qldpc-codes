@@ -35,14 +35,16 @@ export function InfoTooltip({
       const wrap = wrapRef.current;
       if (!el || !wrap) return;
       const triggerRect = wrap.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
       const pad = 12;
 
       el.style.position = 'fixed';
       el.style.right = 'auto';
       el.style.bottom = 'auto';
       el.style.transform = 'none';
+      el.style.maxHeight = `${Math.max(120, vh - pad * 2)}px`;
+      el.style.overflowY = 'auto';
 
       const popRect = el.getBoundingClientRect();
       const popW = popRect.width;

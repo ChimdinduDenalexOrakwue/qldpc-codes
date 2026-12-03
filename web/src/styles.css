@@ -280,6 +280,8 @@ input {
   left: 0;
   width: max-content;
   max-width: min(356px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
   background: var(--color-ink-primary);
   border: 1px solid #3D4657;
   border-radius: var(--radius-md);

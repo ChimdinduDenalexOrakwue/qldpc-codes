@@ -329,8 +329,8 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               />
             </h2>
             <p className="section-intro">
-              Each code uses two sparse binary checklists: X-checks spot bit flips and Z-checks spot phase flips. Click
-              any qubit node on the right to inspect its local checks.
+              Each code uses two sparse binary checklists: X checks detect Z (phase-flip) errors, and Z checks detect X
+              (bit-flip) errors. Click any qubit node on the right to inspect its local checks.
             </p>
           </div>
 
