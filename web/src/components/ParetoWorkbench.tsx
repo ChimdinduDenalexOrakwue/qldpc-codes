@@ -173,7 +173,9 @@ export function ParetoWorkbench({
   const grossMetricPrimary = isLowerThanGross
     ? formatRatio(grossVsSelected)
     : formatRatio(selectedLer5 / GROSS_LER_5);
-  const grossMetricSub = isLowerThanGross ? 'lower/qubit at 5%' : 'higher/qubit at 5%';
+  const grossMetricSub = isLowerThanGross
+    ? 'lower per logical qubit at 5%'
+    : 'higher per logical qubit at 5%';
   const guaranteedFixes = Math.floor((selectedCode.d - 1) / 2);
 
   // Mode 2 simulator evaluated values at physicalP
@@ -199,9 +201,9 @@ export function ParetoWorkbench({
     if (crownEval.measured) {
       const blkRatio =
         crownEval.blockFails > 0 ? grossEval.blockFails / crownEval.blockFails : 0;
-      return `${crownEval.blockFails}/10k vs ${grossEval.blockFails}/10k block (${formatRatio(blkRatio)} block · ${formatRatio(vsGross)}/logical vs. Gross) · ${formatRatio(vsSurf)} vs. Surface-121`;
+      return `${crownEval.blockFails}/10k vs ${grossEval.blockFails}/10k block (${formatRatio(blkRatio)} block · ${formatRatio(vsGross)} per logical qubit vs. Gross) · ${formatRatio(vsSurf)} vs. Surface-121`;
     }
-    return `Interpolated at p = ${physicalPPercent}%: ~${formatRatio(vsGross)}/logical vs. IBM [[144,12,12]] · ~${formatRatio(vsSurf)} vs. Surface-121`;
+    return `Interpolated at p = ${physicalPPercent}%: ~${formatRatio(vsGross)} per logical qubit vs. IBM [[144,12,12]] · ~${formatRatio(vsSurf)} vs. Surface-121`;
   }, [crownEval, grossEval, surfaceEval, physicalPPercent]);
 
   // Pareto SVG renderer (shared geometry parameterized for Desktop vs Mobile)
@@ -980,7 +982,7 @@ export function ParetoWorkbench({
                     <span>vs. IBM Gross (2024)</span>
                     <InfoTooltip
                       ariaLabel="About comparison against IBM Gross code"
-                      content={`Simulated code-capacity noise at p = 5% (10,000 runs): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}). Per-logical rate is ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
+                      content={`Simulated code-capacity noise at p = 5% (10,000 runs): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}). Per-logical-qubit rate is ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
                     />
                   </div>
                   <div className="scorecard-value-row">

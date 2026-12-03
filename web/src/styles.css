@@ -2026,6 +2026,8 @@ input {
 
   .scorecard-pct {
     font-size: 10.5px;
+    white-space: normal;
+    line-height: 14px;
   }
 
   .hide-mobile-col {

@@ -38,7 +38,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_240,
     widthPct: (LER_240 / LER_SURFACE) * 100,
     color: '#16735B',
-    callout: `${PT5_240.block_fails}/10k blocks · ${(PT5_GROSS.block_fails / PT5_240.block_fails).toFixed(1)}× block · ${(LER_GROSS / LER_240).toFixed(1)}×/qubit vs. Gross`,
+    callout: `${PT5_240.block_fails}/10k blocks · ${(PT5_GROSS.block_fails / PT5_240.block_fails).toFixed(1)}× block · ${(LER_GROSS / LER_240).toFixed(1)}× per logical qubit vs. Gross`,
     bold: true,
   },
   {
@@ -47,7 +47,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_192,
     widthPct: (LER_192 / LER_SURFACE) * 100,
     color: '#2457C5',
-    callout: `${PT5_192.block_fails}/10k blocks · ${(PT5_GROSS.block_fails / PT5_192.block_fails).toFixed(1)}× block · ${(LER_GROSS / LER_192).toFixed(1)}×/qubit vs. Gross`,
+    callout: `${PT5_192.block_fails}/10k blocks · ${(PT5_GROSS.block_fails / PT5_192.block_fails).toFixed(1)}× block · ${(LER_GROSS / LER_192).toFixed(1)}× per logical qubit vs. Gross`,
     bold: true,
   },
   {
@@ -64,7 +64,7 @@ const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
     ler: LER_SURFACE,
     widthPct: 100,
     color: '#B8B5AA',
-    callout: `${PT5_SURFACE.block_fails}/10k blocks · ${(LER_SURFACE / LER_240).toFixed(1)}× higher per qubit`,
+    callout: `${PT5_SURFACE.block_fails}/10k blocks · ${(LER_SURFACE / LER_240).toFixed(1)}× higher per logical qubit`,
   },
 ];
 
