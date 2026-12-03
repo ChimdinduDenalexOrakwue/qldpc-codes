@@ -275,9 +275,9 @@ input {
 }
 
 .info-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: max-content;
   max-width: min(356px, calc(100vw - 24px));
   background: var(--color-ink-primary);
@@ -289,7 +289,7 @@ input {
   font-size: 12.5px;
   line-height: 18px;
   color: var(--color-bg-canvas);
-  z-index: 60;
+  z-index: 9999;
   text-transform: none;
   letter-spacing: 0;
   white-space: normal;
@@ -455,7 +455,8 @@ input {
 
 .heading-inline-tip .info-popover-wrap {
   margin-left: 8px;
-  transform: translateY(-2px);
+  position: relative;
+  top: -2px;
 }
 
 .workbench-heading-block {

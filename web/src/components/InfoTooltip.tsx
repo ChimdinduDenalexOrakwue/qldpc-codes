@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { InfoIcon } from './Icons.tsx';
 
 interface InfoTooltipProps {
@@ -76,7 +77,12 @@ export function InfoTooltip({
   useEffect(() => {
     if (!open) return;
     const handleOutside = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        wrapRef.current &&
+        !wrapRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
         setPinned(false);
         setHovered(false);
         setFocused(false);
@@ -105,6 +111,24 @@ export function InfoTooltip({
     .filter(Boolean)
     .join(' ');
 
+  const popoverNode =
+    open && typeof document !== 'undefined'
+      ? createPortal(
+          <span
+            ref={popoverRef}
+            id={tipId}
+            className={`info-popover ${align}`}
+            role="tooltip"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+          >
+            {title && <strong className="info-popover-title">{title}</strong>}
+            {content}
+          </span>,
+          document.body,
+        )
+      : null;
+
   return (
     <span
       ref={wrapRef}
@@ -113,7 +137,8 @@ export function InfoTooltip({
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
-        if (!wrapRef.current?.contains(e.relatedTarget as Node | null)) {
+        const next = e.relatedTarget as Node | null;
+        if (!wrapRef.current?.contains(next) && !popoverRef.current?.contains(next)) {
           setFocused(false);
         }
       }}
@@ -132,12 +157,7 @@ export function InfoTooltip({
         {triggerText && <span>{triggerText}</span>}
         <InfoIcon />
       </button>
-      {open && (
-        <span ref={popoverRef} id={tipId} className={`info-popover ${align}`} role="tooltip">
-          {title && <strong className="info-popover-title">{title}</strong>}
-          {content}
-        </span>
-      )}
+      {popoverNode}
     </span>
   );
 }
