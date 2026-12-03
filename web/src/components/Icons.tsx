@@ -303,7 +303,7 @@ export function HeroQldpcSvgDesktop() {
         letterSpacing="0.06em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        02 · CERTIFIED qLDPC
+        02 · PROVEN qLDPC
       </text>
       <text
         x="628"
@@ -324,7 +324,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="Instrument Sans, sans-serif"
       >
-        Sparse Tanner lattice · 16 logical qubits
+        Sparse checks · 16 logical qubits
       </text>
 
       {/* Non-local coupler arcs */}
@@ -443,11 +443,11 @@ export function HeroQldpcSvgDesktop() {
         y="226.5"
         textAnchor="middle"
         fill="#16735B"
-        fontSize="9.8"
+        fontSize="9.6"
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        10/10k block errs at 5% (7.4× vs Gross)
+        10/10k errors at 5% (7.4× vs. Gross)
       </text>
     </svg>
   );

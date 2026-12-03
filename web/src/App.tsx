@@ -117,17 +117,18 @@ export function App() {
           <div className="container">
             <div className="hero-grid">
               <div className="hero-copy-col">
-                <p className="hero-eyebrow mono">TWO-SOLVER CERTIFIED QUANTUM LDPC CODES</p>
-                <h1 className="hero-title">Exact-distance-certified finite-length qLDPC codes</h1>
+                <p className="hero-eyebrow mono">PROVEN QUANTUM ERROR CODES</p>
+                <h1 className="hero-title">Quantum memory codes with proven error limits</h1>
                 <p className="hero-subtitle">
-                  Twenty mutually Pareto-optimal Calderbank–Shor–Steane (CSS) codes (72–280 physical qubits, w ∈{' '}
-                  {'{6, 7, 8}'}) independently proven exact by SciPy HiGHS MILP and zero-symmetry C++20
-                  branch-and-bound, reconciled against 826 public baselines (20 papers + qecchallenge.com).
+                  Quantum bits lose data fast from stray noise. Error codes protect them by spreading safe logical
+                  qubits across many physical ones. A code&apos;s <strong>distance</strong> sets how many flips it can
+                  catch at once. Random search only guesses that limit. Inspect 20 codes here whose exact distance is
+                  proven by two math solvers and checked against 826 public codes.
                 </p>
 
                 <div className="hero-actions desktop-only-flex">
                   <a href="#explorer" className="primary-btn" onClick={() => setActiveNav('explorer')}>
-                    Explore 20 certified codes ↓
+                    Explore 20 proven codes ↓
                   </a>
                   <a
                     href="https://doi.org/10.5281/zenodo.24727878"
@@ -155,7 +156,7 @@ export function App() {
                     align="right"
                     ariaLabel="Why do quantum error codes matter?"
                     triggerText="Why do quantum error codes matter?"
-                    content="Physical qubits lose information quickly from stray noise. Quantum error-correcting codes spread logical qubits across many physical qubits using parity checks. Standard surface codes spend 100+ physical qubits per logical qubit; low-weight qLDPC codes protect 16–60 logical qubits in a single compact block."
+                    content="Real qubits flip easily from tiny bursts of heat or light. Standard 2D surface codes need over 100 physical qubits to guard just 1 logical qubit. Low-weight qLDPC codes pack 6 to 60 safe logical qubits into one compact block (72 to 280 physical qubits) while keeping each parity check small (weight 6 to 8)."
                   />
                 </div>
 
@@ -164,7 +165,7 @@ export function App() {
                   className="primary-btn mobile-hero-cta mobile-only-block"
                   onClick={() => setActiveNav('explorer')}
                 >
-                  Explore 20 certified codes ↓
+                  Explore 20 proven codes ↓
                 </a>
               </div>
             </div>

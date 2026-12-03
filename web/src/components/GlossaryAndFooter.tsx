@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { GLOSSARY_ITEMS } from '../engine/qldpc.ts';
+import { GLOSSARY_ITEMS, TECHNICAL_DETAIL_ITEMS } from '../engine/qldpc.ts';
 import { BookIcon, DocIcon, GitHubIcon, IndexGridIcon, XLogoIcon } from './Icons.tsx';
 
 export function GlossaryAndFooter() {
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [techOpen, setTechOpen] = useState(false);
 
   return (
     <>
       <section className="glossary-drawer-section">
-        <div className="container">
+        <div className="container drawer-stack">
           <div className="glossary-card">
             <button
               type="button"
@@ -32,6 +33,36 @@ export function GlossaryAndFooter() {
                     <div key={item.term}>
                       <div className="glossary-term">{item.term}</div>
                       <div className="glossary-def">{item.definition}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="glossary-card">
+            <button
+              type="button"
+              className="drawer-trigger"
+              aria-expanded={techOpen}
+              onClick={() => setTechOpen((v) => !v)}
+            >
+              <span className="drawer-title-wrap">
+                <DocIcon color="#646E7D" />
+                <span className="drawer-title">Technical details &amp; proof methods</span>
+              </span>
+              <span className="drawer-icon" aria-hidden="true">
+                {techOpen ? '−' : '+'}
+              </span>
+            </button>
+
+            {techOpen && (
+              <div className="drawer-body">
+                <div className="glossary-grid">
+                  {TECHNICAL_DETAIL_ITEMS.map((item) => (
+                    <div key={item.heading}>
+                      <div className="glossary-term">{item.heading}</div>
+                      <div className="glossary-def">{item.body}</div>
                     </div>
                   ))}
                 </div>

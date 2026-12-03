@@ -320,14 +320,18 @@ export function TannerInspector({ code }: TannerInspectorProps) {
     <section id="inspector" className="inspector-section">
       <div className="container">
         <div className="inspector-header-row">
-          <div className="heading-with-tip">
-            <h2 className="section-title inspector-title">
-              Check matrix &amp; Tanner graph — {formatParams(code)}
+          <div className="workbench-heading-block">
+            <h2 className="section-title inspector-title heading-inline-tip">
+              <span>Check matrix &amp; graph — {formatParams(code)}</span>
+              <InfoTooltip
+                ariaLabel="About the Check Matrix and Graph Inspector"
+                content="Shows the real sparse X and Z parity-check tables from the certificate JSON. Your browser checks right now that every X check and Z check share an even number of qubits (mod 2)."
+              />
             </h2>
-            <InfoTooltip
-              ariaLabel="About the Check Matrix and Tanner Graph Inspector"
-              content="Displays the authentic sparse binary X and Z parity-check matrices extracted from the machine-verified certificate, checking CSS orthogonality (mod 2) live in the browser."
-            />
+            <p className="section-intro">
+              Each code uses two sparse binary checklists: X-checks spot bit flips and Z-checks spot phase flips. Click
+              any qubit node on the right to inspect its local checks.
+            </p>
           </div>
 
           <button
@@ -378,8 +382,8 @@ export function TannerInspector({ code }: TannerInspectorProps) {
                     Parity-check sparsity (H<sub>X</sub> / H<sub>Z</sub>)
                   </span>
                   <InfoTooltip
-                    ariaLabel="About X and Z parity-check sparsity spy-plot"
-                    content={`Every row of the X-check matrix (${code.m_X}×${code.n}, terracotta) and Z-check matrix (${code.m_Z}×${code.n}, cobalt) has check weight at most ${code.w}. Vertical hairlines mark shared qubits between check 0 of each matrix.`}
+                    ariaLabel="About X and Z parity-check grid"
+                    content={`Each colored dot is a 1 in the check table (${code.m_X}×${code.n} terracotta for X, ${code.m_Z}×${code.n} cobalt for Z). Every row touches at most ${code.w} qubits. Green dashed lines mark qubits shared by X0 and Z0.`}
                   />
                 </span>
                 <span className="gf2-live-badge mono">
@@ -491,7 +495,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
                   <InfoTooltip
                     align="right"
                     ariaLabel="About local Tanner graph neighborhood"
-                    content={`Shows every X-check and Z-check incident to qubit q${neighborhood.focusQubit} (degree ${neighborhood.xChecks.length}X + ${neighborhood.zChecks.length}Z) and verifies even pairwise overlap |X_i ∩ Z_j| mod 2 = 0. Click any qubit node to re-center.`}
+                    content={`Shows every X-check and Z-check linked to qubit q${neighborhood.focusQubit} (${neighborhood.xChecks.length} X and ${neighborhood.zChecks.length} Z checks). Every X/Z pair shares an even number of qubits so checks never disrupt each other. Click any qubit box to recenter.`}
                   />
                 </span>
 

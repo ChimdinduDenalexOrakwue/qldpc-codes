@@ -189,21 +189,21 @@ export function formatFamilyTooltip(code: CertifiedCode): string {
   let familyName = 'Lifted Product (LP)';
   if (code.template.startsWith('2BGA')) {
     familyName = isCoset
-      ? 'Coset Two-Block Group Algebra (Coset-2BGA, non-normal subgroup action)'
-      : 'Two-Block Group Algebra (2BGA)';
+      ? 'Coset Two-Block Group Algebra code (built from a non-normal subgroup)'
+      : 'Two-Block Group Algebra code (2BGA)';
   } else if (code.template.startsWith('LP12')) {
     familyName = 'High-rate Lifted Product LP(1×2, 2×1)';
   } else if (code.template.startsWith('LP22')) {
     familyName = isCoset
-      ? 'Coset Lifted Product LP(2×2, 1×1) over a non-normal subgroup'
+      ? 'Coset Lifted Product LP(2×2, 1×1) built from a non-normal subgroup'
       : 'Lifted Product LP(2×2, 1×1)';
   } else if (code.template.startsWith('LP23')) {
     familyName = 'Lifted Product LP(2×3, 2×1)';
   } else if (code.template.startsWith('LP33')) {
     familyName = 'Lifted Product LP(3×3, 1×1)';
   }
-  const iso = code.isomorphic_note ? ` ${code.isomorphic_note}.` : '';
-  return `${familyName} constructed over symmetry group ${grp}.${iso}`;
+  const iso = code.isomorphic_note ? ` Note: ${code.isomorphic_note}.` : '';
+  return `${familyName} built from symmetry group ${grp}.${iso}`;
 }
 
 export function getWeightColor(w: number): string {
@@ -552,9 +552,9 @@ export const SIMULATOR_SERIES: ReadonlyArray<SimulatorSeries> = [
   },
   {
     id: 'Bravyi2024_BB_144_12_12',
-    label: 'IBM Gross [[144, 12, 12]] (2024)',
+    label: 'IBM Gross',
     shortLabel: 'IBM Gross',
-    params: 'w = 6',
+    params: '[[144,12,12]] · w=6',
     w: 6,
     n: 144,
     k: 12,
@@ -566,9 +566,9 @@ export const SIMULATOR_SERIES: ReadonlyArray<SimulatorSeries> = [
   },
   {
     id: 'Surface_121_1_11',
-    label: 'Surface-121 [[121, 1, 11]]',
+    label: 'Surface-121',
     shortLabel: 'Surface-121',
-    params: 'w = 4',
+    params: '[[121,1,11]] · w=4',
     w: 4,
     n: 121,
     k: 1,
@@ -593,52 +593,76 @@ export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
     term: 'Physical vs. logical qubits (n, k)',
     definition:
-      'Physical qubits (n) are noisy hardware elements. Error-correcting codes spread protected logical qubits (k) across the block so local flips can be detected and reversed.',
+      'Physical qubits (n) are noisy hardware parts. Error codes spread k safe logical qubits across them so local flips get caught and fixed.',
   },
   {
     term: 'Code distance (d)',
     definition:
-      'Minimum number of single-qubit flips needed to cause an undetected logical error. Larger distance suppresses failure rates exponentially below threshold.',
+      'The fewest single-qubit flips that can sneak past all checks and corrupt stored data. A code with distance d fixes up to ⌊(d−1)/2⌋ errors at once.',
   },
   {
-    term: 'Stabilizer check weight (w)',
+    term: 'Check weight (w)',
     definition:
-      'Maximum number of physical qubits measured by a single parity check. Lower weight (w = 6–8) means shorter measurement circuits and less crosstalk on hardware.',
+      'The most physical qubits touched by one parity check. Keeping w small (6 to 8) makes hardware circuits shorter and cuts stray noise.',
   },
   {
-    term: 'Efficiency metric Q = k·d²/n',
+    term: 'Efficiency score Q = k·d²/n',
     definition:
-      'Combines encoding rate (k/n) and error suppression power (d²) into a single dimensionless figure of merit. Surface codes sit near Q = 1; certified qLDPC codes reach Q = 13–17.4.',
+      'Blends how many logical qubits fit (k/n) with error strength (d²). Surface codes score near Q = 1. Our proven qLDPC codes reach Q = 13 to 17.4.',
   },
   {
-    term: 'CSS orthogonality (Calderbank–Shor–Steane)',
+    term: 'CSS checks (bit-flip and phase-flip)',
     definition:
-      'Every X parity check and every Z parity check must overlap on an even number of physical qubits (orthogonal mod 2) so quantum bit-flip and phase-flip checks can be measured without disturbing each other.',
+      'Quantum data has two error types: X (bit flips) and Z (phase flips). Every X check and Z check share an even number of qubits so measuring one never breaks the other.',
   },
   {
-    term: 'Algebraic families (LP & 2BGA)',
+    term: 'Lifted Product & 2BGA code families',
     definition:
-      'Lifted Product (LP12, LP22, LP23, LP33) and Two-Block Group Algebra (2BGA) codes build sparse parity-check matrices from finite symmetry groups (and non-normal coset actions) to avoid short error cycles.',
+      'These algebraic recipes build sparse check grids from small symmetry groups. Good groups avoid short loops in the wiring graph so decoders work better.',
   },
   {
-    term: 'IBM Gross code (Bravyi et al., Nature 2024)',
+    term: 'IBM Gross code (Bravyi et al., 2024)',
     definition:
-      'IBM’s landmark [[144, 12, 12]] weight-6 bivariate bicycle code ("gross" = 144 physical qubits), used throughout this explorer as the primary finite-length benchmark.',
+      'IBM’s famous [[144, 12, 12]] weight-6 code ("gross" means 144 qubits). We use it as our main yardstick across this site.',
   },
   {
-    term: 'Pareto frontier (2026 two-tier corpus)',
+    term: 'Pareto frontier (two-tier check)',
     definition:
-      'A code is Pareto-optimal if no baseline at the same or lower check weight achieves simultaneously fewer physical qubits (n), at least as many logical qubits (k), and at least as large distance (d). Scope filter: n ≤ 300, w ≤ 8 (w ∈ {6, 7, 8}), k ≥ 2, and d ≥ 2 (explicitly omitting 14 trivial d = 1 Pareto tuples from unitaryfoundation/qldpc-challenge). We reconcile every code against both 584 published/arXiv entries (20 primary papers, 22,546+ surveyed codes) and 242 exact-certified community frontier entries (+ 62 exact backfills) from qecchallenge.com (4,158 public codes).',
+      'A code sits on the frontier when no rival at the same or lower weight uses fewer qubits (n) with at least as many logical qubits (k) and distance (d). We check against 584 codes in 20 papers and 826 total public codes.',
   },
   {
-    term: 'BP-OSD code-capacity decoding',
+    term: 'Code-capacity noise & BP-OSD decoding',
     definition:
-      'Belief Propagation with Order-2 Ordered Statistics Decoding (50 Normalized Min-Sum BP iterations + order-2 combination sweep) under single-round code-capacity depolarizing noise (X, Y, Z each p/3; 10,000 shots/point). At 0/10,000 observed failures, the one-sided 95% binomial upper bound is 1 − 0.05^(1/10,000) ≈ 3.0×10⁻⁴. Circuit-level fault tolerance is left to future work.',
+      'Each qubit gets random X, Y, or Z noise (p/3 each) with ideal check measurements, tested over 10,000 runs per noise level using BP-OSD. This tests code strength, not full circuit-level hardware noise.',
   },
   {
-    term: 'Exact-distance certification (two independent solver implementations)',
+    term: 'Exact proof vs. random guessing',
     definition:
-      'Every distance d in this portfolio is proven exact—not estimated by randomized sampling—by two independent solver implementations (distinct from external peer review): SciPy HiGHS mixed-integer linear programming (0% MILP optimality gap) and a zero-symmetry C++20 branch-and-bound prover.',
+      'Random search can find a short error, but it can never prove no shorter one exists. Here, two separate math solvers (HiGHS MILP and C++20 branch-and-bound) prove every distance with 0% gap.',
+  },
+];
+
+export interface TechnicalNoteItem {
+  heading: string;
+  body: string;
+}
+
+export const TECHNICAL_DETAIL_ITEMS: ReadonlyArray<TechnicalNoteItem> = [
+  {
+    heading: 'Why non-Abelian groups break the rate ceiling',
+    body: 'High-rate LP(1×2, 2×1) codes (rate ≥ 20%) drop to distance d ≤ 4 over any Abelian group because commuting elements create weight-4 loops. Switching to non-Abelian groups dodges those loops down to weight w = 6, giving [[160,36,6]] through [[280,60,6]] and the distinct frontier tie w = 7 [[150,33,6]] over S₃ × C₅.',
+  },
+  {
+    heading: 'Two independent exact distance solvers',
+    body: 'SciPy HiGHS MILP proves all 20 codes to 0.0% optimality gap using order-1 parity cuts and matrix-verified symmetry orbits. Our standalone C++20 branch-and-bound tool proves every one of the 1,304 X/Z cosets with zero symmetry tricks. Both match 20/20 (software cross-check, distinct from external peer review).',
+  },
+  {
+    heading: 'Exact scope of the 826-code comparison',
+    body: 'Scope filter: n ≤ 300, w ∈ {6, 7, 8}, k ≥ 2, and d ≥ 2. We omit 14 trivial d = 1 tuples from unitaryfoundation/qldpc-challenge (commit 719d99facf6f) so all 242 community frontier additions and 62 exact backfills match cleanly. Tier 1 (20 papers, 584 codes): 4 strictly undominated, 2 graph ties, 14 benchmarks. Tier 2 (all 826 codes incl. qecchallenge.com): 0 solo, 1 distinct non-isomorphic tie (w = 7 [[150,33,6]]), 3 isomorphic ties, 16 benchmarks.',
+  },
+  {
+    heading: 'Simulated noise caveats (code-capacity only)',
+    body: 'All error curves use Normalized Min-Sum BP (50 steps, α = 0.625) plus OSD-CS2 (λ = 40) over 10,000 shots per point under single-round code-capacity depolarizing noise. At p = 5%, [[240,16,14]] has 10/10,000 block errors vs. 74/10,000 for IBM Gross (7.4× block, 9.9× per logical qubit). Full circuit-level gate noise and routing remain future work.',
   },
 ];
 

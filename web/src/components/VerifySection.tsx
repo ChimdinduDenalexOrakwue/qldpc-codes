@@ -3,7 +3,7 @@ import { type CertifiedCode, buildCleanCertificateExcerpt } from '../engine/qldp
 import { CheckIcon, ClipboardIcon } from './Icons.tsx';
 import { InfoTooltip } from './InfoTooltip.tsx';
 
-type RunnerKind = 'make' | 'uv' | 'cpp';
+type RunnerKind = 'fast' | 'all' | 'uv' | 'cpp';
 type ConsoleTab = 'log' | 'json';
 
 interface VerifySectionProps {
@@ -11,16 +11,16 @@ interface VerifySectionProps {
 }
 
 const VERIFICATION_LOG_LINES = [
-  '[PASS] Structural GF(2): 20/20 CSS orthogonality (H_X · H_Z^T = 0 mod 2), exact rank k & witnesses',
-  '[PASS] Structural GF(2): 20/20 connected Tanner graphs, exact girths & 826-baseline Pareto (n≤300, w≤8, d≥2)',
-  '[PASS] Tanner Isom.:     4/4 frontier ties verified (3 isomorphic, 1 non-isomorphic via 3-colored Tanner graph)',
-  '[PASS] Exact Distance:   20/20 SciPy HiGHS MILP proven exact distance (0% MILP optimality gap)',
-  '[PASS] Exact Distance:   20/20 standalone C++20 branch-and-bound exact distance (all 1,304 cosets)',
-  '[PASS] Two-Solver Parity: 20/20 exact distance agreement — 0 DISCREPANCIES',
+  '[PASS] Check matrices: 20/20 commute (H_X · H_Z^T = 0 mod 2), exact k & witnesses',
+  '[PASS] Graph & corpus: 20/20 connected graphs, girths & 826-code audit (d >= 2)',
+  '[PASS] Graph ties:     4/4 frontier ties checked (3 exact matches, 1 distinct)',
+  '[PASS] Solver 1 (MILP): 20/20 SciPy HiGHS exact proofs (0.0% optimality gap)',
+  '[PASS] Solver 2 (C++):  20/20 zero-symmetry C++20 BnB proofs (1,304/1,304 cosets)',
+  '[PASS] Two-solver check: 20/20 exact distance agreement — 0 DISCREPANCIES',
 ];
 
 export function VerifySection({ selectedCode }: VerifySectionProps) {
-  const [runner, setRunner] = useState<RunnerKind>('make');
+  const [runner, setRunner] = useState<RunnerKind>('fast');
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('log');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -32,8 +32,18 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
   }> = useMemo(
     () => [
       {
-        id: 'make',
-        label: 'make',
+        id: 'fast',
+        label: 'fast',
+        cmd: 'make verify-fast',
+        renderCmd: () => (
+          <>
+            make <span className="tok-str">verify-fast</span>
+          </>
+        ),
+      },
+      {
+        id: 'all',
+        label: 'full',
         cmd: 'make verify-all',
         renderCmd: () => (
           <>
@@ -78,66 +88,96 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
     <section id="verify" className="band-section sdk-section">
       <div className="container">
         <div className="sdk-heading-row">
-          <div className="heading-with-tip">
-            <h2 className="section-title">Verify locally</h2>
-            <InfoTooltip
-              ariaLabel="About local independent certificate verification"
-              content="Reproduce every GF(2) orthogonality check, Tanner graph metric, SciPy HiGHS MILP proof, and C++20 exact branch-and-bound distance proof locally from the open-source repository."
-            />
+          <div className="workbench-heading-block">
+            <h2 className="section-title heading-inline-tip">
+              <span>Verify locally</span>
+              <InfoTooltip
+                ariaLabel="About local proof verification"
+                content="Clone the open-source repo to recheck every check matrix, graph metric, HiGHS MILP proof, and C++20 branch-and-bound distance proof on your own machine."
+              />
+            </h2>
+            <p className="section-intro">
+              Never take a distance claim on faith. Run the fast C++20 prover in seconds or rerun both independent math
+              solvers from scratch.
+            </p>
           </div>
         </div>
 
         <div className="sdk-grid">
-          {/* Dark #161A21 Single-Row Segmented Terminal [ make | uv | cpp ] */}
-          <div className="terminal-box">
-            <div className="terminal-chrome">
-              <div className="terminal-chrome-left">
-                <span className="terminal-dots" aria-hidden="true">
-                  <span className="terminal-dot" />
-                  <span className="terminal-dot" />
-                  <span className="terminal-dot" />
-                </span>
-                <span className="terminal-title mono">terminal</span>
-                <InfoTooltip
-                  darkSurface
-                  ariaLabel="About local verification runners"
-                  content="make verify-all compiles C++20 solvers and runs full two-solver HiGHS MILP + C++20 BnB + colored Tanner isomorphism (~21–30 min; use make verify-fast for ~5–7 s C++20 BnB). uv runs the Python certificate verifier directly. cpp invokes the standalone C++20 branch-and-bound prover on the selected certificate."
-                />
+          {/* Left Column: Dark Command Terminal + Crisp Verification Checklist */}
+          <div className="sdk-left-col">
+            <div className="terminal-box">
+              <div className="terminal-chrome">
+                <div className="terminal-chrome-left">
+                  <span className="terminal-dots" aria-hidden="true">
+                    <span className="terminal-dot" />
+                    <span className="terminal-dot" />
+                    <span className="terminal-dot" />
+                  </span>
+                  <span className="terminal-title mono">terminal</span>
+                  <InfoTooltip
+                    darkSurface
+                    ariaLabel="About local verification runners"
+                    content="fast runs make verify-fast (all 20 codes via C++20 BnB + matrix & graph checks in ~5–7 s). full runs make verify-all (adds full HiGHS MILP proofs, ~21–30 min). uv runs the Python verifier directly. cpp proves the selected certificate JSON alone."
+                  />
+                </div>
+
+                <div className="terminal-switcher" role="tablist" aria-label="Verification runner">
+                  {commands.map((item) => {
+                    const isActive = runner === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`terminal-switch-tab mono${isActive ? ' active' : ''}`}
+                        onClick={() => setRunner(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="terminal-switcher" role="tablist" aria-label="Verification runner">
-                {commands.map((item) => {
-                  const isActive = runner === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      className={`terminal-switch-tab mono${isActive ? ' active' : ''}`}
-                      onClick={() => setRunner(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+              <div className="terminal-row" role="tabpanel" aria-label={`${activeCmd.label} verification command`}>
+                <code className="terminal-cmd mono">
+                  <span className="tok-kw">$ </span>
+                  {activeCmd.renderCmd()}
+                </code>
+                <button
+                  type="button"
+                  className="term-copy-btn"
+                  aria-label="Copy verification command"
+                  title={copiedId === activeCmd.id ? 'Copied' : 'Copy'}
+                  onClick={() => copyText(activeCmd.cmd, activeCmd.id)}
+                >
+                  {copiedId === activeCmd.id ? <CheckIcon /> : <ClipboardIcon />}
+                </button>
               </div>
             </div>
 
-            <div className="terminal-row" role="tabpanel" aria-label={`${activeCmd.label} verification command`}>
-              <code className="terminal-cmd mono">
-                <span className="tok-kw">$ </span>
-                {activeCmd.renderCmd()}
-              </code>
-              <button
-                type="button"
-                className="term-copy-btn"
-                aria-label="Copy verification command"
-                title={copiedId === activeCmd.id ? 'Copied' : 'Copy'}
-                onClick={() => copyText(activeCmd.cmd, activeCmd.id)}
-              >
-                {copiedId === activeCmd.id ? <CheckIcon /> : <ClipboardIcon />}
-              </button>
+            <div className="plate verify-checklist-card">
+              <div className="verify-checklist-item">
+                <span className="verify-dot" aria-hidden="true" />
+                <span>
+                  <strong>Check matrices:</strong> Verifies all X and Z checks commute (H<sub>X</sub> · H<sub>Z</sub>ᵀ =
+                  0 mod 2) and match each code&apos;s size.
+                </span>
+              </div>
+              <div className="verify-checklist-item">
+                <span className="verify-dot" aria-hidden="true" />
+                <span>
+                  <strong>Fast proof (~5–7 s):</strong> C++20 branch-and-bound checks all 20 codes and 1,304 cosets.
+                </span>
+              </div>
+              <div className="verify-checklist-item">
+                <span className="verify-dot" aria-hidden="true" />
+                <span>
+                  <strong>Two-solver check:</strong> Adds SciPy HiGHS MILP (0% gap) and 3-colored graph tie tests.
+                </span>
+              </div>
             </div>
           </div>
 
@@ -198,6 +238,11 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                 <code>{certJsonText}</code>
               </pre>
             )}
+
+            <div className="console-status-bar mono">
+              <span>20/20 certificates verified</span>
+              <span>Active: {selectedCode.code_id}</span>
+            </div>
           </div>
         </div>
       </div>

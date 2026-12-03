@@ -56,10 +56,10 @@ interface LandmarkLabelPos {
 }
 
 const LANDMARK_OFFSETS: Record<string, LandmarkLabelPos> = {
-  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 0, dy: 16, anchor: 'middle', text: '[[160,36,6]] · girth (8,8)' },
-  w7_n150_k33_d6_LP12_S3xC5: { dx: -8, dy: -13, anchor: 'end', text: '[[150,33,6]] · distinct tie' },
+  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 10, dy: 16, anchor: 'start', text: '[[160,36,6]] · girth (8,8)' },
+  w7_n150_k33_d6_LP12_S3xC5: { dx: -10, dy: 4, anchor: 'end', text: '[[150,33,6]] · distinct tie' },
   w6_n196_k12_d14_LP22_C7xC7: { dx: 0, dy: -14, anchor: 'middle', text: '[[196,12,14]]' },
-  w8_n160_k32_d8_LP12_Z16rtimesZ2: { dx: 0, dy: -16, anchor: 'middle', text: '[[160,32,8]]' },
+  w8_n160_k32_d8_LP12_Z16rtimesZ2: { dx: 0, dy: -15, anchor: 'middle', text: '[[160,32,8]]' },
   w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: 0, dy: -13, anchor: 'middle', text: '[[270,58,9]] · Q=17.4' },
 };
 
@@ -69,39 +69,35 @@ function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; to
       label: 'DISTINCT TIE',
       cls: 'all-2026',
       tooltip:
-        code.isomorphic_note ??
-        'Strictly undominated vs. all 584 published/arXiv entries (20 primary papers); non-isomorphic (pynauty=False) exact-frontier parameter tie on qecchallenge.com.',
+        'Beats all 584 codes from 20 research papers. On qecchallenge.com, it ties a public code with the same [[150, 33, 6]] numbers, but graph tests (pynauty) prove it is a distinct check graph.',
     };
   }
   if (code.pareto_status === 'frontier_isomorphic_2026') {
     const arxivSuffix =
       code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026'
-        ? ' Strictly undominated vs. published/arXiv papers alone.'
+        ? ' Strictly undominated across the 20 research papers alone.'
         : '';
     return {
       label: 'KNOWN EQUIV.',
       cls: 'iso-2026',
-      tooltip: `${
-        code.isomorphic_note ??
-        'On the exact 2026 CSS Pareto frontier; verified permutation-isomorphic realization of a published or qecchallenge.com code.'
-      }${arxivSuffix}`,
+      tooltip: `Sits on the 2026 public frontier. Graph tests show it is an exact relabeled match to a known code.${arxivSuffix}`,
     };
   }
   if (code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026') {
     return {
-      label: 'ARXIV FRONTIER',
+      label: 'PAPER FRONTIER',
       cls: 'exact-2026',
       tooltip: code.dominated_by_note
-        ? `Strictly undominated vs. all 584 published/arXiv entries (20 primary papers); superseded on the full Dec 2026 qecchallenge.com leaderboard by ${code.dominated_by_note}.`
-        : 'Strictly undominated vs. all 584 published/arXiv entries (20 primary papers); superseded on qecchallenge.com.',
+        ? `Beats all 584 codes from 20 published and arXiv papers. Later beaten on the Nov 2026 qecchallenge.com leaderboard by ${code.dominated_by_note}.`
+        : 'Beats all 584 codes from 20 published and arXiv papers. Later beaten on qecchallenge.com.',
     };
   }
   return {
     label: 'BENCHMARK',
     cls: 'certified-2026',
     tooltip: code.dominated_by_note
-      ? `Exact-distance-certified benchmark; superseded on the 2026 exact CSS frontier by ${code.dominated_by_note}.`
-      : 'Exact-distance-certified benchmark superseded by 2026 exact CSS constructions.',
+      ? `Proven-distance benchmark code. Newer 2026 exact codes beat it on the frontier (${code.dominated_by_note}).`
+      : 'Proven-distance benchmark code beaten by newer 2026 exact codes.',
   };
 }
 
@@ -177,7 +173,8 @@ export function ParetoWorkbench({
   const grossMetricPrimary = isLowerThanGross
     ? formatRatio(grossVsSelected)
     : formatRatio(selectedLer5 / GROSS_LER_5);
-  const grossMetricSub = isLowerThanGross ? 'per-logical at 5%' : 'higher per-logical at 5%';
+  const grossMetricSub = isLowerThanGross ? 'lower/qubit at 5%' : 'higher/qubit at 5%';
+  const guaranteedFixes = Math.floor((selectedCode.d - 1) / 2);
 
   // Mode 2 simulator evaluated values at physicalP
   const simEvaluations = useMemo(() => {
@@ -378,8 +375,8 @@ export function ParetoWorkbench({
             strokeWidth="1.6"
           />
           <text
-            x={grossX - 9}
-            y={grossY - 7}
+            x={grossX - 8}
+            y={grossY - 10}
             textAnchor="end"
             fill="#47505E"
             fontSize={isMobile ? '8' : '10'}
@@ -390,7 +387,7 @@ export function ParetoWorkbench({
             strokeWidth="3.2"
             strokeLinejoin="round"
           >
-            {isMobile ? 'IBM Gross' : 'IBM Gross [[144,12,12]] (2024)'}
+            {isMobile ? 'IBM Gross' : 'IBM Gross [[144,12,12]]'}
           </text>
 
           <rect
@@ -813,21 +810,26 @@ export function ParetoWorkbench({
       <div className="container">
         {/* Top Workbench Header + Segmented Mode Switcher */}
         <div className="workbench-top-row">
-          <div className="heading-with-tip">
-            <h2 className="section-title">
-              {mode === 'pareto' ? 'Explore 20 certified codes' : 'Simulate logical failure rates'}
+          <div className="workbench-heading-block">
+            <h2 className="section-title heading-inline-tip">
+              <span>{mode === 'pareto' ? 'Explore 20 proven codes' : 'Test simulated error rates'}</span>
+              {mode === 'pareto' ? (
+                <InfoTooltip
+                  ariaLabel="About the 20 exact-distance-proven qLDPC codes"
+                  content="All 20 CSS codes use 72 to 280 physical qubits and small checks (weight 6, 7, or 8). None beats another inside the set. Two independent solvers (SciPy HiGHS MILP and C++20 branch-and-bound) proved every exact distance with 0% gap."
+                />
+              ) : (
+                <InfoTooltip
+                  ariaLabel="About the simulated error-rate test"
+                  content="Each qubit gets random X, Y, or Z noise at rate p/3 before ideal check measurements (code-capacity noise, not full hardware circuits). We decode 10,000 runs per point using BP-OSD (50 Min-Sum steps + order-2 sweep)."
+                />
+              )}
             </h2>
-            {mode === 'pareto' ? (
-              <InfoTooltip
-                ariaLabel="About the 20 exact-distance-certified qLDPC codes"
-                content="All 20 Calderbank–Shor–Steane (CSS) codes (w ∈ {6, 7, 8}, 72 ≤ n ≤ 280) are mutually Pareto-optimal and exact-distance-certified (0% MILP optimality gap) independently by SciPy HiGHS MILP and a C++20 exact branch-and-bound solver."
-              />
-            ) : (
-              <InfoTooltip
-                ariaLabel="About the BP-OSD error-rate simulator"
-                content="Identical code-capacity depolarizing channel (X, Y, Z each p/3) decoded with Belief Propagation + Order-2 Ordered Statistics Decoding (BP-OSD: 50 Normalized Min-Sum BP iterations + order-2 combination sweep) over 10,000 independent shots per point."
-              />
-            )}
+            <p className="section-intro">
+              {mode === 'pareto'
+                ? 'Click any diamond or table row to inspect a code. Points higher up pack more logical qubits and stronger error protection into each physical qubit.'
+                : 'Drag the slider to test how often each code fails under simulated code-capacity noise across 10,000 runs.'}
+            </p>
           </div>
 
           <div className="mode-switch" role="tablist" aria-label="Explorer mode">
@@ -858,7 +860,7 @@ export function ParetoWorkbench({
             <div className="plate pareto-plate">
               {/* Weight Filter Bar + Legend */}
               <div className="filter-legend-row">
-                <div className="weight-filter-group" role="group" aria-label="Filter codes by stabilizer weight">
+                <div className="weight-filter-group" role="group" aria-label="Filter codes by check weight">
                   {(
                     [
                       { key: 'all', label: `All ${WEIGHT_COUNTS.all}`, cls: 'wf-all' },
@@ -885,15 +887,15 @@ export function ParetoWorkbench({
                 <div className="pareto-legend-row">
                   <span className="pareto-legend-item">
                     <span className="legend-diamond" aria-hidden="true" />
-                    <span>Certified codes (20)</span>
+                    <span>Proven codes (20)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-dot" aria-hidden="true" />
-                    <span>Public 2021–2026 (826)</span>
+                    <span>Public codes (826)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-square" aria-hidden="true" />
-                    <span>Reference baselines</span>
+                    <span>Benchmarks</span>
                   </span>
                 </div>
               </div>
@@ -904,7 +906,7 @@ export function ParetoWorkbench({
                   <span className="plot-axis-label mono">Efficiency (Q = k·d²/n) vs. physical qubits (n)</span>
                   <InfoTooltip
                     ariaLabel="What is Efficiency Q?"
-                    content="Higher Q means more logical qubits (k) and stronger error distance (d) per physical qubit (n). A code is Pareto-optimal if no published code at the same or lower check weight w achieves smaller n, larger k, and larger d."
+                    content="Higher Q means more logical qubits (k) and stronger distance (d) per physical qubit (n). A code sits on the Pareto frontier if no rival at the same or lower check weight uses fewer qubits with at least as many logical qubits and distance."
                   />
                 </span>
                 <span className="selected-pill-tag mono">
@@ -917,7 +919,7 @@ export function ParetoWorkbench({
               <div className="pareto-svg-wrap mobile-only-block">{renderParetoSvg(true)}</div>
             </div>
 
-            {/* 4-Column Plain-English Scorecard (ZERO inline helper captions) */}
+            {/* 4-Column Plain-English Scorecard */}
             <div className="scorecard-plate qldpc-scorecard">
               <div className="scorecard-grid">
                 {/* Cell 1: Logical qubits */}
@@ -925,8 +927,8 @@ export function ParetoWorkbench({
                   <div className="scorecard-label-row">
                     <span>Logical qubits</span>
                     <InfoTooltip
-                      ariaLabel="About logical qubits and encoding rate"
-                      content={`Number of protected logical qubits encoded in one ${selectedCode.n}-qubit block (encoding rate k/n = ${(selectedCode.rate * 100).toFixed(2)}%, vs. 0.83% for Surface-121).`}
+                      ariaLabel="About logical qubits and rate"
+                      content={`Protected logical qubits stored inside one ${selectedCode.n}-qubit block. That is a ${(selectedCode.rate * 100).toFixed(2)}% rate, compared to 0.83% for Surface-121.`}
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -946,19 +948,19 @@ export function ParetoWorkbench({
                   </div>
                 </div>
 
-                {/* Cell 2: Certified distance */}
+                {/* Cell 2: Proven distance */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>Certified distance</span>
+                    <span>Proven distance</span>
                     <InfoTooltip
-                      ariaLabel="About certified code distance"
-                      content="Minimum number of single-qubit flips required to cause an undetected logical error (equal for bit-flip X and phase-flip Z checks). Proven exact (0% MILP optimality gap) independently by SciPy HiGHS MILP and C++20 branch-and-bound across all 2k logical cosets."
+                      ariaLabel="About proven code distance"
+                      content={`A code with distance d = ${selectedCode.d} fixes up to ${guaranteedFixes} simultaneous qubit flips and detects up to ${selectedCode.d - 1}. Both bit-flip (X) and phase-flip (Z) distances equal ${selectedCode.d}, proven exact with 0% gap.`}
                     />
                   </div>
                   <div className="scorecard-value-row">
                     <span className="scorecard-verdict mono-verdict">d = {selectedCode.d}</span>
                     <span className="scorecard-pct muted mono">
-                      d<sub>X</sub> = d<sub>Z</sub> = {selectedCode.d}
+                      fixes {guaranteedFixes} · d<sub>X</sub>=d<sub>Z</sub>
                     </span>
                   </div>
                   <div className="score-bar-track">
@@ -977,8 +979,8 @@ export function ParetoWorkbench({
                   <div className="scorecard-label-row">
                     <span>vs. IBM Gross (2024)</span>
                     <InfoTooltip
-                      ariaLabel="About comparison against IBM Gross code (2024)"
-                      content={`Code-capacity depolarizing BP-OSD at p = 5% (10,000 shots): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross [[144,12,12]] (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}); transformed per-logical rate ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
+                      ariaLabel="About comparison against IBM Gross code"
+                      content={`Simulated code-capacity noise at p = 5% (10,000 runs): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}). Per-logical rate is ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
                     />
                   </div>
                   <div className="scorecard-value-row">
@@ -1002,19 +1004,19 @@ export function ParetoWorkbench({
                   </div>
                 </div>
 
-                {/* Cell 4: Verification */}
+                {/* Cell 4: Exact proof */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>Verification</span>
+                    <span>Exact proof</span>
                     <InfoTooltip
                       align="right"
-                      ariaLabel="About exact-distance certification"
-                      content="Proven exact (0% MILP optimality gap) independently by two solvers: SciPy HiGHS mixed-integer linear programming (MILP) with verified symmetry orbits, and zero-symmetry C++20 exact branch-and-bound across every logical coset."
+                      ariaLabel="About two-solver exact distance proof"
+                      content="Random search can only guess an upper limit on distance. Here, two separate solvers—SciPy HiGHS MILP (0% gap) and a zero-symmetry C++20 branch-and-bound solver—independently prove the exact distance."
                     />
                   </div>
                   <div className="scorecard-value-row">
-                    <span className="scorecard-verdict">Proven exact</span>
-                    <span className="scorecard-pct pine-val mono">2 solvers agree</span>
+                    <span className="scorecard-verdict mono-verdict pine-val">2 solvers</span>
+                    <span className="scorecard-pct pine-val mono">0% gap · exact</span>
                   </div>
                   <div className="score-bar-track">
                     <div className="score-bar-fill" style={{ width: '100%', background: '#16735B' }} />
@@ -1027,7 +1029,7 @@ export function ParetoWorkbench({
             <div className="plate catalog-plate">
               <div className="catalog-head-bar">
                 <div className="plate-title-with-tip">
-                  <h3 className="plate-title">Certified code catalog</h3>
+                  <h3 className="plate-title">Proven code catalog</h3>
                   <span className="plate-meta mono">
                     Showing {visibleCatalogRows.length} of {filteredCodes.length}
                   </span>
@@ -1054,20 +1056,24 @@ export function ParetoWorkbench({
                       </th>
                       <th>
                         <button type="button" className="sort-th-btn" onClick={() => handleSort('w')}>
-                          WEIGHT{sortKey === 'w' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          <span className="desktop-only-inline">WEIGHT</span>
+                          <span className="mobile-only-inline">W</span>
+                          {sortKey === 'w' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
-                      <th className="num">
+                      <th className="num hide-mobile-col">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('rate')}>
                           RATE k/n{sortKey === 'rate' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th className="num">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('kd2_over_n')}>
-                          EFFICIENCY Q{sortKey === 'kd2_over_n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          <span className="desktop-only-inline">EFFICIENCY Q</span>
+                          <span className="mobile-only-inline">Q</span>
+                          {sortKey === 'kd2_over_n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
-                      <th className="num">
+                      <th className="num hide-mobile-col">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('ler5')}>
                           ERROR p<sub>L</sub>(5%){sortKey === 'ler5' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
@@ -1095,10 +1101,13 @@ export function ParetoWorkbench({
                             />
                             {formatParams(code)}
                           </td>
-                          <td className="mono">w = {code.w}</td>
-                          <td className="num mono">{(code.rate * 100).toFixed(1)}%</td>
+                          <td className="mono">
+                            <span className="desktop-only-inline">w = {code.w}</span>
+                            <span className="mobile-only-inline">{code.w}</span>
+                          </td>
+                          <td className="num mono hide-mobile-col">{(code.rate * 100).toFixed(1)}%</td>
                           <td className="num mono bold-ink">{code.kd2_over_n.toFixed(2)}</td>
-                          <td className="num mono">{formatSci(ler5)}</td>
+                          <td className="num mono hide-mobile-col">{formatSci(ler5)}</td>
                           <td className="hide-mobile-col">
                             <span className="frontier-badge-wrap">
                               <span className={`frontier-tag mono ${badge.cls}`}>{badge.label}</span>
@@ -1142,12 +1151,12 @@ export function ParetoWorkbench({
                 <span className="plate-title-with-tip">
                   <span className="plate-title">Physical noise rate</span>
                   <InfoTooltip
-                    ariaLabel="About physical depolarizing error rate p"
-                    content="Per-qubit depolarizing noise probability p where X, Y, and Z errors each occur with probability p/3 prior to syndrome extraction and BP-OSD decoding."
+                    ariaLabel="About physical noise rate p"
+                    content="Chance p that each physical qubit suffers a random X, Y, or Z error (p/3 each) before decoding. This is code-capacity noise with ideal checks, not circuit-level noise."
                   />
                 </span>
                 <span className="sim-p-readout mono">
-                  p = {physicalPPercent}%{isInterpolatedP ? ' (interpolated)' : ''}
+                  p = {physicalPPercent}%{isInterpolatedP ? ' (interp.)' : ''}
                 </span>
               </div>
 
@@ -1158,7 +1167,7 @@ export function ParetoWorkbench({
                   max={15}
                   step={1}
                   value={physicalPPercent}
-                  aria-label="Physical depolarizing error rate percentage"
+                  aria-label="Physical noise rate percentage"
                   className="qldpc-slider"
                   onChange={(e) => setPhysicalPPercent(Number(e.target.value))}
                 />
@@ -1217,14 +1226,14 @@ export function ParetoWorkbench({
             <div className="plate sim-plot-card">
               <div className="sim-plot-head">
                 <h3 className="plate-title">
-                  Per-logical failure rate p<sub>L</sub> vs. physical noise p
+                  Logical error rate p<sub>L</sub> vs. physical noise p
                 </h3>
                 <span className="plate-title-with-tip">
-                  <span className="plate-meta mono">BP-OSD · 10,000 shots</span>
+                  <span className="plate-meta mono">Code-capacity BP-OSD · 10k shots</span>
                   <InfoTooltip
                     align="right"
-                    ariaLabel="About BP-OSD decoder settings"
-                    content="Identical code-capacity depolarizing channel (X, Y, Z each p/3) decoded with Belief Propagation + Order-2 Ordered Statistics Decoding (BP-OSD: 50 Normalized Min-Sum BP iterations + order-2 combination sweep) over 10,000 independent shots per point."
+                    ariaLabel="About BP-OSD simulator settings"
+                    content="Code-capacity depolarizing noise (X, Y, Z each p/3) with ideal checks, decoded by 50 Normalized Min-Sum BP steps plus Order-2 OSD over 10,000 runs per noise rate."
                   />
                 </span>
               </div>
