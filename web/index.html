@@ -6,20 +6,100 @@
     <title>qLDPC — Proven Quantum Error-Correcting Codes</title>
     <meta
       name="description"
-      content="Explore 20 quantum error-correcting codes with proven exact distance. Compare against 826 public codes, test code-capacity noise curves, and inspect every check matrix live."
+      content="Explore 20 exact-distance-certified finite-length CSS quantum LDPC codes (weight 6–8, n <= 280), verified by HiGHS MILP and C++20 branch-and-bound solvers against 826 public codes."
     />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://qldpc-codes.pages.dev/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="qLDPC — Proven Quantum Error-Correcting Codes" />
+    <meta property="og:url" content="https://qldpc-codes.pages.dev/" />
     <meta property="og:title" content="qLDPC — Proven Quantum Error-Correcting Codes" />
     <meta
       property="og:description"
-      content="Twenty quantum LDPC codes with exact distance proven by two math solvers (HiGHS MILP and C++20 branch-and-bound), checked against 826 public codes from 20 papers and qecchallenge.com."
+      content="Twenty exact-distance-certified CSS quantum LDPC codes (weight 6–8, n <= 280) proven by HiGHS MILP and C++20 branch-and-bound, compared against 826 public codes."
+    />
+    <meta property="og:image" content="https://qldpc-codes.pages.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="qLDPC Explorer showing 20 exact-distance-certified finite-length CSS quantum error-correcting codes compared against 826 public codes."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="qLDPC — Proven Quantum Error-Correcting Codes" />
     <meta
       name="twitter:description"
-      content="Explore 20 quantum LDPC codes with exact proven distance, compare code-capacity noise curves against IBM Gross, and verify every parity check in your browser."
+      content="Explore 20 exact-distance-certified CSS quantum LDPC codes (weight 6–8, n <= 280), compare code-capacity noise curves against IBM Gross, and verify every parity check."
     />
+    <meta name="twitter:image" content="https://qldpc-codes.pages.dev/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="qLDPC Explorer showing 20 exact-distance-certified finite-length CSS quantum error-correcting codes compared against 826 public codes."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://qldpc-codes.pages.dev/#website",
+            "url": "https://qldpc-codes.pages.dev/",
+            "name": "qLDPC — Proven Quantum Error-Correcting Codes",
+            "description": "Interactive explorer for 20 exact-distance-certified finite-length CSS quantum LDPC codes (weight 6–8, n <= 280).",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://orcid.org/0009-0003-9851-042X"
+            }
+          },
+          {
+            "@type": ["WebApplication", "SoftwareApplication"],
+            "@id": "https://qldpc-codes.pages.dev/#app",
+            "name": "qLDPC — Proven Quantum Error-Correcting Codes Explorer",
+            "url": "https://qldpc-codes.pages.dev/",
+            "applicationCategory": "ScientificApplication",
+            "operatingSystem": "Any",
+            "description": "Inspect 20 exact-distance-certified finite-length CSS quantum LDPC codes (weight 6–8, n <= 280) verified by independent HiGHS MILP and C++20 branch-and-bound solvers against 826 public codes.",
+            "image": "https://qldpc-codes.pages.dev/og-image.png",
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/ChimdinduDenalexOrakwue/qldpc-codes",
+            "sameAs": [
+              "https://pypi.org/project/qldpc-codes/",
+              "https://doi.org/10.5281/zenodo.24727878"
+            ],
+            "author": {
+              "@id": "https://orcid.org/0009-0003-9851-042X"
+            }
+          },
+          {
+            "@type": "ScholarlyArticle",
+            "@id": "https://doi.org/10.5281/zenodo.24727878",
+            "name": "Finite-Length Quantum LDPC Codes with Independently Verified Exact Distances and Non-Abelian High-Rate Families",
+            "headline": "Finite-Length Quantum LDPC Codes with Independently Verified Exact Distances and Non-Abelian High-Rate Families",
+            "url": "https://doi.org/10.5281/zenodo.24727878",
+            "sameAs": "https://doi.org/10.5281/zenodo.24727878",
+            "identifier": "https://doi.org/10.5281/zenodo.24727878",
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/ChimdinduDenalexOrakwue/qldpc-codes",
+            "author": {
+              "@id": "https://orcid.org/0009-0003-9851-042X"
+            },
+            "isPartOf": {
+              "@id": "https://qldpc-codes.pages.dev/#website"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0009-0003-9851-042X",
+            "name": "Chimdindu Denalex Orakwue",
+            "sameAs": "https://orcid.org/0009-0003-9851-042X",
+            "url": "https://research-index-4t5.pages.dev/"
+          }
+        ]
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -33,7 +113,33 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:760px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;line-height:1.6;color:#161a21">
+        <h1>Quantum memory codes with proven error limits</h1>
+        <p>
+          Quantum bits lose data fast from stray noise. Error-correcting codes protect them by
+          spreading safe logical qubits across physical qubits. Random search can only guess how
+          many flips a code can catch.
+        </p>
+        <p>
+          This explorer shares 20 exact-distance-certified finite-length CSS codes with check
+          weight 6 to 8 and block size n up to 280. Two separate math solvers, HiGHS MILP and a
+          C++20 branch-and-bound prover, check every code and agree on every exact distance.
+        </p>
+        <ul>
+          <li>20 exact-distance-certified finite-length CSS codes (weight 6–8, n &lt;= 280).</li>
+          <li>Every exact distance is verified by both HiGHS MILP and C++20 branch-and-bound.</li>
+          <li>Checked against 826 public CSS baseline codes from 20 papers and qecchallenge.com.</li>
+          <li>Live code-capacity BP-OSD noise curves compare [[240, 16, 14]] with IBM Gross and Surface-121.</li>
+        </ul>
+        <nav aria-label="Related resources">
+          <a href="https://research-index-4t5.pages.dev/">Research Hub</a> ·
+          <a href="https://doi.org/10.5281/zenodo.24727878">Zenodo Paper (Concept DOI)</a> ·
+          <a href="https://github.com/ChimdinduDenalexOrakwue/qldpc-codes">GitHub Repository</a> ·
+          <a href="https://pypi.org/project/qldpc-codes/">PyPI Package (qldpc-codes)</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
