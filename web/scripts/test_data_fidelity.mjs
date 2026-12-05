@@ -266,6 +266,26 @@ for (const fp of srcFiles) {
   assert.equal(/milp_sec|bnb_sec|elapsed_sec|total_elapsed_sec/.test(txt), false, `Timing field leaked in ${fp}`);
 }
 
+const indexHtml = fs.readFileSync(path.join(webRoot, 'index.html'), 'utf8');
+const ldMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert.ok(ldMatch, 'index.html must contain an application/ld+json block');
+const ldJson = JSON.parse(ldMatch[1]);
+const ldGraph = Array.isArray(ldJson['@graph']) ? ldJson['@graph'] : [ldJson];
+const scholarlyNode = ldGraph.find((n) => n['@type'] === 'ScholarlyArticle' || (Array.isArray(n['@type']) && n['@type'].includes('ScholarlyArticle')));
+const appNode = ldGraph.find((n) => n['@type'] === 'WebApplication' || (Array.isArray(n['@type']) && n['@type'].includes('WebApplication')));
+assert.ok(scholarlyNode, 'index.html JSON-LD must include a ScholarlyArticle node');
+assert.equal(
+  scholarlyNode.license,
+  'https://creativecommons.org/licenses/by/4.0/',
+  'ScholarlyArticle.license must be CC BY 4.0 (matching live Zenodo record)',
+);
+assert.ok(appNode, 'index.html JSON-LD must include a WebApplication node');
+assert.equal(
+  appNode.license,
+  'https://opensource.org/licenses/MIT',
+  'WebApplication.license must remain MIT',
+);
+
 console.log(
-  `DATA FIDELITY & GF(2) PASSED: 20/20 certified codes (${totalCheckedOrthogonalPairs.toLocaleString()} H_X·H_Z^T pairs = 0 mod 2, 20/20 witnesses verified) | Tier-1 arXiv: 4 undominated + 2 iso ties + 14 bench | Tier-2 full public: 0 solo + 1 non-iso tie + 3 iso ties + 16 bench | 26/26 BP-OSD curves (10/10k vs 74/10k = 7.4x block / 9.9x per-logical vs Gross) | 826 baselines & 21 citations | 20/20 byte-exact public certificates | 0 PII/timing leaks`,
+  `DATA FIDELITY & GF(2) PASSED: 20/20 certified codes (${totalCheckedOrthogonalPairs.toLocaleString()} H_X·H_Z^T pairs = 0 mod 2, 20/20 witnesses verified) | Tier-1 arXiv: 4 undominated + 2 iso ties + 14 bench | Tier-2 full public: 0 solo + 1 non-iso tie + 3 iso ties + 16 bench | 26/26 BP-OSD curves (10/10k vs 74/10k = 7.4x block / 9.9x per-logical vs Gross) | 826 baselines & 21 citations | 20/20 byte-exact public certificates | JSON-LD CC BY 4.0 / MIT | 0 PII/timing leaks`,
 );
