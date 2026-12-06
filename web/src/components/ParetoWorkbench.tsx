@@ -56,11 +56,11 @@ interface LandmarkLabelPos {
 }
 
 const LANDMARK_OFFSETS: Record<string, LandmarkLabelPos> = {
-  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 10, dy: 16, anchor: 'start', text: '[[160,36,6]] · girth (8,8)' },
-  w7_n150_k33_d6_LP12_S3xC5: { dx: -10, dy: 4, anchor: 'end', text: '[[150,33,6]] · distinct tie' },
+  w6_n160_k36_d6_LP12_Z8rtimesZ4: { dx: 10, dy: 16, anchor: 'start', text: '[[160,36,6]]' },
+  w7_n150_k33_d6_LP12_S3xC5: { dx: -10, dy: 4, anchor: 'end', text: '[[150,33,6]] · tie' },
   w6_n196_k12_d14_LP22_C7xC7: { dx: 0, dy: -14, anchor: 'middle', text: '[[196,12,14]]' },
   w8_n160_k32_d8_LP12_Z16rtimesZ2: { dx: 0, dy: -15, anchor: 'middle', text: '[[160,32,8]]' },
-  w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: 0, dy: -13, anchor: 'middle', text: '[[270,58,9]] · Q=17.4' },
+  w8_n270_k58_d9_LP12_Z9rtimesZ6: { dx: 0, dy: -13, anchor: 'middle', text: '[[270,58,9]]' },
 };
 
 function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; tooltip: string } {
@@ -173,9 +173,7 @@ export function ParetoWorkbench({
   const grossMetricPrimary = isLowerThanGross
     ? formatRatio(grossVsSelected)
     : formatRatio(selectedLer5 / GROSS_LER_5);
-  const grossMetricSub = isLowerThanGross
-    ? 'lower per logical qubit at 5%'
-    : 'higher per logical qubit at 5%';
+  const grossMetricSub = isLowerThanGross ? 'lower pL' : 'higher pL';
   const guaranteedFixes = Math.floor((selectedCode.d - 1) / 2);
 
   // Mode 2 simulator evaluated values at physicalP
@@ -389,7 +387,7 @@ export function ParetoWorkbench({
             strokeWidth="3.2"
             strokeLinejoin="round"
           >
-            {isMobile ? 'IBM Gross' : 'IBM Gross [[144,12,12]]'}
+            IBM Gross
           </text>
 
           <rect
@@ -409,7 +407,7 @@ export function ParetoWorkbench({
             fontSize={isMobile ? '8' : '10'}
             fontFamily="IBM Plex Mono, monospace"
           >
-            {isMobile ? 'Surface-121' : 'Surface-121 [[121,1,11]]'}
+            Surface-121
           </text>
         </g>
 
@@ -814,7 +812,7 @@ export function ParetoWorkbench({
         <div className="workbench-top-row">
           <div className="workbench-heading-block">
             <h2 className="section-title heading-inline-tip">
-              <span>{mode === 'pareto' ? 'Explore 20 proven codes' : 'Test simulated error rates'}</span>
+              <span>{mode === 'pareto' ? 'Code frontier' : 'Error-rate simulator'}</span>
               {mode === 'pareto' ? (
                 <InfoTooltip
                   ariaLabel="About the 20 exact-distance-proven qLDPC codes"
@@ -827,11 +825,6 @@ export function ParetoWorkbench({
                 />
               )}
             </h2>
-            <p className="section-intro">
-              {mode === 'pareto'
-                ? 'Click any diamond or table row to inspect a code. Points higher up pack more logical qubits and stronger error protection into each physical qubit.'
-                : 'Drag the slider to test how often each code fails under simulated code-capacity noise across 10,000 runs.'}
-            </p>
           </div>
 
           <div className="mode-switch" role="tablist" aria-label="Explorer mode">
@@ -842,7 +835,7 @@ export function ParetoWorkbench({
               className={`mode-tab${mode === 'pareto' ? ' active' : ''}`}
               onClick={() => onModeChange('pareto')}
             >
-              Pareto Frontier
+              Frontier
             </button>
             <button
               type="button"
@@ -851,7 +844,7 @@ export function ParetoWorkbench({
               className={`mode-tab${mode === 'simulator' ? ' active' : ''}`}
               onClick={() => onModeChange('simulator')}
             >
-              Error-Rate Simulator
+              Simulator
             </button>
           </div>
         </div>
@@ -865,10 +858,10 @@ export function ParetoWorkbench({
                 <div className="weight-filter-group" role="group" aria-label="Filter codes by check weight">
                   {(
                     [
-                      { key: 'all', label: `All ${WEIGHT_COUNTS.all}`, cls: 'wf-all' },
-                      { key: 6, label: `Weight 6 · ${WEIGHT_COUNTS[6]}`, cls: 'wf-6' },
-                      { key: 7, label: `Weight 7 · ${WEIGHT_COUNTS[7]}`, cls: 'wf-7' },
-                      { key: 8, label: `Weight 8 · ${WEIGHT_COUNTS[8]}`, cls: 'wf-8' },
+                      { key: 'all', label: `All (${WEIGHT_COUNTS.all})`, cls: 'wf-all' },
+                      { key: 6, label: `w=6 (${WEIGHT_COUNTS[6]})`, cls: 'wf-6' },
+                      { key: 7, label: `w=7 (${WEIGHT_COUNTS[7]})`, cls: 'wf-7' },
+                      { key: 8, label: `w=8 (${WEIGHT_COUNTS[8]})`, cls: 'wf-8' },
                     ] as const
                   ).map((item) => {
                     const active = weightFilter === item.key;
@@ -889,15 +882,15 @@ export function ParetoWorkbench({
                 <div className="pareto-legend-row">
                   <span className="pareto-legend-item">
                     <span className="legend-diamond" aria-hidden="true" />
-                    <span>Proven codes (20)</span>
+                    <span>Proven (20)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-dot" aria-hidden="true" />
-                    <span>Public codes (826)</span>
+                    <span>Public (826)</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-square" aria-hidden="true" />
-                    <span>Benchmarks</span>
+                    <span>Baselines</span>
                   </span>
                 </div>
               </div>
@@ -905,14 +898,14 @@ export function ParetoWorkbench({
               {/* Plot Title + InfoTooltip */}
               <div className="plot-subbar">
                 <span className="plate-title-with-tip">
-                  <span className="plot-axis-label mono">Efficiency (Q = k·d²/n) vs. physical qubits (n)</span>
+                  <span className="plot-axis-label mono">Q = k·d²/n</span>
                   <InfoTooltip
                     ariaLabel="What is Efficiency Q?"
                     content="Higher Q means more logical qubits (k) and stronger distance (d) per physical qubit (n). A code sits on the Pareto frontier if no rival is as good or better on check weight (w), qubits (n), logical qubits (k), and distance (d), and better on one."
                   />
                 </span>
                 <span className="selected-pill-tag mono">
-                  Active: {formatParams(selectedCode)} · w = {selectedCode.w}
+                  {formatParams(selectedCode)} · w={selectedCode.w}
                 </span>
               </div>
 
@@ -927,7 +920,7 @@ export function ParetoWorkbench({
                 {/* Cell 1: Logical qubits */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>Logical qubits</span>
+                    <span>Logical k</span>
                     <InfoTooltip
                       ariaLabel="About logical qubits and rate"
                       content={`Protected logical qubits stored inside one ${selectedCode.n}-qubit block. That is a ${(selectedCode.rate * 100).toFixed(2)}% rate, compared to 0.83% for Surface-121.`}
@@ -936,7 +929,7 @@ export function ParetoWorkbench({
                   <div className="scorecard-value-row">
                     <span className="scorecard-verdict mono-verdict">{selectedCode.k}</span>
                     <span className="scorecard-pct muted mono">
-                      {selectedCode.n} physical · {(selectedCode.rate * 100).toFixed(1)}%
+                      n={selectedCode.n} · {(selectedCode.rate * 100).toFixed(1)}%
                     </span>
                   </div>
                   <div className="score-bar-track">
@@ -953,7 +946,7 @@ export function ParetoWorkbench({
                 {/* Cell 2: Proven distance */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>Proven distance</span>
+                    <span>Distance</span>
                     <InfoTooltip
                       ariaLabel="About proven code distance"
                       content={`A code with distance d = ${selectedCode.d} fixes up to ${guaranteedFixes} simultaneous qubit flips and detects up to ${selectedCode.d - 1}. Both bit-flip (X) and phase-flip (Z) distances equal ${selectedCode.d}, proven exact with 0% gap.`}
@@ -979,7 +972,7 @@ export function ParetoWorkbench({
                 {/* Cell 3: vs. IBM Gross (2024) */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>vs. IBM Gross (2024)</span>
+                    <span>vs. Gross (5%)</span>
                     <InfoTooltip
                       ariaLabel="About comparison against IBM Gross code"
                       content={`Simulated code-capacity noise at p = 5% (10,000 runs): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}). Per-logical-qubit rate is ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
@@ -1009,7 +1002,7 @@ export function ParetoWorkbench({
                 {/* Cell 4: Exact proof */}
                 <div className="scorecard-cell">
                   <div className="scorecard-label-row">
-                    <span>Exact proof</span>
+                    <span>Proof</span>
                     <InfoTooltip
                       align="right"
                       ariaLabel="About two-solver exact distance proof"
@@ -1017,8 +1010,8 @@ export function ParetoWorkbench({
                     />
                   </div>
                   <div className="scorecard-value-row">
-                    <span className="scorecard-verdict mono-verdict pine-val">2 solvers</span>
-                    <span className="scorecard-pct pine-val mono">0% gap · exact</span>
+                    <span className="scorecard-verdict mono-verdict pine-val">HiGHS + C++20</span>
+                    <span className="scorecard-pct pine-val mono">0% gap</span>
                   </div>
                   <div className="score-bar-track">
                     <div className="score-bar-fill" style={{ width: '100%', background: '#16735B' }} />
@@ -1031,9 +1024,9 @@ export function ParetoWorkbench({
             <div className="plate catalog-plate">
               <div className="catalog-head-bar">
                 <div className="plate-title-with-tip">
-                  <h3 className="plate-title">Proven code catalog</h3>
+                  <h3 className="plate-title">Catalog</h3>
                   <span className="plate-meta mono">
-                    Showing {visibleCatalogRows.length} of {filteredCodes.length}
+                    {visibleCatalogRows.length} / {filteredCodes.length}
                   </span>
                 </div>
                 {weightFilter === 'all' && sortKey === 'featured' && (
@@ -1042,7 +1035,7 @@ export function ParetoWorkbench({
                     className="catalog-expand-btn mono"
                     onClick={() => setShowAllRows((v) => !v)}
                   >
-                    {showAllRows ? 'Show featured 5' : 'Show all 20 codes'}
+                    {showAllRows ? 'Top 5' : 'All 20'}
                   </button>
                 )}
               </div>
@@ -1053,35 +1046,31 @@ export function ParetoWorkbench({
                     <tr>
                       <th>
                         <button type="button" className="sort-th-btn" onClick={() => handleSort('n')}>
-                          CODE [[n, k, d]]{sortKey === 'n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          [[n, k, d]]{sortKey === 'n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th>
                         <button type="button" className="sort-th-btn" onClick={() => handleSort('w')}>
-                          <span className="desktop-only-inline">WEIGHT</span>
-                          <span className="mobile-only-inline">W</span>
-                          {sortKey === 'w' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          w{sortKey === 'w' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th className="num hide-mobile-col">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('rate')}>
-                          RATE k/n{sortKey === 'rate' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          k/n{sortKey === 'rate' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th className="num">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('kd2_over_n')}>
-                          <span className="desktop-only-inline">EFFICIENCY Q</span>
-                          <span className="mobile-only-inline">Q</span>
-                          {sortKey === 'kd2_over_n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          Q{sortKey === 'kd2_over_n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th className="num hide-mobile-col">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('ler5')}>
-                          ERROR p<sub>L</sub>(5%){sortKey === 'ler5' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          p<sub>L</sub>(5%){sortKey === 'ler5' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
-                      <th className="hide-mobile-col">2026 STATUS</th>
-                      <th className="num">INSPECT</th>
+                      <th className="hide-mobile-col">Status</th>
+                      <th className="num">Matrix</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1103,10 +1092,7 @@ export function ParetoWorkbench({
                             />
                             {formatParams(code)}
                           </td>
-                          <td className="mono">
-                            <span className="desktop-only-inline">w = {code.w}</span>
-                            <span className="mobile-only-inline">{code.w}</span>
-                          </td>
+                          <td className="mono">{code.w}</td>
                           <td className="num mono hide-mobile-col">{(code.rate * 100).toFixed(1)}%</td>
                           <td className="num mono bold-ink">{code.kd2_over_n.toFixed(2)}</td>
                           <td className="num mono hide-mobile-col">{formatSci(ler5)}</td>
@@ -1130,8 +1116,7 @@ export function ParetoWorkbench({
                                 onInspectCode(code.code_id);
                               }}
                             >
-                              <span className="desktop-only-inline">Inspect check matrix →</span>
-                              <span className="mobile-only-inline">Inspect →</span>
+                              Inspect →
                             </button>
                           </td>
                         </tr>

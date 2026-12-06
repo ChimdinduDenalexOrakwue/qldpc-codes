@@ -322,16 +322,12 @@ export function TannerInspector({ code }: TannerInspectorProps) {
         <div className="inspector-header-row">
           <div className="workbench-heading-block">
             <h2 className="section-title inspector-title heading-inline-tip">
-              <span>Check matrix &amp; graph — {formatParams(code)}</span>
+              <span>Check matrix — {formatParams(code)}</span>
               <InfoTooltip
                 ariaLabel="About the Check Matrix and Graph Inspector"
-                content="Shows the real sparse X and Z parity-check tables from the certificate JSON. Your browser checks right now that every X check and Z check share an even number of qubits (mod 2)."
+                content="Sparse X and Z parity-check tables from the certificate JSON. Browser verifies H_X · H_Z^T = 0 (mod 2) live."
               />
             </h2>
-            <p className="section-intro">
-              Each code uses two sparse binary checklists: X checks detect Z (phase-flip) errors, and Z checks detect X
-              (bit-flip) errors. Click any qubit node on the right to inspect its local checks.
-            </p>
           </div>
 
           <button
@@ -341,7 +337,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
             disabled={downloading}
           >
             <DownloadIcon />
-            <span>{downloading ? 'Preparing .json…' : 'Download .json certificate'}</span>
+            <span>{downloading ? 'Preparing…' : 'Certificate .json'}</span>
           </button>
         </div>
 
@@ -356,19 +352,19 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               />
             </div>
             <div className="inspector-meta-item">
-              {code.m_X} X-checks · {code.m_Z} Z-checks
+              {code.m_X} X · {code.m_Z} Z
             </div>
             <div className="inspector-meta-item">
-              Weight {code.max_X_check_weight} / {code.max_Z_check_weight}
+              w = {code.max_X_check_weight}/{code.max_Z_check_weight}
             </div>
             <div className="inspector-meta-item">
-              Shortest cycle (girth): ({code.girth_X}, {code.girth_Z})
+              Girth ({code.girth_X}, {code.girth_Z})
             </div>
             <div className="inspector-meta-item">
-              {code.verified_automorphisms_count} symmetries
+              {code.verified_automorphisms_count} aut.
             </div>
             <div className="inspector-meta-item status-cell">
-              <span className="dual-exact-tag">PROVEN EXACT · 2 SOLVERS</span>
+              <span className="dual-exact-tag">EXACT · 2 SOLVERS</span>
             </div>
           </div>
 
@@ -379,7 +375,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               <div className="inspector-panel-head">
                 <span className="plate-title-with-tip">
                   <span className="plate-title">
-                    Parity-check sparsity (H<sub>X</sub> / H<sub>Z</sub>)
+                    Sparsity (H<sub>X</sub> / H<sub>Z</sub>)
                   </span>
                   <InfoTooltip
                     ariaLabel="About X and Z parity-check grid"
@@ -490,12 +486,12 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               <div className="inspector-panel-head">
                 <span className="plate-title-with-tip">
                   <span className="plate-title">
-                    Local Tanner neighborhood (q{neighborhood.focusQubit})
+                    Tanner graph (q{neighborhood.focusQubit})
                   </span>
                   <InfoTooltip
                     align="right"
                     ariaLabel="About local Tanner graph neighborhood"
-                    content={`Shows every X-check and Z-check linked to qubit q${neighborhood.focusQubit} (${neighborhood.xChecks.length} X and ${neighborhood.zChecks.length} Z checks). Every X/Z pair shares an even number of qubits so checks never disrupt each other. Click any qubit box to recenter.`}
+                    content={`Incident X and Z checks on qubit q${neighborhood.focusQubit} (${neighborhood.xChecks.length} X, ${neighborhood.zChecks.length} Z). Every X/Z pair shares an even number of qubits (commuting CSS stabilizers).`}
                   />
                 </span>
 
@@ -534,10 +530,10 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               {hz0Text}
             </div>
             <div className="inspector-foot-cell">
-              <span className="foot-key">Min logical weight:</span> {code.witness_X.length}
+              <span className="foot-key">Witness d:</span> {code.witness_X.length}
             </div>
             <div className="inspector-foot-cell">
-              <span className="foot-key">2-layer planar routing:</span>{' '}
+              <span className="foot-key">2-layer planar:</span>{' '}
               {(code.planar_2layer_coverage * 100).toFixed(1)}%
             </div>
           </div>

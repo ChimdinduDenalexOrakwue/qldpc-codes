@@ -117,18 +117,15 @@ export function App() {
           <div className="container">
             <div className="hero-grid">
               <div className="hero-copy-col">
-                <p className="hero-eyebrow mono">PROVEN QUANTUM ERROR CODES</p>
-                <h1 className="hero-title">Quantum memory codes with proven error limits</h1>
+                <h1 className="hero-title">Quantum LDPC codes with exact distances</h1>
                 <p className="hero-subtitle">
-                  Quantum bits lose data fast from stray noise. Error codes protect them by spreading safe logical
-                  qubits across many physical ones. A code&apos;s <strong>distance</strong> sets how many flips it can
-                  catch at once. Random search only guesses that limit. Inspect 20 codes here whose exact distance is
-                  proven by two math solvers and checked against 826 public codes.
+                  20 compact CSS codes (n ≤ 280, w = 6–8), distance-proved by HiGHS and C++20 against 826 public
+                  baselines.
                 </p>
 
                 <div className="hero-actions desktop-only-flex">
                   <a href="#explorer" className="primary-btn" onClick={() => setActiveNav('explorer')}>
-                    Explore 20 proven codes ↓
+                    Explore codes ↓
                   </a>
                   <a
                     href="https://doi.org/10.5281/zenodo.24727878"
@@ -136,7 +133,7 @@ export function App() {
                     rel="noreferrer"
                     className="paper-link"
                   >
-                    Read the paper ↗
+                    Paper ↗
                   </a>
                 </div>
               </div>
@@ -154,9 +151,9 @@ export function App() {
                 <div className="hero-why-row">
                   <InfoTooltip
                     align="right"
-                    ariaLabel="Why do quantum error codes matter?"
-                    triggerText="Why do quantum error codes matter?"
-                    content="Real qubits flip easily from tiny bursts of heat or light. Standard 2D surface codes need over 100 physical qubits to guard just 1 logical qubit. Low-weight qLDPC codes pack 6 to 60 safe logical qubits into one compact block (72 to 280 physical qubits) while keeping each parity check small (weight 6 to 8)."
+                    ariaLabel="Background on quantum LDPC codes"
+                    triggerText="Background"
+                    content="Standard 2D surface codes need over 100 physical qubits to protect 1 logical qubit. Low-weight qLDPC codes pack 6 to 60 logical qubits into one compact block (72 to 280 physical qubits) with weight-6 to weight-8 parity checks."
                   />
                 </div>
 
@@ -165,7 +162,7 @@ export function App() {
                   className="primary-btn mobile-hero-cta mobile-only-block"
                   onClick={() => setActiveNav('explorer')}
                 >
-                  Explore 20 proven codes ↓
+                  Explore codes ↓
                 </a>
               </div>
             </div>

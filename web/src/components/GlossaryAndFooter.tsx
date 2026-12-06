@@ -19,7 +19,7 @@ export function GlossaryAndFooter() {
             >
               <span className="drawer-title-wrap">
                 <BookIcon />
-                <span className="drawer-title">Words you&apos;ll see</span>
+                <span className="drawer-title">Glossary</span>
               </span>
               <span className="drawer-icon" aria-hidden="true">
                 {glossaryOpen ? '−' : '+'}
@@ -49,7 +49,7 @@ export function GlossaryAndFooter() {
             >
               <span className="drawer-title-wrap">
                 <DocIcon color="#646E7D" />
-                <span className="drawer-title">Technical details &amp; proof methods</span>
+                <span className="drawer-title">Proof methods</span>
               </span>
               <span className="drawer-icon" aria-hidden="true">
                 {techOpen ? '−' : '+'}
@@ -96,7 +96,7 @@ export function GlossaryAndFooter() {
             </a>
             <span className="footer-vrule" aria-hidden="true" />
             <a
-              href="https://research-index-4t5.pages.dev"
+              href="https://denalex-computational-science.pages.dev"
               target="_blank"
               rel="noreferrer"
               className="footer-icon-link"

@@ -11,18 +11,17 @@ interface VerifySectionProps {
 }
 
 const VERIFICATION_LOG_LINES = [
-  '[PASS] Check matrices: 20/20 commute (H_X · H_Z^T = 0 mod 2), exact k & witnesses',
-  '[PASS] Graph & corpus: 20/20 connected graphs, girths & 826-code audit (d >= 2)',
-  '[PASS] Graph ties:     4/4 frontier ties checked (3 exact matches, 1 distinct)',
-  '[PASS] Solver 1 (MILP): 20/20 SciPy HiGHS exact proofs (0.0% optimality gap)',
-  '[PASS] Solver 2 (C++):  20/20 zero-symmetry C++20 BnB proofs (1,304/1,304 cosets)',
-  '[PASS] Two-solver check: 20/20 exact distance agreement — 0 DISCREPANCIES',
+  '[PASS] Matrices: 20/20 H_X·H_Z^T = 0 (mod 2), exact k',
+  '[PASS] Corpus:   20/20 graphs, 826 baselines, 4/4 ties (1 distinct)',
+  '[PASS] Solvers:  20/20 HiGHS MILP (0% gap) + C++20 BnB (1,304 cosets)',
+  '[PASS] Result:   20/20 exact distance match — 0 discrepancies',
 ];
 
 export function VerifySection({ selectedCode }: VerifySectionProps) {
   const [runner, setRunner] = useState<RunnerKind>('fast');
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('log');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [failedId, setFailedId] = useState<string | null>(null);
 
   const commands: ReadonlyArray<{
     id: RunnerKind;
@@ -78,10 +77,18 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
   const activeCmd = commands.find((c) => c.id === runner) ?? commands[0];
   const certJsonText = useMemo(() => buildCleanCertificateExcerpt(selectedCode), [selectedCode]);
 
-  const copyText = (text: string, id: string) => {
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedId(id);
-    window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1500);
+  const copyText = async (text: string, id: string) => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      setFailedId((cur) => (cur === id ? null : cur));
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1500);
+    } catch {
+      setCopiedId((cur) => (cur === id ? null : cur));
+      setFailedId(id);
+      window.setTimeout(() => setFailedId((cur) => (cur === id ? null : cur)), 2000);
+    }
   };
 
   return (
@@ -93,13 +100,9 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
               <span>Verify locally</span>
               <InfoTooltip
                 ariaLabel="About local proof verification"
-                content="Clone the open-source repo to recheck every check matrix, graph metric, HiGHS MILP proof, and C++20 branch-and-bound distance proof on your own machine."
+                content="Clone the repo to verify check matrices, graph metrics, HiGHS MILP proofs (0% gap), and C++20 branch-and-bound proofs (1,304 cosets)."
               />
             </h2>
-            <p className="section-intro">
-              Never take a distance claim on faith. Run the fast C++20 prover in seconds or rerun both independent math
-              solvers from scratch.
-            </p>
           </div>
         </div>
 
@@ -149,34 +152,18 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                 <button
                   type="button"
                   className="term-copy-btn"
-                  aria-label="Copy verification command"
-                  title={copiedId === activeCmd.id ? 'Copied' : 'Copy'}
+                  aria-label={failedId === activeCmd.id ? 'Copy failed' : 'Copy verification command'}
+                  title={failedId === activeCmd.id ? 'Copy failed' : copiedId === activeCmd.id ? 'Copied' : 'Copy'}
                   onClick={() => copyText(activeCmd.cmd, activeCmd.id)}
                 >
-                  {copiedId === activeCmd.id ? <CheckIcon /> : <ClipboardIcon />}
+                  {failedId === activeCmd.id ? (
+                    <span className="mono" style={{ fontSize: 11 }}>Copy failed</span>
+                  ) : copiedId === activeCmd.id ? (
+                    <CheckIcon />
+                  ) : (
+                    <ClipboardIcon />
+                  )}
                 </button>
-              </div>
-            </div>
-
-            <div className="plate verify-checklist-card">
-              <div className="verify-checklist-item">
-                <span className="verify-dot" aria-hidden="true" />
-                <span>
-                  <strong>Check matrices:</strong> Verifies all X and Z checks commute (H<sub>X</sub> · H<sub>Z</sub>ᵀ =
-                  0 mod 2) and match each code&apos;s size.
-                </span>
-              </div>
-              <div className="verify-checklist-item">
-                <span className="verify-dot" aria-hidden="true" />
-                <span>
-                  <strong>Fast proof (~5–7 s):</strong> C++20 branch-and-bound checks all 20 codes and 1,304 cosets.
-                </span>
-              </div>
-              <div className="verify-checklist-item">
-                <span className="verify-dot" aria-hidden="true" />
-                <span>
-                  <strong>Two-solver check:</strong> Adds SciPy HiGHS MILP (0% gap) and 3-colored graph tie tests.
-                </span>
               </div>
             </div>
           </div>
@@ -192,7 +179,7 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                   className={`console-tab${consoleTab === 'log' ? ' active' : ''}`}
                   onClick={() => setConsoleTab('log')}
                 >
-                  Verification Log
+                  Log
                 </button>
                 <button
                   type="button"
@@ -201,15 +188,21 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                   className={`console-tab${consoleTab === 'json' ? ' active' : ''}`}
                   onClick={() => setConsoleTab('json')}
                 >
-                  Certificate JSON
+                  JSON
                 </button>
               </div>
 
               <button
                 type="button"
                 className="console-copy-icon-btn"
-                aria-label={consoleTab === 'log' ? 'Copy verification log' : 'Copy certificate JSON'}
-                title={copiedId === 'console' ? 'Copied' : 'Copy'}
+                aria-label={
+                  failedId === 'console'
+                    ? 'Copy failed'
+                    : consoleTab === 'log'
+                      ? 'Copy verification log'
+                      : 'Copy certificate JSON'
+                }
+                title={failedId === 'console' ? 'Copy failed' : copiedId === 'console' ? 'Copied' : 'Copy'}
                 onClick={() =>
                   copyText(
                     consoleTab === 'log' ? VERIFICATION_LOG_LINES.join('\n') : certJsonText,
@@ -217,7 +210,13 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                   )
                 }
               >
-                {copiedId === 'console' ? <CheckIcon /> : <ClipboardIcon />}
+                {failedId === 'console' ? (
+                  <span className="mono" style={{ fontSize: 11 }}>Copy failed</span>
+                ) : copiedId === 'console' ? (
+                  <CheckIcon />
+                ) : (
+                  <ClipboardIcon />
+                )}
               </button>
             </div>
 
@@ -240,8 +239,8 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
             )}
 
             <div className="console-status-bar mono">
-              <span>20/20 certificates verified</span>
-              <span>Active: {selectedCode.code_id}</span>
+              <span>20/20 verified</span>
+              <span>{selectedCode.code_id}</span>
             </div>
           </div>
         </div>

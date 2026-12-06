@@ -169,7 +169,7 @@ export function HeroQldpcSvgDesktop() {
         letterSpacing="0.06em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        01 · SURFACE CODE
+        01 · SURFACE
       </text>
       <text
         x="282"
@@ -190,7 +190,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="Instrument Sans, sans-serif"
       >
-        Local grid · 1 logical qubit
+        Local grid
       </text>
 
       {/* Alternating X/Z nearest-neighbor square lattice */}
@@ -243,7 +243,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="500"
         fontFamily="IBM Plex Mono, monospace"
       >
-        error chain (d = 11)
+        d = 11
       </text>
 
       {/* Arrow from grid to 1 logical qubit tile */}
@@ -285,7 +285,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="500"
         fontFamily="IBM Plex Mono, monospace"
       >
-        121 qubits → 1 logical qubit
+        121 → 1 logical
       </text>
 
       {/* Center squared -> divider connector */}
@@ -303,7 +303,7 @@ export function HeroQldpcSvgDesktop() {
         letterSpacing="0.06em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        02 · PROVEN qLDPC
+        02 · qLDPC
       </text>
       <text
         x="628"
@@ -324,7 +324,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="Instrument Sans, sans-serif"
       >
-        Sparse checks · 16 logical qubits
+        Sparse w = 6
       </text>
 
       {/* Non-local coupler arcs */}
@@ -404,7 +404,7 @@ export function HeroQldpcSvgDesktop() {
         fontSize="8.8"
         fontFamily="IBM Plex Mono, monospace"
       >
-        6-qubit checks · no 4-cycles
+        no 4-cycles
       </text>
 
       {/* Connector to 4x4 logical qubits */}
@@ -433,7 +433,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        4×4 = 16 logical
+        k = 16
       </text>
 
       {/* Bottom tag Panel 02 */}
@@ -447,7 +447,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        10/10k errors at 5% (7.4× vs. Gross)
+        10/10k at 5% (7.4× vs. Gross)
       </text>
     </svg>
   );
