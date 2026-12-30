@@ -183,27 +183,55 @@ export function formatFamilyLabel(code: CertifiedCode): string {
   return `${prefix} · ${grp}`;
 }
 
+const PLAIN_ISO_NOTES: Record<string, string> = {
+  w6_n160_k36_d6_LP12_Z8rtimesZ4:
+    'Graph checks show its wiring matches an existing community code on qecchallenge.com after relabeling the qubits.',
+  w6_n240_k16_d14_LP22_C6xC10:
+    'Graph checks show its wiring matches a code in Lee et al. (2026), built here from a simpler symmetry group.',
+  w6_n72_k6_d9_Coset2BGA_D4xC18:
+    'Graph checks show its wiring matches a known code from Lin & Pryadko (2024) and Khesin & Lu (2026) after relabeling.',
+  w7_n150_k33_d6_LP12_S3xC5:
+    'It matches a community code on qecchallenge.com on every headline number, yet graph checks prove its wiring pattern is genuinely different.',
+};
+
+const RIVAL_KEY_LABELS: Record<string, string> = {
+  UnitaryQLDPC2026: 'qecchallenge.com',
+  Lee2026BR: 'Lee et al. (2026)',
+  Lee2026PP: 'Lee et al. (2026)',
+  Okada2026PP: 'Okada et al. (2026)',
+  Nourozi2026: 'Nourozi et al. (2026)',
+  Lin2024: 'Lin & Pryadko (2024)',
+  Khesin2026: 'Khesin & Lu (2026)',
+};
+
+export function formatRivalNote(note: string | null): string {
+  if (!note) return '';
+  let out = note;
+  for (const [key, label] of Object.entries(RIVAL_KEY_LABELS)) {
+    out = out.replaceAll(key, label);
+  }
+  return out;
+}
+
 export function formatFamilyTooltip(code: CertifiedCode): string {
   const isCoset = code.subgroup !== '1';
   const grp = GROUP_DISPLAY_MAP[code.group] ?? toSubscript(code.group);
-  let familyName = 'Lifted Product (LP)';
+  let recipe = 'a Lifted Product recipe';
   if (code.template.startsWith('2BGA')) {
-    familyName = isCoset
-      ? 'Coset Two-Block Group Algebra code (built from a non-normal subgroup)'
-      : 'Two-Block Group Algebra code (2BGA)';
+    recipe = isCoset
+      ? 'a coset Two-Block Group Algebra recipe'
+      : 'a Two-Block Group Algebra recipe';
   } else if (code.template.startsWith('LP12')) {
-    familyName = 'High-rate Lifted Product LP(1×2, 2×1)';
+    recipe = 'a high-rate Lifted Product recipe';
   } else if (code.template.startsWith('LP22')) {
-    familyName = isCoset
-      ? 'Coset Lifted Product LP(2×2, 1×1) built from a non-normal subgroup'
-      : 'Lifted Product LP(2×2, 1×1)';
+    recipe = isCoset ? 'a coset Lifted Product recipe' : 'a Lifted Product recipe';
   } else if (code.template.startsWith('LP23')) {
-    familyName = 'Lifted Product LP(2×3, 2×1)';
+    recipe = 'a 2×3 Lifted Product recipe';
   } else if (code.template.startsWith('LP33')) {
-    familyName = 'Lifted Product LP(3×3, 1×1)';
+    recipe = 'a 3×3 Lifted Product recipe';
   }
-  const iso = code.isomorphic_note ? ` Note: ${code.isomorphic_note}.` : '';
-  return `${familyName} built from symmetry group ${grp}.${iso}`;
+  const iso = PLAIN_ISO_NOTES[code.code_id] ? ` ${PLAIN_ISO_NOTES[code.code_id]}` : '';
+  return `Built using ${recipe} from the symmetry group ${grp}, which arranges the wiring cleanly while avoiding short loops.${iso}`;
 }
 
 export function getWeightColor(w: number): string {
@@ -580,9 +608,13 @@ export const SIMULATOR_SERIES: ReadonlyArray<SimulatorSeries> = [
   },
 ];
 
-export const LITERATURE_CITATIONS_TOOLTIP = PAPER_CITATIONS.map(
-  (c) => `${c.id} (${c.venue}${c.arxiv ? `, arXiv:${c.arxiv}` : ''})`,
-).join(' · ');
+export const LITERATURE_CITATIONS_TOOLTIP = `Our 826-code comparison pulls from 20 research papers published between 2021 and 2026 plus the Unitary Foundation qLDPC Challenge (qecchallenge.com). Key sources include ${PAPER_CITATIONS.filter((c) => c.id !== 'UnitaryQLDPC2026')
+  .slice(0, 8)
+  .map(
+    (c) =>
+      `${c.authors.split(',')[0].split(' et al')[0]} (${c.venue.match(/\((20\d{2})\)/)?.[1] ?? c.venue.match(/\b20\d{2}\b/)?.[0] ?? '2026'})`,
+  )
+  .join(', ')}, and 12 additional published studies. See the paper for the full bibliography.`;
 
 export interface GlossaryItem {
   term: string;
@@ -591,54 +623,54 @@ export interface GlossaryItem {
 
 export const GLOSSARY_ITEMS: ReadonlyArray<GlossaryItem> = [
   {
-    term: 'Physical vs. logical qubits (n, k)',
+    term: 'Physical vs. logical qubits (n and k)',
     definition:
-      'Physical qubits (n) are noisy hardware parts. Error codes spread k safe logical qubits across them so local flips get caught and fixed.',
+      'Physical qubits (n) are the actual noisy hardware switches on a quantum chip. Error-correcting codes spread k protected logical qubits across them so stray flips can be spotted and fixed before data is lost.',
   },
   {
-    term: 'Code distance (d)',
+    term: 'Error distance (d)',
     definition:
-      'The fewest single-qubit flips that can sneak past all checks and corrupt stored data. A code with distance d fixes up to ⌊(d−1)/2⌋ errors at once.',
+      'The smallest number of simultaneous qubit flips that could sneak past every check and corrupt stored data. A code with distance d is guaranteed to fix any ⌊(d−1)/2⌋ errors at once.',
   },
   {
     term: 'Check weight (w)',
     definition:
-      'The most physical qubits touched by one parity check. Keeping w small (6 to 8) makes hardware circuits shorter and cuts stray noise.',
+      'The most physical qubits wired into a single error check. Keeping w small (6 to 8) keeps hardware circuits short and prevents checks from spreading extra noise.',
   },
   {
-    term: 'Efficiency score Q = k·d²/n',
+    term: 'Efficiency score (Q = k·d²/n)',
     definition:
-      'Blends how many logical qubits fit (k/n) with error strength (d²). Surface codes score near Q = 1. Our proven qLDPC codes reach Q = 13 to 17.4.',
+      'Combines how many protected qubits a code packs in (k/n) with how strongly it resists errors (d²). Classic surface codes score near Q = 1, while these 20 compact codes reach Q = 13 to 17.4.',
   },
   {
-    term: 'CSS checks (X checks and Z checks)',
+    term: 'X-checks and Z-checks',
     definition:
-      'Quantum data has two error types: X (bit flips) and Z (phase flips). X checks detect Z (phase-flip) errors, and Z checks detect X (bit-flip) errors. Every X check and Z check share an even number of qubits so measuring one never breaks the other.',
+      'Quantum bits can suffer two kinds of mistakes: bit flips (0 swapping with 1) and phase flips (the quantum sign flipping). Red X-checks catch phase flips and blue Z-checks catch bit flips, and every red-blue pair overlaps on an even number of qubits so measuring one never scrambles the other.',
   },
   {
-    term: 'Lifted Product & 2BGA code families',
+    term: 'Symmetry-based code recipes',
     definition:
-      'These algebraic recipes build sparse check grids from small symmetry groups. Good groups avoid short loops in the wiring graph so decoders work better.',
+      'Rather than placing wires at random, these codes use small mathematical symmetry groups (Lifted Product and Two-Block Group Algebra recipes) to build tidy check grids with few short wiring loops.',
   },
   {
-    term: 'IBM Gross code (Bravyi et al., 2024)',
+    term: 'IBM Gross code (2024)',
     definition:
-      'IBM’s famous [[144, 12, 12]] weight-6 code ("gross" means 144 qubits). We use it as our main yardstick across this site.',
+      'A well-known benchmark code from IBM that uses 144 hardware qubits ("one gross") to guard 12 logical qubits at distance 12 with check weight 6. We use it as our main yardstick across this explorer.',
   },
   {
-    term: 'Pareto frontier (two-tier check)',
+    term: 'Trade-off comparison (826 public codes)',
     definition:
-      'A code sits on the frontier if no rival is as good or better on weight (w), qubits (n), logical qubits (k), and distance (d), and better on one. We check against 584 codes in 20 papers and 826 total public codes.',
+      'A code sits on the top trade-off curve when no other code matches or beats it across size, capacity, error distance, and wiring cost at the same time. We checked our 20 codes first against 584 codes from 20 papers, then against all 826 public codes including qecchallenge.com.',
   },
   {
-    term: 'Code-capacity noise & BP-OSD decoding',
+    term: 'Simulated noise test',
     definition:
-      'Each qubit gets random X, Y, or Z noise (p/3 each) with ideal check measurements, tested over 10,000 runs per noise level using BP-OSD. This tests code strength, not full circuit-level hardware noise.',
+      'In each simulated round, every hardware qubit gets hit by a random error at rate p while the check circuits themselves stay error-free, and a standard belief-propagation decoder tries to repair the damage over 10,000 trials. This tests raw code strength rather than full chip gate noise.',
   },
   {
-    term: 'Exact proof vs. random guessing',
+    term: 'Exact proof vs. random search',
     definition:
-      'Random search can find a short error, but it can never prove no shorter one exists. Here, two separate math solvers (HiGHS MILP and C++20 branch-and-bound) prove every distance with 0% gap.',
+      'Random search can find a short error pattern, yet it can never guarantee that a shorter weak spot is not hiding somewhere. Here, two separate math solvers check every possibility and agree on the exact error distance of all 20 codes.',
   },
 ];
 
@@ -649,20 +681,20 @@ export interface TechnicalNoteItem {
 
 export const TECHNICAL_DETAIL_ITEMS: ReadonlyArray<TechnicalNoteItem> = [
   {
-    heading: 'Why non-Abelian groups break the rate ceiling',
-    body: 'High-rate LP(1×2, 2×1) codes (rate ≥ 20%) drop to distance d ≤ 4 over any Abelian group because commuting elements create weight-4 loops. Switching to non-Abelian groups dodges those loops down to weight w = 6, giving [[160,36,6]] through [[280,60,6]] and the distinct frontier tie w = 7 [[150,33,6]] over S₃ × C₅.',
+    heading: 'Why non-commuting symmetries allow higher storage rates',
+    body: 'When a high-rate code (storing 20% or more logical qubits) is built from a symmetry group where order does not matter (an Abelian group), short 4-step loops automatically appear and cap its error distance at 4. Using groups where operation order matters (non-Abelian groups) avoids those short loops even at check weight 6, enabling high-capacity codes up to [[280,60,6]] and the distinct [[150,33,6]] tie.',
   },
   {
-    heading: 'Two independent exact distance solvers',
-    body: 'SciPy HiGHS MILP proves all 20 codes to 0.0% optimality gap using order-1 parity cuts and matrix-verified symmetry orbits. Our standalone C++20 branch-and-bound tool proves every one of the 1,304 X/Z cosets with zero symmetry tricks. Both match 20/20 (software cross-check, distinct from external peer review).',
+    heading: 'Two separate exact distance provers',
+    body: 'Every distance was checked twice from scratch: once with SciPy’s HiGHS integer solver (using verified symmetries) and once with a standalone C++20 search program that tests all 1,304 error classes with zero symmetry shortcuts. Both solvers agree on all 20 codes, though software cross-checking is separate from formal peer review.',
   },
   {
-    heading: 'Exact scope of the 826-code comparison',
-    body: 'Scope filter: n ≤ 300, w ∈ {6, 7, 8}, k ≥ 2, and d ≥ 2. We omit 14 trivial d = 1 tuples from unitaryfoundation/qldpc-challenge (commit 719d99facf6f) so all 242 community frontier additions and 62 exact backfills match cleanly. Tier 1 (20 papers, 584 codes): 4 strictly undominated, 2 graph ties, 14 benchmarks. Tier 2 (all 826 codes incl. qecchallenge.com): 0 solo, 1 distinct non-isomorphic tie (w = 7 [[150,33,6]]), 3 isomorphic ties, 16 benchmarks.',
+    heading: 'What is included in the 826-code audit',
+    body: 'We included every public code with up to 300 hardware qubits, check weights 6 to 8, at least 2 logical qubits, and error distance 2 or higher, leaving out 14 trivial distance-1 entries. Against the 584 codes from 20 research papers, 4 of our codes are strictly unmatched and 2 tie published records; once community codes from qecchallenge.com are added, 1 code ties with a genuinely new wiring graph ([[150,33,6]]) and 3 match known graphs.',
   },
   {
-    heading: 'Simulated noise caveats (code-capacity only)',
-    body: 'All error curves use Normalized Min-Sum BP (50 steps, α = 0.625) plus OSD-CS2 (λ = 40) over 10,000 shots per point under single-round code-capacity depolarizing noise. At p = 5%, [[240,16,14]] has 10/10,000 block errors vs. 74/10,000 for IBM Gross (7.4× block, 9.9× per logical qubit). Full circuit-level gate noise and routing remain future work.',
+    heading: 'What the noise simulator does and does not test',
+    body: 'Every noise curve comes from 10,000 simulated rounds per error rate using an idealized noise model where data qubits flip randomly and check measurements have no noise, decoded by standard belief propagation plus ordered statistics (BP-OSD). At a 5% hardware error rate, [[240,16,14]] fails 10 times versus 74 for IBM Gross (7.4× fewer failed blocks and 9.9× lower risk per protected qubit). Full noisy-circuit simulations remain future work.',
   },
 ];
 

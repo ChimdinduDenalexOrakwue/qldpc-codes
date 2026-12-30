@@ -11,10 +11,8 @@ interface VerifySectionProps {
 }
 
 const VERIFICATION_LOG_LINES = [
-  '[PASS] Matrices: 20/20 H_X·H_Z^T = 0 (mod 2), exact k',
-  '[PASS] Corpus:   20/20 graphs, 826 baselines, 4/4 ties (1 distinct)',
-  '[PASS] Solvers:  20/20 HiGHS MILP (0% gap) + C++20 BnB (1,304 cosets)',
-  '[PASS] Result:   20/20 exact distance match — 0 discrepancies',
+  '[PASS] 20/20 matrices & 826 baselines checked',
+  '[PASS] 20/20 exact distance match (HiGHS + C++20)',
 ];
 
 export function VerifySection({ selectedCode }: VerifySectionProps) {
@@ -97,10 +95,10 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
         <div className="sdk-heading-row">
           <div className="workbench-heading-block">
             <h2 className="section-title heading-inline-tip">
-              <span>Verify locally</span>
+              <span>Verify</span>
               <InfoTooltip
                 ariaLabel="About local proof verification"
-                content="Clone the repo to verify check matrices, graph metrics, HiGHS MILP proofs (0% gap), and C++20 branch-and-bound proofs (1,304 cosets)."
+                content="Download the repository to re-check every parity table, wiring property, and exact distance proof on your own computer using both math solvers."
               />
             </h2>
           </div>
@@ -121,7 +119,7 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                   <InfoTooltip
                     darkSurface
                     ariaLabel="About local verification runners"
-                    content="fast runs make verify-fast (all 20 codes via C++20 BnB + matrix & graph checks in ~5–7 s). full runs make verify-all (adds full HiGHS MILP proofs, ~21–30 min). uv runs the Python verifier directly. cpp proves the selected certificate JSON alone."
+                    content="Choose a command to reproduce the checks locally. 'fast' checks all 20 codes with the C++20 solver (~5–7 s), 'full' adds the slower HiGHS solver (~21–30 min), 'uv' runs the Python checker directly, and 'cpp' proves just the selected code."
                   />
                 </div>
 
@@ -237,11 +235,6 @@ export function VerifySection({ selectedCode }: VerifySectionProps) {
                 <code>{certJsonText}</code>
               </pre>
             )}
-
-            <div className="console-status-bar mono">
-              <span>20/20 verified</span>
-              <span>{selectedCode.code_id}</span>
-            </div>
           </div>
         </div>
       </div>

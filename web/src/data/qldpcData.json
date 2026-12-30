@@ -14464,7 +14464,7 @@
       "rate": 0.22,
       "pareto_status": "frontier_nonisomorphic_tie_2026",
       "pareto_status_published_arxiv": "strictly_undominated_vs_published_arxiv_2026",
-      "isomorphic_note": "Non-isomorphic (pynauty=False, distinct H H^T spectrum) exact-frontier parameter tie with UnitaryQLDPC2026 (unitaryfoundation/qldpc-challenge codes/150-33-6.json (@FarLab, 2026-10-17))",
+      "isomorphic_note": "Non-isomorphic (pynauty=False, distinct H H^T spectrum) Pareto-set parameter tie with UnitaryQLDPC2026 (unitaryfoundation/qldpc-challenge codes/150-33-6.json (@FarLab, 2026-10-17))",
       "dominated_by_note": null,
       "template": "LP12x21_w7_32_22",
       "group": "S3xC5",

@@ -33,38 +33,38 @@ interface BenchmarkBarItem {
 
 const FAILURE_BARS: ReadonlyArray<BenchmarkBarItem> = [
   {
-    label: '[[240, 16, 14]]',
+    label: '[[240,16,14]]',
     weightTag: 'w=6',
     ler: LER_240,
     widthPct: (LER_240 / LER_SURFACE) * 100,
     color: '#16735B',
-    callout: `${PT5_240.block_fails}/10k · ${(PT5_GROSS.block_fails / PT5_240.block_fails).toFixed(1)}× block · ${(LER_GROSS / LER_240).toFixed(1)}× pL vs. Gross`,
+    callout: `${PT5_240.block_fails} / 10,000 failed blocks`,
     bold: true,
   },
   {
-    label: '[[192, 16, 13]]',
+    label: '[[192,16,13]]',
     weightTag: 'w=7',
     ler: LER_192,
     widthPct: (LER_192 / LER_SURFACE) * 100,
     color: '#2457C5',
-    callout: `${PT5_192.block_fails}/10k · ${(PT5_GROSS.block_fails / PT5_192.block_fails).toFixed(1)}× block · ${(LER_GROSS / LER_192).toFixed(1)}× pL vs. Gross`,
+    callout: `${PT5_192.block_fails} / 10,000 failed blocks`,
     bold: true,
   },
   {
-    label: 'IBM Gross [[144, 12, 12]]',
+    label: 'IBM Gross',
     weightTag: 'w=6',
     ler: LER_GROSS,
     widthPct: (LER_GROSS / LER_SURFACE) * 100,
     color: '#646E7D',
-    callout: `${PT5_GROSS.block_fails}/10k · reference`,
+    callout: `${PT5_GROSS.block_fails} / 10,000 failed blocks`,
   },
   {
-    label: 'Surface-121 [[121, 1, 11]]',
+    label: 'Surface-121',
     weightTag: 'w=4',
     ler: LER_SURFACE,
     widthPct: 100,
     color: '#B8B5AA',
-    callout: `${PT5_SURFACE.block_fails}/10k · ${(LER_SURFACE / LER_240).toFixed(1)}× higher`,
+    callout: `${PT5_SURFACE.block_fails} / 10,000 failed blocks`,
   },
 ];
 
@@ -75,10 +75,11 @@ export function LiteratureComparison() {
         <div className="section-header-row">
           <div className="workbench-heading-block">
             <h2 className="section-title heading-inline-tip">
-              <span>Benchmarks (826 baselines)</span>
+              <span>Benchmarks</span>
               <InfoTooltip
                 ariaLabel="About the 2021 to 2026 public code audit"
-                content="We compare all 20 codes (and run exact graph-match tests on all ties) across n ≤ 300, w ∈ {6, 7, 8}, k ≥ 2, and d ≥ 2. Tier 1 covers 584 codes from 20 research papers (22,546+ surveyed). Tier 2 adds 242 exact frontier entries and 62 backfills from qecchallenge.com (4,158 public codes), omitting 14 trivial d = 1 tuples."
+                title="826 Public Codes (20 Papers + qecchallenge.com)"
+                content="We compared all 20 codes against 826 public codes using up to 300 hardware qubits, check weights 6 to 8, at least 2 logical qubits, and distance 2 or higher. That list combines 584 codes from 20 research papers with 242 community entries from qecchallenge.com."
               />
             </h2>
           </div>
@@ -87,7 +88,7 @@ export function LiteratureComparison() {
             <InfoTooltip
               align="right"
               ariaLabel="List of all 20 primary papers plus Unitary Foundation qLDPC Challenge"
-              triggerText="20 papers + qecchallenge"
+              triggerText="20 papers"
               title="2021–2026 Public Corpus (20 papers + qecchallenge.com)"
               content={LITERATURE_CITATIONS_TOOLTIP}
             />
@@ -99,13 +100,14 @@ export function LiteratureComparison() {
           <div className="plate bench-card">
             <div className="bench-card-header">
               <h3 className="bench-card-title">
-                <span>Error rate at p = 5%</span>
+                <span>Noise at 5%</span>
                 <InfoTooltip
-                  ariaLabel="About 5% code-capacity failure rate bars"
-                  content="Shows raw block failures out of 10,000 runs and per-logical error rate p_L = 1 − (1 − P_block)^(1/k) under single-round code-capacity noise with BP-OSD decoding. Bar widths scale linearly to Surface-121."
+                  ariaLabel="About 5% simulated failure rate bars"
+                  title="Simulated Noise at 5% (10,000 Runs)"
+                  content="Shows how often each code fails when hardware qubits have a 5% error rate across 10,000 simulated rounds with ideal check circuits. Our [[240,16,14]] code failed 10 times versus 74 for IBM Gross—7.4× fewer failed blocks, and 9.9× lower risk per protected qubit."
                 />
               </h3>
-              <span className="plate-meta mono">pL · 10k shots</span>
+              <span className="plate-meta mono">pL</span>
             </div>
 
             <div className="ler-bar-list">
@@ -142,75 +144,173 @@ export function LiteratureComparison() {
                 </div>
               ))}
             </div>
-
-            <div className="bench-card-footnote mono">
-              Code-capacity depolarizing noise (ideal checks, not circuit-level).
-            </div>
           </div>
 
           {/* Right Card: 2026 Two-Tier Reconciliation Summary (2x2 hairline grid) */}
           <div className="plate bench-card">
             <div className="bench-card-header">
               <h3 className="bench-card-title">
-                <span>2026 frontier audit</span>
+                <span>2026 Audit</span>
                 <InfoTooltip
                   align="right"
                   ariaLabel="About the 2026 two-tier summary"
-                  content="Shows how our 20 proven codes rank in two steps: first against 20 published and arXiv papers alone, then against the full Dec 2026 public corpus including qecchallenge.com."
+                  content="We checked our 20 proven codes twice: first against 584 codes from 20 published papers, and second against all 826 public codes including community entries on qecchallenge.com."
                 />
               </h3>
-              <span className="plate-meta mono">2021–2026</span>
+              <span className="plate-meta mono">826 codes</span>
             </div>
 
-            <div className="frontier-summary-grid">
-              <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono pine-val">4 / 20</div>
-                <div className="frontier-stat-label">
-                  <span>vs. papers</span>
+            <div className="audit-summary-list">
+              <div className="audit-summary-row">
+                <div className="audit-summary-head">
+                  <span className="audit-summary-title">Published paper check</span>
                   <InfoTooltip
                     ariaLabel="About published and arXiv paper comparison"
-                    content="4 of 20 codes (w=6 [[126,14,8]], [[160,36,6]], [[252,20,10]], and w=7 [[150,33,6]]) are strictly undominated against all 584 codes from 20 primary papers (22,546+ surveyed). Two more tie paper codes, and 14 are exact benchmarks."
+                    content="Four of our 20 codes ([[126,14,8]], [[160,36,6]], [[252,20,10]], and [[150,33,6]]) are not beaten by any of the 584 codes across 20 published research papers. Two more tie published records, and the other 14 serve as proven-distance benchmarks."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">+2 ties · 14 bench</div>
+                <p className="audit-summary-text">
+                  Compared against 584 codes from 20 published papers across size, capacity, error
+                  distance, and check weight.
+                </p>
               </div>
 
-              <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono">4 / 20</div>
-                <div className="frontier-stat-label">
-                  <span>Full public</span>
+              <div className="audit-summary-row">
+                <div className="audit-summary-head">
+                  <span className="audit-summary-title">Full public corpus &amp; graph ties</span>
                   <InfoTooltip
                     align="right"
                     ariaLabel="About full public comparison including qecchallenge.com"
-                    content="Once Oct–Nov 2026 community codes from qecchallenge.com (4,158 public codes) are added: 0/20 stand alone, 1/20 is a distinct non-isomorphic frontier tie (w=7 [[150,33,6]]), 3/20 are exact graph ties ([[72,6,9]], [[160,36,6]], [[240,16,14]]), and 16/20 are benchmarks."
+                    content="Once recent community codes from qecchallenge.com are included, one code ties the best public trade-off with a distinct wiring graph ([[150,33,6]]), three tie with matching graphs ([[72,6,9]], [[160,36,6]], [[240,16,14]]), and 16 serve as benchmarks."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">1 distinct · 3 equiv. (0 solo)</div>
+                <p className="audit-summary-text">
+                  Adding community entries from qecchallenge.com brings the reference pool to 826
+                  public codes (excluding trivial distance-1 cases), checked for graph equivalence.
+                </p>
               </div>
 
-              <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono">826</div>
-                <div className="frontier-stat-label">
-                  <span>CSS baselines</span>
-                  <InfoTooltip
-                    ariaLabel="About the 826 baseline filter"
-                    content="Exact filter: n ≤ 300, w ∈ {6, 7, 8}, k ≥ 2, and d ≥ 2. We leave out 14 trivial d = 1 tuples from unitaryfoundation/qldpc-challenge (commit 719d99facf6f) so all 242 frontier additions and 62 backfills match cleanly."
-                  />
-                </div>
-                <div className="frontier-stat-meta mono">n ≤ 300 · w=6–8 · d ≥ 2</div>
-              </div>
-
-              <div className="frontier-stat-cell">
-                <div className="frontier-stat-num mono pine-val">20 / 20</div>
-                <div className="frontier-stat-label">
-                  <span>Exact distance</span>
+              <div className="audit-summary-row">
+                <div className="audit-summary-head">
+                  <span className="audit-summary-title">Two-solver exact distance proof</span>
                   <InfoTooltip
                     align="right"
                     ariaLabel="About two-solver exact proofs"
-                    content="Two independent solvers—SciPy HiGHS MILP (0% optimality gap) and zero-symmetry C++20 branch-and-bound—agree on every exact distance. Software cross-checking is distinct from external peer review."
+                    content="Two separate math programs—SciPy’s HiGHS integer solver and a custom C++20 search program—proved every error distance and agreed on all 20 codes. Software cross-checking is separate from formal peer review."
                   />
                 </div>
-                <div className="frontier-stat-meta mono">HiGHS + C++20</div>
+                <p className="audit-summary-text">
+                  Every code’s minimum undetectable error weight is verified independently by both
+                  an integer solver and an exhaustive C++20 search.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Cyclic Floquet Measurement Gates & Optical-Link Decoding */}
+        <div className="bench-grid" style={{ marginTop: '14px' }}>
+          <div className="plate bench-card">
+            <div className="bench-card-header">
+              <h3 className="bench-card-title">
+                <span>Cyclic Floquet Gates</span>
+                <InfoTooltip
+                  ariaLabel="About cyclic measurement monodromy across 10 non-Abelian CSS codes"
+                  title="Non-Commuting Gates From Measurement Loops"
+                  content="Static wiring alone gives zero non-commuting Clifford pairs on these codes. Running cyclic Floquet measurement loops across all 10 non-Abelian CSS codes (including all 4 top-tier codes) produces 112,102 certified non-commuting pairs from 1,637 distinct measurement generators (1,612 exact check-weight preserving), lifting mean minimum detector overlap from 18.86% to 54.77%. Every gate is verified with exact Aaronson–Gottesman mod-4 phases and exact small-code wavefunctions to ≤ 2.2 × 10⁻¹⁵."
+                />
+              </h3>
+              <span className="plate-meta mono">10/10 codes</span>
+            </div>
+
+            <div className="ler-bar-list">
+              <div className="ler-bar-item">
+                <div className="ler-bar-top">
+                  <span className="ler-bar-title-group">
+                    <span className="bench-bar-name bold">Weight-preserving loops</span>
+                    <span className="ler-weight-tag mono">1,612 / 1,637 gens</span>
+                  </span>
+                  <span className="ler-val-text mono" style={{ color: '#16735B' }}>
+                    54.77% overlap
+                  </span>
+                </div>
+                <div className="bench-bar-track">
+                  <div className="bench-bar-fill" style={{ width: '54.8%', background: '#16735B' }} />
+                </div>
+                <div className="ler-callout-sub mono" style={{ color: '#16735B' }}>
+                  112,102 certified non-commuting Clifford pairs · 4/4 top-tier codes
+                </div>
+              </div>
+
+              <div className="ler-bar-item">
+                <div className="ler-bar-top">
+                  <span className="ler-bar-title-group">
+                    <span className="bench-bar-name">Earlier single-step loops</span>
+                    <span className="ler-weight-tag mono">baseline</span>
+                  </span>
+                  <span className="ler-val-text mono" style={{ color: '#646E7D' }}>
+                    18.86% overlap
+                  </span>
+                </div>
+                <div className="bench-bar-track">
+                  <div className="bench-bar-fill" style={{ width: '18.9%', background: '#B8B5AA' }} />
+                </div>
+                <div className="ler-callout-sub mono" style={{ color: '#646E7D' }}>
+                  0 non-commuting pairs before cyclic plaquette-order loops
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plate bench-card">
+            <div className="bench-card-header">
+              <h3 className="bench-card-title">
+                <span>Optical-Link Decoding</span>
+                <InfoTooltip
+                  align="right"
+                  ariaLabel="About photonic-link aware BP-OSD decoding"
+                  title="Accounting for Noisier Long-Range Photonic Links"
+                  content="When long-range parity checks jump across modular chips over optical links, those edges carry higher physical noise than local chip couplers. Telling the BP-OSD decoder which checks cross optical links cuts logical failure rates by 2.192× geometric mean (and up to 25.14× peak) compared with uniform noise assumptions."
+                />
+              </h3>
+              <span className="plate-meta mono">BP-OSD</span>
+            </div>
+
+            <div className="ler-bar-list">
+              <div className="ler-bar-item">
+                <div className="ler-bar-top">
+                  <span className="ler-bar-title-group">
+                    <span className="bench-bar-name bold">Link-aware BP-OSD</span>
+                    <span className="ler-weight-tag mono">10× link noise</span>
+                  </span>
+                  <span className="ler-val-text mono" style={{ color: '#2457C5' }}>
+                    2.192× lower LER
+                  </span>
+                </div>
+                <div className="bench-bar-track">
+                  <div className="bench-bar-fill" style={{ width: '45.6%', background: '#2457C5' }} />
+                </div>
+                <div className="ler-callout-sub mono" style={{ color: '#2457C5' }}>
+                  Geometric mean reduction · up to 25.14× lower failure rate on peak split
+                </div>
+              </div>
+
+              <div className="ler-bar-item">
+                <div className="ler-bar-top">
+                  <span className="ler-bar-title-group">
+                    <span className="bench-bar-name">Uniform-noise BP-OSD</span>
+                    <span className="ler-weight-tag mono">link-blind</span>
+                  </span>
+                  <span className="ler-val-text mono" style={{ color: '#646E7D' }}>
+                    1.00× baseline
+                  </span>
+                </div>
+                <div className="bench-bar-track">
+                  <div className="bench-bar-fill" style={{ width: '100%', background: '#B8B5AA' }} />
+                </div>
+                <div className="ler-callout-sub mono" style={{ color: '#646E7D' }}>
+                  Treats local couplers and noisier optical links identically
+                </div>
               </div>
             </div>
           </div>

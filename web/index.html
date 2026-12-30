@@ -7,7 +7,7 @@
     <title>qLDPC — Proven Quantum Error-Correcting Codes</title>
     <meta
       name="description"
-      content="Explore 20 exact-distance-certified finite-length CSS quantum LDPC codes (weight 6–8, n <= 280), verified by HiGHS MILP and C++20 branch-and-bound solvers against 826 public codes."
+      content="Explore 20 compact quantum error-correcting codes (72 to 280 qubits, check weight 6 to 8) whose exact error limits are proven by two independent math solvers and checked against 826 public codes."
     />
     <meta
       name="robots"
@@ -20,7 +20,7 @@
     <meta property="og:title" content="qLDPC — Proven Quantum Error-Correcting Codes" />
     <meta
       property="og:description"
-      content="Twenty exact-distance-certified CSS quantum LDPC codes (weight 6–8, n <= 280) proven by HiGHS MILP and C++20 branch-and-bound, compared against 826 public codes."
+      content="Explore 20 compact quantum error-correcting codes (72 to 280 qubits, check weight 6 to 8) with exact error limits proven by two math solvers and compared against 826 public codes."
     />
     <meta property="og:image" content="https://qldpc-codes.pages.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +33,7 @@
     <meta name="twitter:title" content="qLDPC — Proven Quantum Error-Correcting Codes" />
     <meta
       name="twitter:description"
-      content="Explore 20 exact-distance-certified CSS quantum LDPC codes (weight 6–8, n <= 280), compare code-capacity noise curves against IBM Gross, and verify every parity check."
+      content="Explore 20 compact quantum error-correcting codes (72 to 280 qubits, check weight 6 to 8), test simulated noise curves against IBM Gross, and inspect every parity check."
     />
     <meta name="twitter:image" content="https://qldpc-codes.pages.dev/og-image.png" />
     <meta
@@ -49,7 +49,7 @@
             "@id": "https://qldpc-codes.pages.dev/#website",
             "url": "https://qldpc-codes.pages.dev/",
             "name": "qLDPC — Proven Quantum Error-Correcting Codes",
-            "description": "Interactive explorer for 20 exact-distance-certified finite-length CSS quantum LDPC codes (weight 6–8, n <= 280).",
+            "description": "Interactive explorer for 20 compact quantum error-correcting codes (72 to 280 qubits, check weight 6 to 8) with mathematically proven error limits.",
             "inLanguage": "en",
             "author": {
               "@id": "https://orcid.org/0009-0003-9851-042X"
@@ -62,7 +62,7 @@
             "url": "https://qldpc-codes.pages.dev/",
             "applicationCategory": "ScientificApplication",
             "operatingSystem": "Any",
-            "description": "Inspect 20 exact-distance-certified finite-length CSS quantum LDPC codes (weight 6–8, n <= 280) verified by independent HiGHS MILP and C++20 branch-and-bound solvers against 826 public codes.",
+            "description": "Inspect 20 compact quantum error-correcting codes (72 to 280 qubits, check weight 6 to 8) whose exact error limits are proven by two independent math solvers and compared against 826 public codes.",
             "image": "https://qldpc-codes.pages.dev/og-image.png",
             "license": "https://opensource.org/licenses/MIT",
             "codeRepository": "https://github.com/ChimdinduDenalexOrakwue/qldpc-codes",
@@ -117,20 +117,21 @@
       <main style="max-width:760px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;line-height:1.6;color:#161a21">
         <h1>Quantum memory codes with proven error limits</h1>
         <p>
-          Quantum bits lose data fast from stray noise. Error-correcting codes protect them by
-          spreading safe logical qubits across physical qubits. Random search can only guess how
-          many flips a code can catch.
+          Quantum bits lose stored data quickly when random hardware noise hits them. Error-correcting
+          codes protect quantum information by spreading safe logical qubits across many physical qubits.
+          Random computer search can guess how well a code holds up, yet it can never prove no hidden
+          weak spot exists.
         </p>
         <p>
-          This explorer shares 20 exact-distance-certified finite-length CSS codes with check
-          weight 6 to 8 and block size n up to 280. Two separate math solvers, HiGHS MILP and a
-          C++20 branch-and-bound prover, check every code and agree on every exact distance.
+          This explorer shares 20 compact quantum codes using 72 to 280 hardware qubits with simple
+          6- to 8-qubit error checks. Two completely separate math solvers checked every code and
+          agreed on the exact number of errors each one can handle.
         </p>
         <ul>
-          <li>20 exact-distance-certified finite-length CSS codes (weight 6–8, n &lt;= 280).</li>
-          <li>Every exact distance is verified by both HiGHS MILP and C++20 branch-and-bound.</li>
-          <li>Checked against 826 public CSS baseline codes from 20 papers and qecchallenge.com.</li>
-          <li>Live code-capacity BP-OSD noise curves compare [[240, 16, 14]] with IBM Gross and Surface-121.</li>
+          <li>20 compact quantum error-correcting codes (72 to 280 hardware qubits, check weight 6 to 8).</li>
+          <li>Every error limit is proven exactly by two separate math solvers (HiGHS and a C++20 search tool).</li>
+          <li>Compared against 826 public codes from 20 published papers and qecchallenge.com.</li>
+          <li>Interactive noise curves compare [[240, 16, 14]] directly against IBM Gross and Surface-121.</li>
         </ul>
         <nav aria-label="Related resources">
           <a href="https://denalex-computational-science.pages.dev/">Research Hub</a> ·

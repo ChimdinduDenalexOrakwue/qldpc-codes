@@ -163,14 +163,14 @@ export function TannerInspector({ code }: TannerInspectorProps) {
         <line x1="74" y1={zRowY} x2={W - 16} y2={zRowY} stroke="#EAE8E0" strokeWidth="1" strokeDasharray="2 3" />
 
         {/* Tier labels (clean left rail x=12..66) */}
-        <text x="12" y={xRowY + 3.5} fill="#C84B31" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-          X-CHECKS
+        <text x="16" y={xRowY + 3.5} fill="#C84B31" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+          X
         </text>
-        <text x="12" y={qRowY + 3.5} fill="#47505E" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-          QUBITS
+        <text x="16" y={qRowY + 3.5} fill="#47505E" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+          Q
         </text>
-        <text x="12" y={zRowY + 3.5} fill="#2457C5" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-          Z-CHECKS
+        <text x="16" y={zRowY + 3.5} fill="#2457C5" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+          Z
         </text>
 
         {/* Commutation callout top-right (dedicated header band y=10..32, clear of xRowY=72) */}
@@ -322,10 +322,11 @@ export function TannerInspector({ code }: TannerInspectorProps) {
         <div className="inspector-header-row">
           <div className="workbench-heading-block">
             <h2 className="section-title inspector-title heading-inline-tip">
-              <span>Check matrix — {formatParams(code)}</span>
+              <span>Check Matrix · {formatParams(code)}</span>
               <InfoTooltip
                 ariaLabel="About the Check Matrix and Graph Inspector"
-                content="Sparse X and Z parity-check tables from the certificate JSON. Browser verifies H_X · H_Z^T = 0 (mod 2) live."
+                title="Live Parity-Check Verification"
+                content={`These two grids show which qubits each error check watches (${code.m_X} X-checks and ${code.m_Z} Z-checks, touching at most ${code.max_X_check_weight} qubits per check). Your browser verifies right now that every X-check and Z-check overlap on an even number of qubits so they never clash.`}
               />
             </h2>
           </div>
@@ -337,7 +338,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
             disabled={downloading}
           >
             <DownloadIcon />
-            <span>{downloading ? 'Preparing…' : 'Certificate .json'}</span>
+            <span>{downloading ? '…' : '.json'}</span>
           </button>
         </div>
 
@@ -352,19 +353,10 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               />
             </div>
             <div className="inspector-meta-item">
-              {code.m_X} X · {code.m_Z} Z
-            </div>
-            <div className="inspector-meta-item">
-              w = {code.max_X_check_weight}/{code.max_Z_check_weight}
-            </div>
-            <div className="inspector-meta-item">
-              Girth ({code.girth_X}, {code.girth_Z})
-            </div>
-            <div className="inspector-meta-item">
-              {code.verified_automorphisms_count} aut.
+              w={code.max_X_check_weight}/{code.max_Z_check_weight} · girth {code.girth_X}
             </div>
             <div className="inspector-meta-item status-cell">
-              <span className="dual-exact-tag">EXACT · 2 SOLVERS</span>
+              <span className="dual-exact-tag">EXACT</span>
             </div>
           </div>
 
@@ -374,16 +366,14 @@ export function TannerInspector({ code }: TannerInspectorProps) {
             <div className="inspector-panel">
               <div className="inspector-panel-head">
                 <span className="plate-title-with-tip">
-                  <span className="plate-title">
-                    Sparsity (H<sub>X</sub> / H<sub>Z</sub>)
-                  </span>
+                  <span className="plate-title">Sparsity</span>
                   <InfoTooltip
                     ariaLabel="About X and Z parity-check grid"
-                    content={`Each colored dot is a 1 in the check table (${code.m_X}×${code.n} terracotta for X, ${code.m_Z}×${code.n} cobalt for Z). Every row touches at most ${code.w} qubits. Green dashed lines mark qubits shared by X0 and Z0.`}
+                    content={`Each colored dot marks a qubit monitored by a check: red rows watch for phase flips (X-checks) and blue rows watch for bit flips (Z-checks). Every row touches at most ${code.w} qubits so the wiring stays sparse, and green dashed lines highlight qubits shared by the first X-check and first Z-check.`}
                   />
                 </span>
                 <span className="gf2-live-badge mono">
-                  H<sub>X</sub> · H<sub>Z</sub>ᵀ = 0 (mod 2) {cssCheck.valid ? '✓' : '✗'}
+                  mod 2 {cssCheck.valid ? '✓' : '✗'}
                 </span>
               </div>
 
@@ -433,7 +423,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    H<tspan baselineShift="sub" fontSize="7.2">X</tspan> ({code.m_X} × {code.n})
+                    H<tspan baselineShift="sub" fontSize="7.2">X</tspan> ({code.m_X}×{code.n})
                   </text>
                   <rect
                     x={spyGeometry.padL}
@@ -454,7 +444,7 @@ export function TannerInspector({ code }: TannerInspectorProps) {
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    H<tspan baselineShift="sub" fontSize="7.2">Z</tspan> ({code.m_Z} × {code.n})
+                    H<tspan baselineShift="sub" fontSize="7.2">Z</tspan> ({code.m_Z}×{code.n})
                   </text>
                   <rect
                     x={spyGeometry.padL}
@@ -486,12 +476,12 @@ export function TannerInspector({ code }: TannerInspectorProps) {
               <div className="inspector-panel-head">
                 <span className="plate-title-with-tip">
                   <span className="plate-title">
-                    Tanner graph (q{neighborhood.focusQubit})
+                    Graph (q{neighborhood.focusQubit})
                   </span>
                   <InfoTooltip
                     align="right"
                     ariaLabel="About local Tanner graph neighborhood"
-                    content={`Incident X and Z checks on qubit q${neighborhood.focusQubit} (${neighborhood.xChecks.length} X, ${neighborhood.zChecks.length} Z). Every X/Z pair shares an even number of qubits (commuting CSS stabilizers).`}
+                    content={`Shows the ${neighborhood.xChecks.length} red X-checks and ${neighborhood.zChecks.length} blue Z-checks wired directly to qubit q${neighborhood.focusQubit}. Every red-and-blue pair shares an even number of qubits so measuring one check never disturbs the other.`}
                   />
                 </span>
 
@@ -518,22 +508,15 @@ export function TannerInspector({ code }: TannerInspectorProps) {
           {/* Structured Footer Strip */}
           <div className="inspector-footer-strip mono">
             <div className="inspector-foot-cell">
-              <span className="foot-key">
-                H<sub>X</sub>[0]:
-              </span>{' '}
-              {hx0Text}
+              <span className="foot-key">Witness d:</span> {code.witness_X.length}{' '}
+              <InfoTooltip
+                ariaLabel="Shortest undetectable error and circuit layout"
+                title="Error Witness & Two-Layer Wiring"
+                content={`The shortest undetectable error pattern touches ${code.witness_X.length} qubits, proving this code’s exact error distance. About ${(code.planar_2layer_coverage * 100).toFixed(1)}% of its check wires fit cleanly onto two flat circuit layers, and the wiring graph has ${code.verified_automorphisms_count} exact symmetries. (First check rows: H_X[0] = ${hx0Text}, H_Z[0] = ${hz0Text}.)`}
+              />
             </div>
             <div className="inspector-foot-cell">
-              <span className="foot-key">
-                H<sub>Z</sub>[0]:
-              </span>{' '}
-              {hz0Text}
-            </div>
-            <div className="inspector-foot-cell">
-              <span className="foot-key">Witness d:</span> {code.witness_X.length}
-            </div>
-            <div className="inspector-foot-cell">
-              <span className="foot-key">2-layer planar:</span>{' '}
+              <span className="foot-key">2-layer:</span>{' '}
               {(code.planar_2layer_coverage * 100).toFixed(1)}%
             </div>
           </div>

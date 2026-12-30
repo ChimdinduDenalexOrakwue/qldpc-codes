@@ -9,8 +9,10 @@ import {
 import { InfoTooltip } from './components/InfoTooltip.tsx';
 import { LiteratureComparison } from './components/LiteratureComparison.tsx';
 import { ParetoWorkbench, type WorkbenchMode } from './components/ParetoWorkbench.tsx';
+import { ProjectSwitcher, RESEARCH_HUB_URL } from './components/ProjectSwitcher.tsx';
 import { TannerInspector } from './components/TannerInspector.tsx';
 import { VerifySection } from './components/VerifySection.tsx';
+import { VideoExplainer } from './components/VideoExplainer.tsx';
 import { DEFAULT_CODE_ID, getCodeById } from './engine/qldpc.ts';
 
 type ActiveNav = 'explorer' | 'benchmarks' | 'verify';
@@ -36,10 +38,16 @@ export function App() {
       <header className="site-header">
         <div className="container header-inner">
           <div className="header-left">
-            <a href="#top" className="brand-link" onClick={() => setActiveNav('explorer')}>
-              <TannerLatticeMark />
-              <span>qLDPC.</span>
-            </a>
+            <div className="header-brand-group">
+              <a href={RESEARCH_HUB_URL} className="header-hub-link">
+                ← All Research
+              </a>
+              <span className="header-hub-divider" aria-hidden="true" />
+              <a href="#top" className="brand-link" onClick={() => setActiveNav('explorer')}>
+                <TannerLatticeMark />
+                <span>qLDPC.</span>
+              </a>
+            </div>
 
             <nav className="nav-links" aria-label="Primary navigation">
               <a
@@ -75,6 +83,7 @@ export function App() {
           </div>
 
           <div className="header-right">
+            <ProjectSwitcher currentId="qldpc" />
             <a
               href="https://github.com/ChimdinduDenalexOrakwue/qldpc-codes"
               target="_blank"
@@ -87,17 +96,14 @@ export function App() {
           </div>
 
           <div className="mobile-header-links">
-            <a href="#explorer" className="mobile-nav-link" onClick={() => setActiveNav('explorer')}>
-              Explorer
-            </a>
             <a
-              href="https://doi.org/10.5281/zenodo.24727878"
-              target="_blank"
-              rel="noreferrer"
-              className="mobile-nav-link"
+              href={RESEARCH_HUB_URL}
+              className="mobile-hub-link"
+              aria-label="All Research Hub"
             >
-              Paper
+              ← Hub
             </a>
+            <ProjectSwitcher currentId="qldpc" compact />
             <a
               href="https://github.com/ChimdinduDenalexOrakwue/qldpc-codes"
               target="_blank"
@@ -117,15 +123,18 @@ export function App() {
           <div className="container">
             <div className="hero-grid">
               <div className="hero-copy-col">
-                <h1 className="hero-title">Quantum LDPC codes with exact distances</h1>
-                <p className="hero-subtitle">
-                  20 compact CSS codes (n ≤ 280, w = 6–8), distance-proved by HiGHS and C++20 against 826 public
-                  baselines.
-                </p>
+                <h1 className="hero-title heading-inline-tip">
+                  <span>Quantum Error Codes</span>
+                  <InfoTooltip
+                    ariaLabel="About quantum error-correcting codes"
+                    title="How Quantum Error Codes Work"
+                    content="Quantum bits lose data easily whenever stray noise hits a chip. Error-correcting codes spread protected logical qubits across many physical qubits using simple overlapping parity checks. Unlike flat surface grids that spend over a hundred hardware qubits to guard one logical qubit, compact qLDPC codes guard many logical qubits at once while keeping every error limit proven by two independent math solvers."
+                  />
+                </h1>
 
                 <div className="hero-actions desktop-only-flex">
                   <a href="#explorer" className="primary-btn" onClick={() => setActiveNav('explorer')}>
-                    Explore codes ↓
+                    Explore ↓
                   </a>
                   <a
                     href="https://doi.org/10.5281/zenodo.24727878"
@@ -148,24 +157,27 @@ export function App() {
                   </div>
                 </div>
 
-                <div className="hero-why-row">
-                  <InfoTooltip
-                    align="right"
-                    ariaLabel="Background on quantum LDPC codes"
-                    triggerText="Background"
-                    content="Standard 2D surface codes need over 100 physical qubits to protect 1 logical qubit. Low-weight qLDPC codes pack 6 to 60 logical qubits into one compact block (72 to 280 physical qubits) with weight-6 to weight-8 parity checks."
-                  />
-                </div>
-
                 <a
                   href="#explorer"
                   className="primary-btn mobile-hero-cta mobile-only-block"
                   onClick={() => setActiveNav('explorer')}
                 >
-                  Explore codes ↓
+                  Explore ↓
                 </a>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Explainer Cinema Stage */}
+        <section className="video-band" aria-label="Video explainer">
+          <div className="container">
+            <VideoExplainer
+              slug="qldpc_quantum_codes"
+              title="Protecting Quantum Bits on Two Flat Circuit Layers"
+              durationLabel="2:48"
+              version="e0b0e580"
+            />
           </div>
         </section>
 

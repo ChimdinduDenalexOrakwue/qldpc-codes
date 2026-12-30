@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { GLOSSARY_ITEMS, TECHNICAL_DETAIL_ITEMS } from '../engine/qldpc.ts';
-import { BookIcon, DocIcon, GitHubIcon, IndexGridIcon, XLogoIcon } from './Icons.tsx';
+import { BookIcon, DocIcon, GitHubIcon, XLogoIcon } from './Icons.tsx';
+import { FooterSuiteNav } from './ProjectSwitcher.tsx';
 
 export function GlossaryAndFooter() {
   const [glossaryOpen, setGlossaryOpen] = useState(false);
-  const [techOpen, setTechOpen] = useState(false);
 
   return (
     <>
@@ -19,7 +19,7 @@ export function GlossaryAndFooter() {
             >
               <span className="drawer-title-wrap">
                 <BookIcon />
-                <span className="drawer-title">Glossary</span>
+                <span className="drawer-title">Glossary &amp; methods</span>
               </span>
               <span className="drawer-icon" aria-hidden="true">
                 {glossaryOpen ? '−' : '+'}
@@ -35,30 +35,6 @@ export function GlossaryAndFooter() {
                       <div className="glossary-def">{item.definition}</div>
                     </div>
                   ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="glossary-card">
-            <button
-              type="button"
-              className="drawer-trigger"
-              aria-expanded={techOpen}
-              onClick={() => setTechOpen((v) => !v)}
-            >
-              <span className="drawer-title-wrap">
-                <DocIcon color="#646E7D" />
-                <span className="drawer-title">Proof methods</span>
-              </span>
-              <span className="drawer-icon" aria-hidden="true">
-                {techOpen ? '−' : '+'}
-              </span>
-            </button>
-
-            {techOpen && (
-              <div className="drawer-body">
-                <div className="glossary-grid">
                   {TECHNICAL_DETAIL_ITEMS.map((item) => (
                     <div key={item.heading}>
                       <div className="glossary-term">{item.heading}</div>
@@ -74,6 +50,7 @@ export function GlossaryAndFooter() {
 
       <footer className="site-footer">
         <div className="container">
+          <FooterSuiteNav currentId="qldpc" />
           <div className="footer-ants-row">
             <a
               href="https://doi.org/10.5281/zenodo.24727878"
@@ -82,7 +59,7 @@ export function GlossaryAndFooter() {
               className="footer-icon-link"
             >
               <DocIcon color="currentColor" />
-              <span>Paper (Zenodo)</span>
+              <span>Paper</span>
             </a>
             <span className="footer-vrule" aria-hidden="true" />
             <a
@@ -96,23 +73,13 @@ export function GlossaryAndFooter() {
             </a>
             <span className="footer-vrule" aria-hidden="true" />
             <a
-              href="https://denalex-computational-science.pages.dev"
-              target="_blank"
-              rel="noreferrer"
-              className="footer-icon-link"
-            >
-              <IndexGridIcon />
-              <span>Research Index</span>
-            </a>
-            <span className="footer-vrule" aria-hidden="true" />
-            <a
               href="https://x.com/denalexorakwue"
               target="_blank"
               rel="noreferrer"
               className="footer-icon-link"
             >
               <XLogoIcon />
-              <span>Denalex Orakwue</span>
+              <span>X</span>
             </a>
           </div>
         </div>

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   CERTIFIED_CODES,
   FEATURED_CODE_IDS,
-  IBM_GROSS,
   LITERATURE_CODES,
   PLOT_LANDMARK_IDS,
   SIMULATOR_SERIES,
@@ -11,6 +10,7 @@ import {
   formatCompactParams,
   formatParams,
   formatRatio,
+  formatRivalNote,
   formatSci,
   getPointAtP,
   getWeightColor,
@@ -36,8 +36,6 @@ const WEIGHT_COUNTS = {
   7: CERTIFIED_CODES.filter((c) => c.w === 7).length,
   8: CERTIFIED_CODES.filter((c) => c.w === 8).length,
 };
-
-const GROSS_LER_5 = getPointAtP(IBM_GROSS.points, 0.05)!.per_logical_ler;
 
 function getCodeLer5(code: CertifiedCode): number {
   return getPointAtP(code.bposd_points, 0.05)?.per_logical_ler ?? 0;
@@ -69,35 +67,37 @@ function getFrontierBadge(code: CertifiedCode): { label: string; cls: string; to
       label: 'DISTINCT TIE',
       cls: 'all-2026',
       tooltip:
-        'No code from the 20 papers matches or beats it on every metric (n, k, d, and w). So it is undominated across all 584 paper baselines. It strictly dominates 7 of them. On qecchallenge.com it ties a public [[150, 33, 6]] code, but graph tests (pynauty) prove its check graph is distinct.',
+        'No code across the 20 published papers matches or beats this one on size, capacity, error distance, and wiring cost. It ties a public [[150, 33, 6]] entry on qecchallenge.com on those numbers, yet graph checks prove its wiring pattern is genuinely different.',
     };
   }
   if (code.pareto_status === 'frontier_isomorphic_2026') {
     const arxivSuffix =
       code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026'
-        ? ' No paper code matches or beats it on every metric, so it is undominated across all 584 paper baselines.'
+        ? ' No code across the 20 published papers beats it.'
         : '';
     return {
-      label: 'KNOWN EQUIV.',
+      label: 'KNOWN MATCH',
       cls: 'iso-2026',
-      tooltip: `Sits on the 2026 public frontier. Graph tests show it is an exact relabeled match to a known code.${arxivSuffix}`,
+      tooltip: `Ties the best public trade-off across all 826 known codes. Graph checks show its wiring matches an existing published code after relabeling the qubits.${arxivSuffix}`,
     };
   }
   if (code.pareto_status_published_arxiv === 'strictly_undominated_vs_published_arxiv_2026') {
+    const rival = formatRivalNote(code.dominated_by_note);
     return {
-      label: 'PAPER FRONTIER',
+      label: 'PAPER TOP',
       cls: 'exact-2026',
-      tooltip: code.dominated_by_note
-        ? `No code from the 20 papers matches or beats it on every metric. So it is undominated across all 584 paper baselines. Later beaten on the Nov 2026 qecchallenge.com board by ${code.dominated_by_note}.`
-        : 'No code from the 20 papers matches or beats it on every metric. So it is undominated across all 584 paper baselines. Later beaten on qecchallenge.com.',
+      tooltip: rival
+        ? `No code from the 20 published research papers beats this one across all four design metrics. A newer community code later surpassed it: ${rival}.`
+        : 'No code from the 20 published research papers beats this one across all four design metrics. A newer community entry on qecchallenge.com later surpassed it.',
     };
   }
+  const rival = formatRivalNote(code.dominated_by_note);
   return {
     label: 'BENCHMARK',
     cls: 'certified-2026',
-    tooltip: code.dominated_by_note
-      ? `Proven-distance benchmark code. Exact codes in the 2026 corpus beat it on the frontier (${code.dominated_by_note}).`
-      : 'Proven-distance benchmark code beaten by exact codes in the 2026 corpus.',
+    tooltip: rival
+      ? `A reference code with a mathematically proven error distance. Newer 2026 public codes achieve stronger numbers: ${rival}.`
+      : 'A reference code with a mathematically proven error distance that newer 2026 public codes now surpass.',
   };
 }
 
@@ -162,18 +162,6 @@ export function ParetoWorkbench({
     }
   };
 
-  // Dynamic scorecard metrics for the selected code (code-capacity depolarizing at p = 5%)
-  const selectedPt5 = getPointAtP(selectedCode.bposd_points, 0.05)!;
-  const grossPt5 = getPointAtP(IBM_GROSS.points, 0.05)!;
-  const selectedLer5 = selectedPt5.per_logical_ler;
-  const grossVsSelected = selectedLer5 > 0 ? GROSS_LER_5 / selectedLer5 : 0;
-  const blockRatioVsGross =
-    selectedPt5.block_fails > 0 ? grossPt5.block_fails / selectedPt5.block_fails : 0;
-  const isLowerThanGross = grossVsSelected >= 1;
-  const grossMetricPrimary = isLowerThanGross
-    ? formatRatio(grossVsSelected)
-    : formatRatio(selectedLer5 / GROSS_LER_5);
-  const grossMetricSub = isLowerThanGross ? 'lower pL' : 'higher pL';
   const guaranteedFixes = Math.floor((selectedCode.d - 1) / 2);
 
   // Mode 2 simulator evaluated values at physicalP
@@ -191,7 +179,7 @@ export function ParetoWorkbench({
 
   const simSummaryText = useMemo(() => {
     if (crownEval.zeroObserved) {
-      return `0/10,000 block errors at p = ${physicalPPercent}% (95% upper bound < 3.0×10⁻⁴)`;
+      return `0 failed blocks in 10,000 runs at p = ${physicalPPercent}% (95% bound < 3.0×10⁻⁴)`;
     }
     const vsGross = grossEval.perLogicalLer > 0 ? grossEval.perLogicalLer / crownEval.perLogicalLer : 0;
     const vsSurf =
@@ -199,9 +187,9 @@ export function ParetoWorkbench({
     if (crownEval.measured) {
       const blkRatio =
         crownEval.blockFails > 0 ? grossEval.blockFails / crownEval.blockFails : 0;
-      return `${crownEval.blockFails}/10k vs ${grossEval.blockFails}/10k block (${formatRatio(blkRatio)} block · ${formatRatio(vsGross)} per logical qubit vs. Gross) · ${formatRatio(vsSurf)} vs. Surface-121`;
+      return `${crownEval.blockFails}/10k vs ${grossEval.blockFails}/10k failed blocks (${formatRatio(blkRatio)} fewer blocks · ${formatRatio(vsGross)} lower per qubit vs. Gross) · ${formatRatio(vsSurf)} lower vs. Surface-121`;
     }
-    return `Interpolated at p = ${physicalPPercent}%: ~${formatRatio(vsGross)} per logical qubit vs. IBM [[144,12,12]] · ~${formatRatio(vsSurf)} vs. Surface-121`;
+    return `Estimated at p = ${physicalPPercent}%: ~${formatRatio(vsGross)} lower per qubit vs. IBM Gross · ~${formatRatio(vsSurf)} lower vs. Surface-121`;
   }, [crownEval, grossEval, surfaceEval, physicalPPercent]);
 
   // Pareto SVG renderer (shared geometry parameterized for Desktop vs Mobile)
@@ -264,7 +252,7 @@ export function ParetoWorkbench({
         width="100%"
         style={{ display: 'block' }}
         role="img"
-        aria-label="Pareto frontier plot comparing 20 exact-distance-certified qLDPC codes against 826 deduplicated 2021 to 2026 baselines (20 primary papers plus qecchallenge.com) and IBM Gross and Surface-121 reference codes"
+        aria-label="Trade-off plot comparing 20 exact-distance-certified quantum LDPC codes against 826 public baselines, IBM Gross, and Surface-121"
       >
         <defs>
           <clipPath id={clipId}>
@@ -327,7 +315,7 @@ export function ParetoWorkbench({
               fontSize="10.5"
               fontFamily="IBM Plex Mono, monospace"
             >
-              Physical qubits (n)
+              Qubits (n)
             </text>
             <text
               x={15}
@@ -338,7 +326,7 @@ export function ParetoWorkbench({
               fontFamily="IBM Plex Mono, monospace"
               transform={`rotate(-90 15 ${padT + plotH / 2})`}
             >
-              Efficiency Q = k·d²/n
+              Q = k·d²/n
             </text>
           </>
         )}
@@ -643,7 +631,7 @@ export function ParetoWorkbench({
           fontSize="10.5"
           fontFamily="IBM Plex Mono, monospace"
         >
-          Physical depolarizing error rate (p)
+          Hardware qubit error rate (p)
         </text>
         <text
           x={16}
@@ -654,7 +642,7 @@ export function ParetoWorkbench({
           fontFamily="IBM Plex Mono, monospace"
           transform={`rotate(-90 16 ${padT + plotH / 2})`}
         >
-          Per-logical failure rate p<tspan baselineShift="sub" fontSize="8">L</tspan>
+          Failure rate per protected qubit (p<tspan baselineShift="sub" fontSize="8">L</tspan>)
         </text>
 
         {/* Break-even guide pL = p */}
@@ -812,16 +800,18 @@ export function ParetoWorkbench({
         <div className="workbench-top-row">
           <div className="workbench-heading-block">
             <h2 className="section-title heading-inline-tip">
-              <span>{mode === 'pareto' ? 'Code frontier' : 'Error-rate simulator'}</span>
+              <span>{mode === 'pareto' ? 'Code Trade-Offs' : 'Noise Simulator'}</span>
               {mode === 'pareto' ? (
                 <InfoTooltip
-                  ariaLabel="About the 20 exact-distance-proven qLDPC codes"
-                  content="All 20 CSS codes use 72 to 280 physical qubits and small checks (weight 6, 7, or 8). None beats another inside the set. Two independent solvers (SciPy HiGHS MILP and C++20 branch-and-bound) proved every exact distance with 0% gap."
+                  ariaLabel="About the 20 exact-distance quantum codes"
+                  title="Efficiency Score Q = k·d²/n"
+                  content="Each diamond is one of our 20 compact codes, using 72 to 280 hardware qubits with 6 to 8 qubits per check. Higher Q means a code packs more protected qubits (k) and stronger error protection (d) into each hardware qubit (n). Two separate math solvers proved every error limit exactly."
                 />
               ) : (
                 <InfoTooltip
                   ariaLabel="About the simulated error-rate test"
-                  content="Each qubit gets random X, Y, or Z noise at rate p/3 before ideal check measurements (code-capacity noise, not full hardware circuits). We decode 10,000 runs per point using BP-OSD (50 Min-Sum steps + order-2 sweep)."
+                  title="Simulated Noise Test"
+                  content="In each trial, every hardware qubit suffers random bit or phase errors at rate p before a standard belief-propagation decoder repairs them over 10,000 runs per level. Because check circuits are assumed error-free, this measures raw code strength rather than full chip gate noise."
                 />
               )}
             </h2>
@@ -835,7 +825,7 @@ export function ParetoWorkbench({
               className={`mode-tab${mode === 'pareto' ? ' active' : ''}`}
               onClick={() => onModeChange('pareto')}
             >
-              Frontier
+              Plot
             </button>
             <button
               type="button"
@@ -844,12 +834,12 @@ export function ParetoWorkbench({
               className={`mode-tab${mode === 'simulator' ? ' active' : ''}`}
               onClick={() => onModeChange('simulator')}
             >
-              Simulator
+              Noise
             </button>
           </div>
         </div>
 
-        {/* MODE 1: PARETO FRONTIER + 4-COLUMN SCORECARD + SORTABLE CATALOG */}
+        {/* MODE 1: PARETO PLOT + 4-COLUMN SCORECARD + SORTABLE CATALOG */}
         {mode === 'pareto' && (
           <>
             <div className="plate pareto-plate">
@@ -858,10 +848,10 @@ export function ParetoWorkbench({
                 <div className="weight-filter-group" role="group" aria-label="Filter codes by check weight">
                   {(
                     [
-                      { key: 'all', label: `All (${WEIGHT_COUNTS.all})`, cls: 'wf-all' },
-                      { key: 6, label: `w=6 (${WEIGHT_COUNTS[6]})`, cls: 'wf-6' },
-                      { key: 7, label: `w=7 (${WEIGHT_COUNTS[7]})`, cls: 'wf-7' },
-                      { key: 8, label: `w=8 (${WEIGHT_COUNTS[8]})`, cls: 'wf-8' },
+                      { key: 'all', label: `All`, cls: 'wf-all' },
+                      { key: 6, label: `w=6`, cls: 'wf-6' },
+                      { key: 7, label: `w=7`, cls: 'wf-7' },
+                      { key: 8, label: `w=8`, cls: 'wf-8' },
                     ] as const
                   ).map((item) => {
                     const active = weightFilter === item.key;
@@ -882,7 +872,7 @@ export function ParetoWorkbench({
                 <div className="pareto-legend-row">
                   <span className="pareto-legend-item">
                     <span className="legend-diamond" aria-hidden="true" />
-                    <span>Proven (20)</span>
+                    <span>Ours ({WEIGHT_COUNTS.all})</span>
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-dot" aria-hidden="true" />
@@ -890,23 +880,9 @@ export function ParetoWorkbench({
                   </span>
                   <span className="pareto-legend-item">
                     <span className="legend-square" aria-hidden="true" />
-                    <span>Baselines</span>
+                    <span>Ref.</span>
                   </span>
                 </div>
-              </div>
-
-              {/* Plot Title + InfoTooltip */}
-              <div className="plot-subbar">
-                <span className="plate-title-with-tip">
-                  <span className="plot-axis-label mono">Q = k·d²/n</span>
-                  <InfoTooltip
-                    ariaLabel="What is Efficiency Q?"
-                    content="Higher Q means more logical qubits (k) and stronger distance (d) per physical qubit (n). A code sits on the Pareto frontier if no rival is as good or better on check weight (w), qubits (n), logical qubits (k), and distance (d), and better on one."
-                  />
-                </span>
-                <span className="selected-pill-tag mono">
-                  {formatParams(selectedCode)} · w={selectedCode.w}
-                </span>
               </div>
 
               {/* Pareto SVG */}
@@ -914,119 +890,37 @@ export function ParetoWorkbench({
               <div className="pareto-svg-wrap mobile-only-block">{renderParetoSvg(true)}</div>
             </div>
 
-            {/* 4-Column Plain-English Scorecard */}
-            <div className="scorecard-plate qldpc-scorecard">
-              <div className="scorecard-grid">
-                {/* Cell 1: Logical qubits */}
-                <div className="scorecard-cell">
-                  <div className="scorecard-label-row">
-                    <span>Logical k</span>
-                    <InfoTooltip
-                      ariaLabel="About logical qubits and rate"
-                      content={`Protected logical qubits stored inside one ${selectedCode.n}-qubit block. That is a ${(selectedCode.rate * 100).toFixed(2)}% rate, compared to 0.83% for Surface-121.`}
-                    />
-                  </div>
-                  <div className="scorecard-value-row">
-                    <span className="scorecard-verdict mono-verdict">{selectedCode.k}</span>
-                    <span className="scorecard-pct muted mono">
-                      n={selectedCode.n} · {(selectedCode.rate * 100).toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="score-bar-track">
-                    <div
-                      className="score-bar-fill"
-                      style={{
-                        width: `${Math.min(100, Math.max(8, (selectedCode.rate / 0.25) * 100))}%`,
-                        background: getWeightColor(selectedCode.w),
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Cell 2: Proven distance */}
-                <div className="scorecard-cell">
-                  <div className="scorecard-label-row">
-                    <span>Distance</span>
-                    <InfoTooltip
-                      ariaLabel="About proven code distance"
-                      content={`A code with distance d = ${selectedCode.d} fixes up to ${guaranteedFixes} simultaneous qubit flips and detects up to ${selectedCode.d - 1}. Both bit-flip (X) and phase-flip (Z) distances equal ${selectedCode.d}, proven exact with 0% gap.`}
-                    />
-                  </div>
-                  <div className="scorecard-value-row">
-                    <span className="scorecard-verdict mono-verdict">d = {selectedCode.d}</span>
-                    <span className="scorecard-pct muted mono">
-                      fixes {guaranteedFixes} · d<sub>X</sub>=d<sub>Z</sub>
-                    </span>
-                  </div>
-                  <div className="score-bar-track">
-                    <div
-                      className="score-bar-fill"
-                      style={{
-                        width: `${Math.min(100, (selectedCode.d / 14) * 100)}%`,
-                        background: '#14181F',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Cell 3: vs. IBM Gross (2024) */}
-                <div className="scorecard-cell">
-                  <div className="scorecard-label-row">
-                    <span>vs. Gross (5%)</span>
-                    <InfoTooltip
-                      ariaLabel="About comparison against IBM Gross code"
-                      content={`Simulated code-capacity noise at p = 5% (10,000 runs): ${selectedPt5.block_fails}/10,000 block errors vs. ${grossPt5.block_fails}/10,000 for IBM Gross (${blockRatioVsGross > 0 ? `${blockRatioVsGross.toFixed(1)}× block ratio` : '0 observed'}). Per-logical-qubit rate is ${formatSci(selectedLer5)} vs. ${formatSci(GROSS_LER_5)}.`}
-                    />
-                  </div>
-                  <div className="scorecard-value-row">
-                    <span
-                      className={`scorecard-verdict mono-verdict ${isLowerThanGross ? 'pine-val' : 'muted-val'}`}
-                    >
-                      {grossMetricPrimary}
-                    </span>
-                    <span className={`scorecard-pct mono ${isLowerThanGross ? 'pine-val' : 'muted'}`}>
-                      {grossMetricSub}
-                    </span>
-                  </div>
-                  <div className="score-bar-track">
-                    <div
-                      className="score-bar-fill"
-                      style={{
-                        width: `${isLowerThanGross ? Math.min(100, Math.max(18, (grossVsSelected / 10) * 100)) : Math.max(10, (GROSS_LER_5 / Math.max(selectedLer5, GROSS_LER_5)) * 100)}%`,
-                        background: isLowerThanGross ? '#16735B' : '#9AA3B0',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Cell 4: Exact proof */}
-                <div className="scorecard-cell">
-                  <div className="scorecard-label-row">
-                    <span>Proof</span>
-                    <InfoTooltip
-                      align="right"
-                      ariaLabel="About two-solver exact distance proof"
-                      content="Random search can only guess an upper limit on distance. Here, two separate solvers—SciPy HiGHS MILP (0% gap) and a zero-symmetry C++20 branch-and-bound solver—independently prove the exact distance."
-                    />
-                  </div>
-                  <div className="scorecard-value-row">
-                    <span className="scorecard-verdict mono-verdict pine-val">HiGHS + C++20</span>
-                    <span className="scorecard-pct pine-val mono">0% gap</span>
-                  </div>
-                  <div className="score-bar-track">
-                    <div className="score-bar-fill" style={{ width: '100%', background: '#16735B' }} />
-                  </div>
-                </div>
+            {/* Selected Code Plain-English Readout Strip */}
+            <div className="selected-code-bar">
+              <div className="selected-code-main">
+                <span className="selected-code-id mono">{formatParams(selectedCode)}</span>
+                <span className="selected-code-desc">
+                  Guards <strong>{selectedCode.k}</strong> logical qubits across{' '}
+                  <strong>{selectedCode.n}</strong> hardware qubits (w={selectedCode.w}), fixing up
+                  to <strong>{guaranteedFixes}</strong> simultaneous errors.
+                </span>
+                <InfoTooltip
+                  ariaLabel="About selected quantum code parameters"
+                  title={`Parameters of ${formatParams(selectedCode)}`}
+                  content={`Storage rate ${(selectedCode.rate * 100).toFixed(1)}% with proven error distance d = ${selectedCode.d} (fixes any ${guaranteedFixes} bit or phase flips at once and detects up to ${selectedCode.d - 1}). Verified independently by two math solvers (HiGHS and C++20 branch-and-bound).`}
+                />
               </div>
+              <button
+                type="button"
+                className="selected-code-inspect-btn"
+                onClick={() => onInspectCode(selectedCode.code_id)}
+              >
+                Inspect checks →
+              </button>
             </div>
 
             {/* Sortable 20-Code Catalog Table */}
             <div className="plate catalog-plate">
               <div className="catalog-head-bar">
                 <div className="plate-title-with-tip">
-                  <h3 className="plate-title">Catalog</h3>
+                  <h3 className="plate-title">Codes</h3>
                   <span className="plate-meta mono">
-                    {visibleCatalogRows.length} / {filteredCodes.length}
+                    {visibleCatalogRows.length}/{filteredCodes.length}
                   </span>
                 </div>
                 {weightFilter === 'all' && sortKey === 'featured' && (
@@ -1046,7 +940,7 @@ export function ParetoWorkbench({
                     <tr>
                       <th>
                         <button type="button" className="sort-th-btn" onClick={() => handleSort('n')}>
-                          [[n, k, d]]{sortKey === 'n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          [[n,k,d]]{sortKey === 'n' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th>
@@ -1056,7 +950,7 @@ export function ParetoWorkbench({
                       </th>
                       <th className="num hide-mobile-col">
                         <button type="button" className="sort-th-btn num" onClick={() => handleSort('rate')}>
-                          k/n{sortKey === 'rate' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                          Rate{sortKey === 'rate' ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
                         </button>
                       </th>
                       <th className="num">
@@ -1070,7 +964,7 @@ export function ParetoWorkbench({
                         </button>
                       </th>
                       <th className="hide-mobile-col">Status</th>
-                      <th className="num">Matrix</th>
+                      <th className="num">View</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1090,7 +984,7 @@ export function ParetoWorkbench({
                               style={{ background: getWeightColor(code.w) }}
                               aria-hidden="true"
                             />
-                            {formatParams(code)}
+                            {formatCompactParams(code)}
                           </td>
                           <td className="mono">{code.w}</td>
                           <td className="num mono hide-mobile-col">{(code.rate * 100).toFixed(1)}%</td>
@@ -1101,7 +995,7 @@ export function ParetoWorkbench({
                               <span className={`frontier-tag mono ${badge.cls}`}>{badge.label}</span>
                               <InfoTooltip
                                 align="right"
-                                ariaLabel={`2026 frontier status for ${formatParams(code)}: ${badge.label}`}
+                                ariaLabel={`2026 status for ${formatParams(code)}: ${badge.label}`}
                                 title={`${badge.label} · ${formatParams(code)}`}
                                 content={badge.tooltip}
                               />
@@ -1111,12 +1005,13 @@ export function ParetoWorkbench({
                             <button
                               type="button"
                               className="inspect-row-btn"
+                              aria-label={`Inspect check matrix for ${formatParams(code)}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onInspectCode(code.code_id);
                               }}
                             >
-                              Inspect →
+                              →
                             </button>
                           </td>
                         </tr>
@@ -1139,7 +1034,7 @@ export function ParetoWorkbench({
                   <span className="plate-title">Physical noise rate</span>
                   <InfoTooltip
                     ariaLabel="About physical noise rate p"
-                    content="Chance p that each physical qubit suffers a random X, Y, or Z error (p/3 each) before decoding. This is code-capacity noise with ideal checks, not circuit-level noise."
+                    content="The chance p that any single hardware qubit gets hit by a random bit flip, phase flip, or both before error correction runs. This idealized test uses error-free check circuits."
                   />
                 </span>
                 <span className="sim-p-readout mono">
@@ -1216,11 +1111,11 @@ export function ParetoWorkbench({
                   Logical error rate p<sub>L</sub> vs. physical noise p
                 </h3>
                 <span className="plate-title-with-tip">
-                  <span className="plate-meta mono">Code-capacity BP-OSD · 10k shots</span>
+                  <span className="plate-meta mono">Ideal checks · 10k runs</span>
                   <InfoTooltip
                     align="right"
                     ariaLabel="About BP-OSD simulator settings"
-                    content="Code-capacity depolarizing noise (X, Y, Z each p/3) with ideal checks, decoded by 50 Normalized Min-Sum BP steps plus Order-2 OSD over 10,000 runs per noise rate."
+                    content="Each point comes from 10,000 simulated rounds where hardware qubits suffer random errors and a standard belief-propagation decoder (BP-OSD) tries to repair them. Check circuits are assumed noise-free."
                   />
                 </span>
               </div>

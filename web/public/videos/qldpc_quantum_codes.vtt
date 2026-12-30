@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.172
+Quantum computers rely on fragile
+spinning quantum bits called qubits.
+
+00:00:05.172 --> 00:00:07.788
+One whisper of heat can flip them.
+
+00:00:07.788 --> 00:00:11.745
+How can we protect hundreds
+of qubits on a flat chip?
+
+00:00:12.465 --> 00:00:14.767
+Every qubit breaks in two distinct ways.
+
+00:00:14.767 --> 00:00:17.926
+A bit flip turns zero
+upside down into one.
+
+00:00:17.926 --> 00:00:22.350
+A phase flip reverses its spin
+around the glowing equator.
+
+00:00:23.050 --> 00:00:25.051
+Ordinary computer bits survive noise by
+
+00:00:25.051 --> 00:00:27.426
+copying themselves three times for a vote.
+
+00:00:27.426 --> 00:00:31.174
+Quantum physics forbids copying, and
+
+00:00:31.174 --> 00:00:33.725
+peeking directly destroys the hidden spin.
+
+00:00:34.445 --> 00:00:40.031
+Instead of checking one qubit, surround
+groups with quiet parity watchers.
+
+00:00:40.031 --> 00:00:46.215
+Each watcher only asks whether an even
+or odd number of neighbors flipped.
+
+00:00:46.915 --> 00:00:49.170
+When stray noise flips
+one hidden qubit, every
+
+00:00:49.170 --> 00:00:51.793
+connected watcher flares
+red like an alarm.
+
+00:00:51.793 --> 00:00:55.052
+Where those glowing alarms
+intersect, the culprit
+
+00:00:55.052 --> 00:00:57.600
+stands exposed — keeping
+the message secret.
+
+00:00:58.950 --> 00:01:02.905
+Compact quantum codes
+guard far more information
+
+00:01:02.905 --> 00:01:06.440
+by linking watchers
+across distant corners.
+
+00:01:06.440 --> 00:01:09.055
+On one flat surface, however, those long
+
+00:01:09.055 --> 00:01:11.770
+wires tangle into hopeless spaghetti.
+
+00:01:12.490 --> 00:01:17.519
+Lift half of those long connections
+onto a second flat layer directly above.
+
+00:01:17.519 --> 00:01:21.747
+With the right graph
+geometry, every tangle
+
+00:01:21.747 --> 00:01:26.270
+disappears — two flat
+planes, zero crossing wires.
+
+00:01:27.770 --> 00:01:30.778
+Across both flat layers, every parity
+
+00:01:30.778 --> 00:01:33.342
+check runs in tight, synchronized waves.
+
+00:01:33.342 --> 00:01:37.054
+Watchers link with qubits
+in just a handful of
+
+00:01:37.054 --> 00:01:40.220
+quick steps, outrunning
+fresh circuit noise.
+
+00:01:40.940 --> 00:01:44.583
+Now zoom inside when realistic
+noise flips several qubits at once.
+
+00:01:44.583 --> 00:01:48.181
+Overlapping alarms light
+up together, creating a
+
+00:01:48.181 --> 00:01:51.280
+tangled puzzle to solve
+in millionths of a second.
+
+00:01:51.980 --> 00:01:56.638
+Every watcher sends glowing belief
+ripples along its wires in parallel.
+
+00:01:56.638 --> 00:01:59.929
+Wherever ripples from lit alarms pile up,
+
+00:01:59.929 --> 00:02:03.220
+suspicion climbs on the shared suspects.
+
+00:02:03.940 --> 00:02:06.393
+Standard ripples can
+stall when two suspect
+
+00:02:06.393 --> 00:02:09.251
+patterns look completely symmetric.
+
+00:02:09.251 --> 00:02:12.378
+Passing subtle memory
+nudges between waves breaks
+
+00:02:12.378 --> 00:02:15.550
+every tie, snapping cleanly
+onto the true culprits.
+
+00:02:16.950 --> 00:02:19.982
+Targeted correction
+pulses flip each culprit
+
+00:02:19.982 --> 00:02:23.014
+back, extinguishing
+every red alarm at once.
+
+00:02:23.014 --> 00:02:28.840
+Pull back, and the whole two-layer
+quantum chip hums smoothly.
+
+00:02:29.990 --> 00:02:33.918
+Two flat non-crossing layers, synchronized
+
+00:02:33.918 --> 00:02:38.581
+check rounds, and parallel belief waves.
+
+00:02:38.581 --> 00:02:41.634
+Clean geometry turning nature's most
+
+00:02:41.634 --> 00:02:45.220
+delicate spins into steady quantum memory.

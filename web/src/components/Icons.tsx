@@ -56,10 +56,15 @@ export function XLogoIcon() {
 
 export function InfoIcon() {
   return (
-    <svg className="info-svg" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className="info-svg" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.35" />
-      <line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-      <circle cx="8" cy="4.8" r="0.65" fill="currentColor" />
+      <path
+        d="M6.15 6.1C6.15 5.05 6.98 4.35 8.05 4.35C9.12 4.35 9.85 5 9.85 5.95C9.85 6.8 9.28 7.22 8.58 7.64C8.16 7.9 8 8.22 8 8.75V9.1"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <circle cx="8" cy="11.35" r="0.78" fill="currentColor" />
     </svg>
   );
 }
@@ -156,7 +161,7 @@ export function HeroQldpcSvgDesktop() {
       width="100%"
       style={{ display: 'block' }}
       role="img"
-      aria-label="Visual comparison between a standard surface code using 121 physical qubits to protect 1 logical qubit and a certified weight-6 qLDPC code using a sparse Tanner lattice to protect 16 logical qubits with 10/10,000 vs 74/10,000 code-capacity block errors at 5 percent depolarizing noise relative to IBM Gross"
+      aria-label="Visual comparison between a standard surface code using a square lattice to protect 1 logical qubit and a compact qLDPC code using a sparse Tanner lattice to protect 16 logical qubits"
     >
       {/* Panel 01: Surface Code */}
       <rect x="0.5" y="0.5" width="298" height="247" rx="3" fill="#FAF9F6" stroke="#DFDDD5" />
@@ -169,7 +174,7 @@ export function HeroQldpcSvgDesktop() {
         letterSpacing="0.06em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        01 · SURFACE
+        SURFACE
       </text>
       <text
         x="282"
@@ -180,17 +185,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="500"
         fontFamily="IBM Plex Mono, monospace"
       >
-        [[121, 1, 11]]
-      </text>
-      <text
-        x="16"
-        y="44"
-        fill="#14181F"
-        fontSize="13"
-        fontWeight="600"
-        fontFamily="Instrument Sans, sans-serif"
-      >
-        Local grid
+        [[121,1,11]]
       </text>
 
       {/* Alternating X/Z nearest-neighbor square lattice */}
@@ -285,7 +280,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="500"
         fontFamily="IBM Plex Mono, monospace"
       >
-        121 → 1 logical
+        121 → 1 qubit
       </text>
 
       {/* Center squared -> divider connector */}
@@ -303,7 +298,7 @@ export function HeroQldpcSvgDesktop() {
         letterSpacing="0.06em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        02 · qLDPC
+        qLDPC
       </text>
       <text
         x="628"
@@ -314,17 +309,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        [[240, 16, 14]]
-      </text>
-      <text
-        x="362"
-        y="44"
-        fill="#14181F"
-        fontSize="13"
-        fontWeight="600"
-        fontFamily="Instrument Sans, sans-serif"
-      >
-        Sparse w = 6
+        [[240,16,14]]
       </text>
 
       {/* Non-local coupler arcs */}
@@ -447,7 +432,7 @@ export function HeroQldpcSvgDesktop() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        10/10k at 5% (7.4× vs. Gross)
+        240 → 16 logical qubits · w = 6
       </text>
     </svg>
   );
@@ -473,9 +458,9 @@ export function HeroQldpcSvgMobile() {
       width="100%"
       style={{ display: 'block' }}
       role="img"
-      aria-label="Surface code protecting 1 logical qubit versus certified qLDPC code protecting 16 logical qubits with 10/10,000 code-capacity block errors at 5 percent depolarizing noise"
+      aria-label="Surface code protecting 1 logical qubit versus compact qLDPC code protecting 16 logical qubits"
     >
-      {/* Left: 01 · SURFACE CODE */}
+      {/* Left: SURFACE CODE */}
       <rect x="0.5" y="0.5" width="161" height="145" rx="3" fill="#FAF9F6" stroke="#DFDDD5" />
       <text
         x="10"
@@ -486,7 +471,7 @@ export function HeroQldpcSvgMobile() {
         letterSpacing="0.05em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        01 · SURFACE
+        SURFACE
       </text>
       <text
         x="152"
@@ -554,14 +539,14 @@ export function HeroQldpcSvgMobile() {
         fontSize="8"
         fontFamily="IBM Plex Mono, monospace"
       >
-        121 qubits → 1 logical
+        121 → 1 qubit
       </text>
 
       {/* Center arrow */}
       <rect x="165" y="62" width="18" height="18" rx="2" fill="#FFFFFF" stroke="#C7C4B8" />
       <path d="M170 71H178M175.5 68.5L178.5 71L175.5 73.5" stroke="#14181F" strokeWidth="1.2" fill="none" />
 
-      {/* Right: 02 · CERTIFIED qLDPC */}
+      {/* Right: qLDPC */}
       <rect x="186.5" y="0.5" width="161" height="145" rx="3" fill="#F4FAF7" stroke="#CBE3D9" />
       <text
         x="196"
@@ -572,7 +557,7 @@ export function HeroQldpcSvgMobile() {
         letterSpacing="0.05em"
         fontFamily="IBM Plex Mono, monospace"
       >
-        02 · qLDPC
+        qLDPC
       </text>
       <text
         x="339"
@@ -610,7 +595,7 @@ export function HeroQldpcSvgMobile() {
         fontWeight="600"
         fontFamily="IBM Plex Mono, monospace"
       >
-        16 logical · 10/10k errs (5%)
+        240 → 16 logical
       </text>
     </svg>
   );

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qldpc-dist-cert"
+version = "0.3.0"
+description = "Exact two-solver minimum-distance certifier for binary CSS quantum LDPC codes (C++20 Branch-and-Bound + SciPy HiGHS MILP)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+  { name = "Chimdindu Denalex Orakwue" }
+]
+keywords = [
+  "quantum-error-correction",
+  "qldpc",
+  "css-codes",
+  "minimum-distance",
+  "branch-and-bound",
+  "milp",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://qldpc-codes.pages.dev"
+Repository = "https://github.com/ChimdinduDenalexOrakwue/qldpc-codes"
+
+[project.scripts]
+qldpc-dist-cert = "qldpc_cert.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["qldpc_cert*"]
+
+[tool.setuptools.package-data]
+qldpc_cert = ["_src/*.cpp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
