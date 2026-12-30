@@ -23,6 +23,7 @@ This repo gives you **20 connected CSS quantum LDPC codes** whose exact distance
   - **Tier 2 — Full public corpus (all `826` codes, adding `qecchallenge.com`):** **`0 / 20`** stand alone once late-2026 community entries join. One code (`w = 7` `[[150, 33, 6]]`) is a **non-isomorphic exact frontier tie**: it matches `@FarLab`'s parameters, yet graph checks prove it has a distinct check graph. Three codes (`[[72, 6, 9]]`, `[[160, 36, 6]]`, `[[240, 16, 14]]`) are exact graph ties, and `16 / 20` are exact benchmarks.
 - **v6.1 Non-Commuting Floquet Clifford Gates (`112,102` Certified Pairs):** Cyclic measurement loops unlock logical Clifford gates that static wiring cannot reach. Across **10/10** audited non-Abelian CSS codes and **4/4** `tier0` codes, our `v6.1` prover certifies **`112,102`** non-commuting Clifford pairs (up from `0` in `v6`). It finds `1,637` distinct measurement generators (`1,612` exact weight-preserving) and lifts mean minimum detector overlap from **`18.86%` to `54.77%`**. Every gate passes exact symplectic, mod-4 phase, and $2^n$ state-vector controls (`<= 2.2e-15`).
 - **Photonic-Link BP-OSD Decoding (`2.192×` Mean / `25.14×` Max Error Cut):** Real modular chips connect flat tiles with noisier long-range optical links (`10×` noise ratio). Telling the BP-OSD decoder which links cross optical tiles cuts logical error rates by **`2.192×`** geometric mean and up to **`25.14×`** max across audited codes.
+- **4-Tile Planar Chiplet Routing (`v6_planar_crossing_partition.py`):** We tested a `2×2` chiplet grid across 10 audited CSS codes (`20,000` paired BP-OSD runs per method). Our crossing-bond router cuts non-planar links to **`218`**. That beats max-fair KL (`317`, `-31.2%`), fair KL (`365`, `-40.3%`), and Spectral (`427`, `-49.0%`). It also cuts planar wire crossings by **`40%`** (`2,169` vs. `3,635` max-fair KL). Pooled BP-OSD block error rate drops to **`3.47%`** vs. `4.30%` max-fair KL ($p = 1.7 \times 10^{-5}$) and `4.91%` Spectral ($p = 6.4 \times 10^{-13}$). Two exact `Sp(2, F_2)` 2-design witnesses (`D4xC18` and `C4wrC2`, order `6`) also pass closed-group checks.
 - **Simulated Code-Capacity Noise (`5%` Depolarizing):** Under `5%` ideal-check noise (`10,000` runs/point, BP-OSD), our weight-6 `[[240, 16, 14]]` code logs **`10 / 10,000`** block errors vs. **`74 / 10,000`** for IBM's Gross code `[[144, 12, 12]]`. That is **`7.4×` fewer block errors** and **`9.9×` lower per-logical error rate** (`6.25e-05` vs. `6.19e-04`). Through `3%` noise, it has `0 / 10,000` observed failures.
 
 ![Exact-Distance-Certified Finite-Length CSS qLDPC Codes: 2026 Corpus and Code-Capacity Benchmarks](docs/figures/qldpc_pareto_hero.svg)
@@ -109,6 +110,7 @@ Every number below matches `certificates/*.json` and `results/certified_records_
 - **Two solvers vs. peer review:** Two separate solvers agree `20 / 20` on every exact distance. Software checks catch bugs well, yet they do not replace peer review.
 - **Code-capacity vs. full circuit noise:** Our BP-OSD error curves test code-capacity and optical-link noise with ideal checks. Full gate-level hardware noise depends on the target chip.
 - **2-layer chip wiring:** Greedy 2-layer packing fits `95.5%–97.4%` of edges for our sparse weight-6 `LP12` codes (vs. `90.9%` for IBM Gross). None hits `100%` under greedy layout, so full 2-layer wiring needs custom routing or optical links.
+- **4-tile routing limits and 2-tile `[KILL]`:** On 2 tiles, opposite-corner crossings vanish. The router gives no gain over matched KL (`308` vs. `308` links, $p = 1.0$, `[KILL]`). On 4 tiles, algebraic `cut_rank` is higher (`1,947` vs. `1,797` Spectral and `1,878` max-fair KL). Per-code $p < 0.05$ holds on `3 / 10` codes vs. max-fair KL (`0 / 10` worse).
 
 ---
 
@@ -149,6 +151,7 @@ qldpc-codes/
 ├── qldpc_cert/                        # Installable Python package & CLI wrapping exact_dist_bnb + HiGHS MILP
 ├── requirements.txt                   # Python dependencies (numpy, scipy, pytest, networkx)
 ├── verify_qldpc_certificates.py       # Standalone verifier (GF(2) checks + Tanner isomorphism + HiGHS MILP + BnB)
+├── v6_planar_crossing_partition.py    # 4-tile planar chiplet router + exact Sp(2, F_2) 2-design audit
 ├── .github/workflows/ci.yml           # Cross-platform CI (Ubuntu & macOS)
 ├── docs/figures/qldpc_pareto_hero.svg # 2-panel hero figure
 ├── src/                               # C++20 search/prover/BP-OSD + Python MILP/graph tools

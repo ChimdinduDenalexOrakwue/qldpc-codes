@@ -315,6 +315,170 @@ export function LiteratureComparison() {
             </div>
           </div>
         </div>
+
+        {/* 4-Tile Planar Chiplet Routing & Paired Block Error Comparison */}
+        <div className="bench-grid" style={{ marginTop: '14px' }}>
+          <div className="plate bench-card">
+            <div className="bench-card-header">
+              <h3 className="bench-card-title">
+                <span>4-Tile Chiplet Routing</span>
+                <InfoTooltip
+                  ariaLabel="About four-tile planar chiplet routing comparison and scope limits"
+                  title="Four-Tile Planar Routing & Scope Limits"
+                  content="Splitting 10 codes across four chiplets cuts non-planar optical links by 31–49%. Crossing-aware routing uses 218 links versus 317 max-fair KL, 365 fair KL, and 427 Spectral. It also cuts wire crossings by 40% (2,169 vs 3,635 max-fair KL). Two-tile layouts show no gain (308 vs 308) because diagonal crossings disappear. Algebraic cut rank is slightly higher too (1,947 vs 1,797 Spectral)."
+                />
+              </h3>
+              <span className="plate-meta mono">2×2 tiles · 10 codes</span>
+            </div>
+
+            <div className="ler-bar-list">
+              {[
+                {
+                  label: 'Crossing-aware',
+                  tag: '-31% to -49%',
+                  val: '218 links',
+                  pct: (218 / 427) * 100,
+                  color: '#16735B',
+                  sub: '2,169 crossings (-40%) · 3.47% block error',
+                  bold: true,
+                },
+                {
+                  label: 'Max-fair KL',
+                  tag: 'matched starts',
+                  val: '317 links',
+                  pct: (317 / 427) * 100,
+                  color: '#2457C5',
+                  sub: '3,635 crossings · 4.30% block error',
+                },
+                {
+                  label: 'Fair KL',
+                  tag: 'matched swaps',
+                  val: '365 links',
+                  pct: (365 / 427) * 100,
+                  color: '#646E7D',
+                  sub: '3,957 crossings · 4.69% block error',
+                },
+                {
+                  label: 'Spectral',
+                  tag: 'eigenvector',
+                  val: '427 links',
+                  pct: 100,
+                  color: '#B8B5AA',
+                  sub: '3,664 crossings · 4.91% block error',
+                },
+              ].map((item) => (
+                <div key={item.label} className="ler-bar-item">
+                  <div className="ler-bar-top">
+                    <span className="ler-bar-title-group">
+                      <span className={`bench-bar-name${item.bold ? ' bold' : ''}`}>{item.label}</span>
+                      <span className="ler-weight-tag mono">{item.tag}</span>
+                    </span>
+                    <span className="ler-val-text mono" style={{ color: item.bold ? '#16735B' : '#47505E' }}>
+                      {item.val}
+                    </span>
+                  </div>
+                  <div className="bench-bar-track">
+                    <div
+                      className="bench-bar-fill"
+                      style={{ width: `${item.pct.toFixed(1)}%`, background: item.color }}
+                    />
+                  </div>
+                  <div
+                    className="ler-callout-sub mono"
+                    style={{ color: item.color === '#B8B5AA' ? '#646E7D' : item.color }}
+                  >
+                    {item.sub}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="bench-card-footnote mono">
+              Limits: 2-tile shows no gain (308 vs 308 links) · Cut rank 1,947 vs 1,797 Spectral.
+            </div>
+          </div>
+
+          <div className="plate bench-card">
+            <div className="bench-card-header">
+              <h3 className="bench-card-title">
+                <span>4-Tile Pooled Error Rate</span>
+                <InfoTooltip
+                  align="right"
+                  ariaLabel="About paired four-tile optical-link block error rates"
+                  title="Paired Optical-Link Error Comparison"
+                  content="Each routing method ran 2,000 paired noisy shots per code across all 10 codes. Crossing-aware routing lowers pooled block error to 3.47% (693 of 20,000 blocks). Max-fair KL reaches 4.30% (p = 1.7e-5), and Spectral reaches 4.91% (p = 6.4e-13). Per-code gains are strongest on high-crossing codes (3 of 10 significant vs max-fair KL, 0 worse). Two-tile layouts tie at 3.90% block error (308 vs 308 links)."
+                />
+              </h3>
+              <span className="plate-meta mono">20,000 shots</span>
+            </div>
+
+            <div className="ler-bar-list">
+              {[
+                {
+                  label: 'Crossing-aware',
+                  tag: '693 / 20,000',
+                  val: '3.47%',
+                  pct: (3.465 / 4.905) * 100,
+                  color: '#16735B',
+                  sub: 'Lowest pooled error · 0 of 10 codes worse',
+                  bold: true,
+                },
+                {
+                  label: 'Max-fair KL',
+                  tag: '859 / 20,000',
+                  val: '4.30%',
+                  pct: (4.295 / 4.905) * 100,
+                  color: '#2457C5',
+                  sub: 'p = 1.7e-5 vs crossing-aware (3/10 sig)',
+                },
+                {
+                  label: 'Fair KL',
+                  tag: '937 / 20,000',
+                  val: '4.69%',
+                  pct: (4.685 / 4.905) * 100,
+                  color: '#646E7D',
+                  sub: 'p = 6.8e-10 vs crossing-aware (6/10 sig)',
+                },
+                {
+                  label: 'Spectral',
+                  tag: '981 / 20,000',
+                  val: '4.91%',
+                  pct: 100,
+                  color: '#B8B5AA',
+                  sub: 'p = 6.4e-13 vs crossing-aware (3/10 sig)',
+                },
+              ].map((item) => (
+                <div key={item.label} className="ler-bar-item">
+                  <div className="ler-bar-top">
+                    <span className="ler-bar-title-group">
+                      <span className={`bench-bar-name${item.bold ? ' bold' : ''}`}>{item.label}</span>
+                      <span className="ler-weight-tag mono">{item.tag}</span>
+                    </span>
+                    <span className="ler-val-text mono" style={{ color: item.bold ? '#16735B' : '#47505E' }}>
+                      {item.val}
+                    </span>
+                  </div>
+                  <div className="bench-bar-track">
+                    <div
+                      className="bench-bar-fill"
+                      style={{ width: `${item.pct.toFixed(1)}%`, background: item.color }}
+                    />
+                  </div>
+                  <div
+                    className="ler-callout-sub mono"
+                    style={{ color: item.color === '#B8B5AA' ? '#646E7D' : item.color }}
+                  >
+                    {item.sub}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="bench-card-footnote mono">
+              Syndrome-verified paired BP-OSD · 2-tile control ties at 3.90% (p = 1.0).
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
