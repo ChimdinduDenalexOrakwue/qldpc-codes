@@ -217,7 +217,7 @@ export function LiteratureComparison() {
                 <InfoTooltip
                   ariaLabel="About cyclic measurement monodromy across 10 non-Abelian CSS codes"
                   title="Non-Commuting Gates From Measurement Loops"
-                  content="Static wiring alone gives zero non-commuting Clifford pairs on these codes. Running cyclic Floquet measurement loops across all 10 non-Abelian CSS codes (including all 4 top-tier codes) produces 112,102 certified non-commuting pairs from 1,637 distinct measurement generators (1,612 exact check-weight preserving), lifting mean minimum detector overlap from 18.86% to 54.77%. Every gate is verified with exact Aaronson–Gottesman mod-4 phases and exact small-code wavefunctions to ≤ 2.2 × 10⁻¹⁵."
+                  content="Static wiring gives zero non-commuting Clifford pairs on these codes. Cyclic measurement loops across 10 non-Abelian CSS codes yield 1,637 generators (1,612 check-weight preserving; 25 non-weight-preserving entangling gates of weight 13–18) and 112,102 depth-3–6 non-commuting pairs. Mean minimum detector overlap rises from 18.86% to 54.77%, and nine codes exceed the 512-step order cap (> 512). All gates check mod-4 phases to 2.2 × 10⁻¹⁵, though none are yet fully weight-1 fault-tolerant."
                 />
               </h3>
               <span className="plate-meta mono">10/10 codes</span>
@@ -270,10 +270,10 @@ export function LiteratureComparison() {
                   align="right"
                   ariaLabel="About photonic-link aware BP-OSD decoding"
                   title="Accounting for Noisier Long-Range Photonic Links"
-                  content="When long-range parity checks jump across modular chips over optical links, those edges carry higher physical noise than local chip couplers. Telling the BP-OSD decoder which checks cross optical links cuts logical failure rates by 2.192× geometric mean (and up to 25.14× peak) compared with uniform noise assumptions."
+                  content="When long-range parity checks cross modular chiplets over optical links, those edges carry higher physical noise than local couplers. Across 294,000 verified shots (X-only noiseless-syndrome channel), link-aware BP-OSD cuts logical failure by 2.099× geometric mean with H+Planar routing (1.692× hetero-only). Top per-code gains reach 3.410× GM on [[252,20,10]] and 3.085× GM on [[126,14,8]] (1.930× hetero), peaking at 4.41× (4.409× exact across 20,000 shots). On 3 of 10 codes, H+Planar trails hetero-only."
                 />
               </h3>
-              <span className="plate-meta mono">BP-OSD</span>
+              <span className="plate-meta mono">294,000 shots · BP-OSD</span>
             </div>
 
             <div className="ler-bar-list">
@@ -281,17 +281,17 @@ export function LiteratureComparison() {
                 <div className="ler-bar-top">
                   <span className="ler-bar-title-group">
                     <span className="bench-bar-name bold">Link-aware BP-OSD</span>
-                    <span className="ler-weight-tag mono">10× link noise</span>
+                    <span className="ler-weight-tag mono">H+Planar · 10× link noise</span>
                   </span>
                   <span className="ler-val-text mono" style={{ color: '#2457C5' }}>
-                    2.192× lower LER
+                    2.099× lower LER
                   </span>
                 </div>
                 <div className="bench-bar-track">
-                  <div className="bench-bar-fill" style={{ width: '45.6%', background: '#2457C5' }} />
+                  <div className="bench-bar-fill" style={{ width: '47.6%', background: '#2457C5' }} />
                 </div>
                 <div className="ler-callout-sub mono" style={{ color: '#2457C5' }}>
-                  Geometric mean reduction · up to 25.14× lower failure rate on peak split
+                  2.099× H+Planar GM (1.692× hetero) · 4.41× peak (20k shots, [[126,14,8]])
                 </div>
               </div>
 
@@ -309,7 +309,7 @@ export function LiteratureComparison() {
                   <div className="bench-bar-fill" style={{ width: '100%', background: '#B8B5AA' }} />
                 </div>
                 <div className="ler-callout-sub mono" style={{ color: '#646E7D' }}>
-                  Treats local couplers and noisier optical links identically
+                  Treats local couplers and noisier optical links identically (X-only channel)
                 </div>
               </div>
             </div>

@@ -14,15 +14,15 @@ Quantum bits (qubits) lose data fast from stray heat and noise. Quantum error-co
 
 A code's **distance (`d`)** is the fewest single-qubit flips that can sneak past every check and corrupt stored data. A code with distance `d` can always fix up to `(d - 1) / 2` errors at once. Finding exact distance is hard. Many papers use random search instead, which can only guess an upper limit. A guess can never prove that no shorter hidden error exists.
 
-This repo gives you **20 connected CSS quantum LDPC codes** whose exact distance (`d_X = d_Z = d`) is proven by **two separate math solvers**. Both SciPy HiGHS MILP (`0%` gap) and our standalone C++20 branch-and-bound prover check every code and agree `20 / 20`. We also add **v6.1 cyclic Floquet Clifford gates** (`112,102` certified non-commuting pairs) and **optical-link BP-OSD decoding** (`2.192×` mean error drop).
+This repo gives you **20 connected CSS quantum LDPC codes** whose exact distance (`d_X = d_Z = d`) is proven by **two separate math solvers**. Both SciPy HiGHS MILP (`0%` gap) and our standalone C++20 branch-and-bound prover check every code and agree `20 / 20`. We also add **v6.1 cyclic Floquet Clifford gates** (`112,102` certified non-commuting pairs) and **optical-link BP-OSD decoding** (`2.099×` geometric-mean error drop across `294,000` verified shots).
 
 ## Key Results at a Glance
 
 - **Checked against 826 public codes (`n <= 300`, `w = 6–8`, `k >= 2`, `d >= 2`):**
   - **Tier 1 — Published & arXiv papers (`584` codes from `20` primary 2021–2026 papers):** **`4 / 20`** codes are strictly undominated (`w = 6` `[[126, 14, 8]]`, `[[160, 36, 6]]`, `[[252, 20, 10]]`, and `w = 7` `[[150, 33, 6]]`). Two more (`[[72, 6, 9]]`, `[[240, 16, 14]]`) tie paper codes with matching graphs. The other `14 / 20` act as exact-proven benchmarks.
-  - **Tier 2 — Full public corpus (all `826` codes, adding `qecchallenge.com`):** **`0 / 20`** stand alone once late-2026 community entries join. One code (`w = 7` `[[150, 33, 6]]`) is a **non-isomorphic exact frontier tie**: it matches `@FarLab`'s parameters, yet graph checks prove it has a distinct check graph. Three codes (`[[72, 6, 9]]`, `[[160, 36, 6]]`, `[[240, 16, 14]]`) are exact graph ties, and `16 / 20` are exact benchmarks.
-- **v6.1 Non-Commuting Floquet Clifford Gates (`112,102` Certified Pairs):** Cyclic measurement loops unlock logical Clifford gates that static wiring cannot reach. Across **10/10** audited non-Abelian CSS codes and **4/4** `tier0` codes, our `v6.1` prover certifies **`112,102`** non-commuting Clifford pairs (up from `0` in `v6`). It finds `1,637` distinct measurement generators (`1,612` exact weight-preserving) and lifts mean minimum detector overlap from **`18.86%` to `54.77%`**. Every gate passes exact symplectic, mod-4 phase, and $2^n$ state-vector controls (`<= 2.2e-15`).
-- **Photonic-Link BP-OSD Decoding (`2.192×` Mean / `25.14×` Max Error Cut):** Real modular chips connect flat tiles with noisier long-range optical links (`10×` noise ratio). Telling the BP-OSD decoder which links cross optical tiles cuts logical error rates by **`2.192×`** geometric mean and up to **`25.14×`** max across audited codes.
+  - **Tier 2 — Full public corpus (all `826` codes, adding `qecchallenge.com`):** **`0 / 20`** stand alone once late-2026 community entries join. One code (`w = 7` `[[150, 33, 6]]`) is a **non-isomorphic exact record tie**: it matches `@FarLab`'s parameters, yet graph checks prove it has a distinct check graph. Three codes (`[[72, 6, 9]]`, `[[160, 36, 6]]`, `[[240, 16, 14]]`) are exact graph ties, and `16 / 20` are exact benchmarks.
+- **v6.1 Non-Commuting Floquet Clifford Gates (`112,102` Certified Pairs):** Cyclic measurement loops generate logical Clifford gates that static wiring cannot reach. Across **10/10** audited non-Abelian CSS codes and **4/4** `tier0` codes, our `v6.1` prover certifies **`112,102`** non-commuting Clifford pairs (up from `0` in `v6`), with symplectic orders exceeding the `512`-step search cap (`> 512`) on nine codes. It finds `1,637` distinct measurement generators (`1,612` exact weight-preserving + `25` non-weight-preserving `entangling_cz_cx` gates of weight `13–18`, depth-3–6 mixing, `0` fully weight-1 FT measurement gates) and lifts mean minimum detector overlap from **`18.86%` to `54.77%`**. Every gate passes exact symplectic, mod-4 phase, and $2^n$ state-vector controls (`<= 2.2e-15`).
+- **Photonic-Link BP-OSD Decoding (`2.099×` Mean / `4.41×` Peak on `20,000` Shots):** Real modular chips connect flat tiles with noisier long-range optical links (`10×` noise ratio). Telling the X-only (`H_Z`) noiseless-syndrome `OSD-CS2` decoder which links cross optical tiles cuts logical error rates by **`2.099×`** geometric mean (`1.692×` hetero-only; `294,000` verified shots across 40 points) and **`4.41×`** peak (`4.409×` exact on `20,000` matched-seed shots for `[[126, 14, 8]]` at `p_loc = 0.0018`: `272/20,000` uniform vs. `62/20,000` H+Planar; `3/10` codes trail hetero-only).
 - **4-Tile Planar Chiplet Routing (`v6_planar_crossing_partition.py`):** We tested a `2×2` chiplet grid across 10 audited CSS codes (`20,000` paired BP-OSD runs per method). Our crossing-bond router cuts non-planar links to **`218`**. That beats max-fair KL (`317`, `-31.2%`), fair KL (`365`, `-40.3%`), and Spectral (`427`, `-49.0%`). It also cuts planar wire crossings by **`40%`** (`2,169` vs. `3,635` max-fair KL). Pooled BP-OSD block error rate drops to **`3.47%`** vs. `4.30%` max-fair KL ($p = 1.7 \times 10^{-5}$) and `4.91%` Spectral ($p = 6.4 \times 10^{-13}$). Two exact `Sp(2, F_2)` 2-design witnesses (`D4xC18` and `C4wrC2`, order `6`) also pass closed-group checks.
 - **Simulated Code-Capacity Noise (`5%` Depolarizing):** Under `5%` ideal-check noise (`10,000` runs/point, BP-OSD), our weight-6 `[[240, 16, 14]]` code logs **`10 / 10,000`** block errors vs. **`74 / 10,000`** for IBM's Gross code `[[144, 12, 12]]`. That is **`7.4×` fewer block errors** and **`9.9×` lower per-logical error rate** (`6.25e-05` vs. `6.19e-04`). Through `3%` noise, it has `0 / 10,000` observed failures.
 
@@ -45,7 +45,7 @@ More verification and benchmark commands:
 # Full two-solver proof (HiGHS MILP + C++20 BnB + 3-colored graph tie check, all 20 codes, ~21–30 min):
 make verify-all
 
-# Standalone 3-colored Tanner-graph isomorphism check on all 4 frontier ties:
+# Standalone 3-colored Tanner-graph isomorphism check on all 4 record ties:
 make verify-iso
 
 # Run the standalone C++20 exact distance prover on any JSON certificate:
@@ -106,9 +106,9 @@ Every number below matches `certificates/*.json` and `results/certified_records_
 
 ## Limits & Honest Scope
 
-- **Two-tier public check:** Against `20` published papers (`584` codes), `4 / 20` of our codes are strictly undominated and `2 / 20` tie paper codes. Adding `qecchallenge.com` (`826` codes total) leaves `0 / 20` solo, `1 / 20` non-isomorphic frontier tie (`w = 7 [[150, 33, 6]]`), `3 / 20` graph ties, and `16 / 20` exact benchmarks.
+- **Two-tier public check:** Against `20` published papers (`584` codes), `4 / 20` of our codes are strictly undominated and `2 / 20` tie paper codes. Adding `qecchallenge.com` (`826` codes total) leaves `0 / 20` solo, `1 / 20` non-isomorphic record tie (`w = 7 [[150, 33, 6]]`), `3 / 20` graph ties, and `16 / 20` exact benchmarks.
 - **Two solvers vs. peer review:** Two separate solvers agree `20 / 20` on every exact distance. Software checks catch bugs well, yet they do not replace peer review.
-- **Code-capacity vs. full circuit noise:** Our BP-OSD error curves test code-capacity and optical-link noise with ideal checks. Full gate-level hardware noise depends on the target chip.
+- **Code-capacity vs. full circuit noise:** Our BP-OSD error curves test code-capacity and X-only (`H_Z`) noiseless-syndrome optical-link noise (`OSD-CS2`). Full gate-level hardware noise depends on the target chip.
 - **2-layer chip wiring:** Greedy 2-layer packing fits `95.5%–97.4%` of edges for our sparse weight-6 `LP12` codes (vs. `90.9%` for IBM Gross). None hits `100%` under greedy layout, so full 2-layer wiring needs custom routing or optical links.
 - **4-tile routing limits and 2-tile `[KILL]`:** On 2 tiles, opposite-corner crossings vanish. The router gives no gain over matched KL (`308` vs. `308` links, $p = 1.0$, `[KILL]`). On 4 tiles, algebraic `cut_rank` is higher (`1,947` vs. `1,797` Spectral and `1,878` max-fair KL). Per-code $p < 0.05$ holds on `3 / 10` codes vs. max-fair KL (`0 / 10` worse).
 
@@ -120,7 +120,7 @@ Every number below matches `certificates/*.json` and `results/certified_records_
 <summary>How the exact distance solvers, non-Abelian lifts, and 826-code audit work</summary>
 
 ### 1. Why Random Guesses Are Not Proofs
-Across `584` codes from `20` primary 2021–2026 papers, **`140 / 584` (`24.0%`)** started with heuristic upper bounds (`QDistRnd`/`DistRandCSS`) only. Even after adding `62` exact backfills and `242` community frontier codes (`826` total), **`78 / 826` (`9.4%`)** remain unproven.
+Across `584` codes from `20` primary 2021–2026 papers, **`140 / 584` (`24.0%`)** started with heuristic upper bounds (`QDistRnd`/`DistRandCSS`) only. Even after adding `62` exact backfills and `242` community record codes (`826` total), **`78 / 826` (`9.4%`)** remain unproven.
 
 - **SciPy HiGHS MILP (`src/milp_certifier.py`):** Minimizes `sum_j v_j` over binary vectors `v` with `H_Z v = 2 y` and `<l, v> = 2 z + 1` (`mip_rel_gap = 0.0`, `398 / 1,304` orbit reps in `1,278.43s`).
 - **Standalone C++20 Branch-and-Bound (`src/exact_dist_bnb.cpp`):** Has zero external libraries and checks all `1,304 / 1,304` X/Z cosets directly in **`5.02s`** (`255×` faster than HiGHS, `20 / 20` exact match).

@@ -457,18 +457,23 @@ def test_clean_ui_no_kpi_grids_no_pdf_sizes_no_numbered_tabs_and_captions_off() 
                     f"{app_name}/{rel}: marketing KPI scoreboard container {forbidden_cls!r} must be removed",
                 )
 
-        # VideoExplainer must disable captions by default and omit crossOrigin for iOS reliability
+        # VideoExplainer must disable captions by default via programmatic webvttCaptions.ts and omit crossOrigin
         ve_src = (app_dir / "src" / "components" / "VideoExplainer.tsx").read_text(encoding="utf-8")
+        wc_path = app_dir / "src" / "components" / "webvttCaptions.ts"
+        _require(wc_path.is_file(), f"{app_name}: missing src/components/webvttCaptions.ts")
+        wc_src = wc_path.read_text(encoding="utf-8")
         _require(
-            re.search(r"<track\b[^>]*\bdefault\b", ve_src) is None,
-            f"{app_name}/VideoExplainer.tsx: <track> must not have default attribute",
+            "<track" not in ve_src,
+            f"{app_name}/VideoExplainer.tsx: must contain 0 <track> tags (use programmatic webvttCaptions.ts)",
         )
         _require(
-            "mode = 'disabled'" in ve_src,
-            f"{app_name}/VideoExplainer.tsx: must explicitly set text track mode = 'disabled'",
+            "prepareSafeWebVttCaptions" in ve_src
+            and "addTextTrack" in wc_src
+            and "mode = 'disabled'" in wc_src,
+            f"{app_name}: must attach captions programmatically with mode = 'disabled' in webvttCaptions.ts",
         )
         _require(
-            "playsInline" in ve_src and "webkit-playsinline" in ve_src,
+            "playsInline" in ve_src and ("webkit-playsinline" in ve_src or "webkit-playsinline" in wc_src),
             f"{app_name}/VideoExplainer.tsx: must enforce playsInline and webkit-playsinline",
         )
 

@@ -260,10 +260,17 @@ const hygieneRe = new RegExp(
   ['\\/Us' + 'ers\\/', '\\/ho' + 'me\\/', 'Independent ' + 'Researcher', '@' + 'gmail\\.com'].join('|'),
   'i',
 );
+const retractedQldpcRe = /(?:25\.14|2\.192|4\.767|order 512)/i;
 for (const fp of srcFiles) {
   const txt = fs.readFileSync(fp, 'utf8');
   assert.equal(hygieneRe.test(txt), false, `PII/path leak in ${fp}`);
   assert.equal(/milp_sec|bnb_sec|elapsed_sec|total_elapsed_sec/.test(txt), false, `Timing field leaked in ${fp}`);
+  assert.equal(retractedQldpcRe.test(txt), false, `Retracted qLDPC metric/wording leaked in ${fp}`);
+}
+
+const litCompSrc = fs.readFileSync(path.join(webRoot, 'src/components/LiteratureComparison.tsx'), 'utf8');
+for (const tok of ['2.099×', '1.692×', '4.41×', '4.409×', '3.085×', '1.930×', '3.410×', '294,000', '> 512']) {
+  assert.ok(litCompSrc.includes(tok), `LiteratureComparison.tsx must report verified metric ${tok}`);
 }
 
 const indexHtml = fs.readFileSync(path.join(webRoot, 'index.html'), 'utf8');
